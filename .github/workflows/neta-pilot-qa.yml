@@ -27,7 +27,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
-      - run: npm run build
+      - name: Build and verify checkout provenance
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: ${{ github.workspace }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm run build
       - name: Verify bundled Chromium and WebKit
         env:
           EXPECTED_PLAYWRIGHT_VERSION: '1.62.1'
