@@ -1,0 +1,65 @@
+name: Neta Pilot QA
+on:
+  push:
+    branches: [neta-pilot-release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    if: github.ref == 'refs/heads/neta-pilot-release' || github.head_ref == 'neta-pilot-release'
+    runs-on: ubuntu-24.04
+    # Match package-lock.json; browsers and system dependencies are preinstalled.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --ipc=host
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - name: Build and verify checkout provenance
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: ${{ github.workspace }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm run build
+      - name: Verify bundled Chromium and WebKit
+        env:
+          EXPECTED_PLAYWRIGHT_VERSION: '1.62.1'
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { createRequire } from 'node:module'
+          import { chromium, webkit } from 'playwright'
+          const require = createRequire(import.meta.url)
+          const version = require('playwright/package.json').version
+          assert.equal(version, process.env.EXPECTED_PLAYWRIGHT_VERSION,
+            'Playwright package and CI image versions must match')
+          for (const engine of [chromium, webkit]) {
+            const browser = await engine.launch({ headless: true })
+            try {
+              const page = await browser.newPage()
+              await page.setContent('<title>CI smoke</title>')
+              assert.equal(await page.title(), 'CI smoke')
+              console.log(`${engine.name()} ${browser.version()}: OK`)
+            } finally {
+              await browser.close()
+            }
+          }
+          NODE
+      - name: Run complete E2E suite on local export
+        run: |
+          unset PREVIEW_TEST_URL TEST_ENGINES CHROMIUM_EXECUTABLE WEBKIT_EXECUTABLE
+          npm run test:e2e
