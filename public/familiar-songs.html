@@ -29,8 +29,64 @@
 .foot label{font-size:12px}.foot select{max-width:41%;font-size:12px}
 @media(max-height:620px){.hero{padding:6px}.song-head{height:40px}.song-head h1{font-size:22px}.chip{height:21px;line-height:13px;padding:4px}.cue-area{grid-template-rows:40px 37px 25px 10px minmax(95px,clamp(104px,23dvh,158px));gap:3px}.cue{width:40px;height:40px}.cue .symbol{font-size:26px}.cue-text{font-size:17px!important}.sub{font-size:11px!important}.padboard{height:100%;gap:4px}.pad-tip{display:none}.beat-strip{height:10px!important}}
 @media(max-height:480px) and (min-width:550px){.app{padding:5px;gap:4px}.hero{display:grid;grid-template-columns:minmax(115px,1fr) minmax(0,3fr);gap:6px;align-items:center;padding:5px}.hero>div:first-child{grid-column:1}.song-head{height:auto;flex-direction:column}.song-head h1{font-size:20px;max-width:100%;line-height:1.1;margin:0}.chip{height:auto;font-size:10px;white-space:normal}.cue-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:32px 39px 24px 10px;gap:4px;align-content:center;align-items:center;height:100%;grid-column:2}.cue{width:32px;height:32px;grid-column:1;grid-row:1}.cue .symbol{font-size:22px}#command{grid-column:1;grid-row:2;font-size:15px!important}#hint{grid-column:1;grid-row:3;font-size:10px!important}#beats{grid-column:1;grid-row:4}#padboard{grid-column:2;grid-row:1/5;height:100%;gap:3px;padding:3px}.padboard .pad{border-radius:8px}.padboard .pad b{font-size:16px}.padboard .pad span{font-size:9px}.pad-tip{display:none}}
-</style></head><body><main class="app"><header class="top"><div class="brand"><span aria-hidden="true">🎵</span><span><b>הביט</b> של הגן</span></div><a id="back" class="small" href="/library">↩ ספרייה</a></header><nav class="song-nav" aria-label="בחירת שיר"><button class="arrow" id="prev" aria-label="השיר הקודם">›</button><div class="song-progress"><div class="dots" id="dots" aria-label="חמישה שירים"></div><span class="counter" id="counter"></span></div><button class="arrow" id="next" aria-label="השיר הבא">‹</button></nav><section class="hero"><div><div class="song-head"><span class="icon" id="icon" aria-hidden="true"></span><h1 id="title"></h1></div><div class="chip" id="caption">לחן מוכר · נגינה בקצב</div></div><div class="cue-area"><div id="cue" class="cue" role="img" aria-label="הוראת נגינה"><span id="symbol" class="symbol">♪</span></div><p class="cue-text" id="command" aria-live="polite">מוכנים לנגן?</p><p class="sub" id="hint">כשהסימן נדלק, מקישים פעם אחת.</p><div class="beat-strip" id="beats" aria-hidden="true"></div><div id="padboard" class="padboard" role="group" aria-label="מפת תשעת הפדים — כפי שהם מסודרים בכלי הפיזי"></div><p class="pad-tip">החלק העליון של הכלי פונה קדימה. מקישים רק על הפד המואר.</p></div></section><div class="controls"><button id="listen" class="listen">▶ הקשיבו</button><button id="play" class="play">🥁 נגנו יחד</button><button id="stop" class="stop" disabled aria-label="עצירה">■</button></div><div class="foot"><label for="level">רמה</label><select id="level"><option value="1">1 · 3 פדים</option><option value="2">2 · 5 פדים</option><option value="3" selected>3 · כל 9 הפדים</option></select><label for="tempo">קצב</label><select id="tempo"><option value="60">איטי</option><option value="82">רגיל</option></select><button id="adult" class="small">⚙ לגננת</button></div></main>
-<dialog id="adultPanel"><h2>לגננת בלבד</h2><p>ברירת המחדל היא כל תשעת הפדים. לתרגול ראשון בחרי 3 פדים או 5 פדים ברמה 2. אפשר גם למחוא כפיים. כל הבזק הוא פעימה אחת; אין מדידת דיוק או חיבור MIDI במסך הזה. התחילי בעוצמה נמוכה. ההשמעה המקומית נוצרה עבור פעילות זו מלחנים ותיקים, ללא הקלטות צד שלישי וללא צורך באינטרנט.</p><p id="ytInfo"></p><a id="yt" target="_blank" rel="noopener noreferrer">פתיחת דוגמת האזנה ב־YouTube (למבוגרים בלבד)</a><p>הקישור פותח את YouTube בלבד, לא נטען אוטומטית. רישיונות ההקלטות של YouTube אינם בהכרח מתירים העתקה או הפצה מחוץ לפלטפורמה.</p><button id="closeAdult" class="close">חזרה לנגינה</button></dialog>
+
+/* Rhythm runway: fixed columns, only note tiles move. */
+body{background:radial-gradient(ellipse at 50% 0%,#dfd7ff,#f0f9ff 64%)}
+.app{width:min(100%,1020px);max-height:none;gap:6px}
+.hero{padding:clamp(6px,1.5vw,14px);display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:1fr;gap:5px;align-items:stretch;justify-items:stretch}
+.hero>div:first-child{grid-column:1;width:100%}
+.song-head{height:clamp(32px,5.5dvh,52px)}
+.song-head h1{font-size:clamp(22px,4.5vw,36px)}
+.song-head .icon{font-size:clamp(23px,4.5vw,36px)}
+.chip{margin-top:2px;height:19px;line-height:15px;padding:2px 6px;font-size:11px}
+.cue-area{display:grid;grid-column:1;grid-template-columns:minmax(0,1fr) minmax(180px,29%);grid-template-rows:40px minmax(0,1fr) 22px;gap:7px;align-items:stretch;align-content:stretch;justify-items:stretch;min-height:0}
+#cue,#beats{display:none}
+#command{grid-row:1;grid-column:1/-1;font-size:clamp(17px,3.6vw,25px);color:#33216b}
+#hint{grid-row:3;grid-column:1/-1;font-size:clamp(11px,2.2vw,14px);padding:0 4px}
+.runway{grid-row:2;grid-column:1;display:grid;grid-template-rows:minmax(0,1fr) 44px;gap:0;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:#201b46;border:3px solid #b8a6ef;box-shadow:0 5px 12px #251e5e22;direction:ltr}
+.track{position:relative;overflow:hidden;min-height:0;background:linear-gradient(180deg,#322456,#17132e);isolation:isolate}
+.lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--lanes,9),minmax(0,1fr));pointer-events:none}
+.lane{border-right:1px solid #e7dcff30;background:linear-gradient(to bottom,color-mix(in srgb,var(--pad) 15%,transparent),transparent 75%);min-width:0}
+.lane:last-child{border-right:none}
+.hit-line{position:absolute;top:86%;left:0;right:0;height:4px;transform:translateY(-50%);background:#fff;box-shadow:0 0 12px 3px #fff8;z-index:3;pointer-events:none}
+.tile{position:absolute;top:0;display:grid;place-items:center;height:clamp(25px,6dvh,54px);border-radius:9px;font-size:clamp(14px,3vw,28px);font-weight:950;color:#14102f;border:2px solid #ffffffb0;box-shadow:0 3px 11px #0006;will-change:transform;z-index:2;pointer-events:none}
+.tile[hidden]{display:none}
+.targets{display:grid;grid-template-columns:repeat(var(--lanes,9),minmax(0,1fr));align-items:stretch;min-height:0;background:#15122e}
+.target{display:grid;place-items:center;border:2px solid #241a45;color:#14102f;background:var(--pad);font-size:clamp(14px,3vw,25px);font-weight:950;border-radius:7px;opacity:.72;min-width:0}
+.target.active{opacity:1;outline:3px solid #fff;outline-offset:-3px}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;z-index:4;color:white;pointer-events:none;font-size:clamp(42px,10dvh,88px);font-weight:950;text-shadow:0 4px 15px #0008}
+.countdown[hidden]{display:none}
+.pad-side{grid-row:2;grid-column:2;display:flex;flex-direction:column;gap:5px;justify-content:center;min-height:0;min-width:0}
+.pad-side p{margin:0;font-size:13px;font-weight:900;color:#4c3d78}
+.padboard{width:100%;height:clamp(115px,31dvh,240px);min-height:0;flex:none;align-self:center;padding:5px;gap:4px}
+.padboard .pad b{font-size:clamp(17px,3vw,31px)}
+.padboard .pad span{font-size:clamp(7px,1.5vw,12px)}
+.pad-tip{display:block;line-height:1.15;font-size:10px}
+@media(max-width:690px){
+ .cue-area{grid-template-columns:1fr;grid-template-rows:34px minmax(0,1fr) clamp(88px,17dvh,134px) 22px;gap:4px}
+ #command{grid-row:1} .runway{grid-row:2;grid-column:1;grid-template-rows:minmax(0,1fr) 32px}
+ .pad-side{grid-row:3;grid-column:1;flex-direction:row;align-items:center;justify-content:center}
+ .pad-side p{font-size:11px;max-width:70px}
+ .padboard{height:100%;max-width:340px;gap:3px;padding:2px}.padboard .pad{border-radius:8px;gap:0}.padboard .pad b{font-size:17px}.padboard .pad span{font-size:8px}
+ .pad-tip{display:none}#hint{grid-row:4}
+}
+@media(max-height:550px) and (min-width:550px){
+ .app{padding:4px;gap:3px}.song-head{height:31px;flex-direction:row}.song-head h1{font-size:21px}.chip{display:none}
+ .hero{padding:4px;gap:2px}.cue-area{grid-template-columns:minmax(0,1fr) 180px;grid-template-rows:24px minmax(0,1fr) 15px;gap:3px}
+ #command{font-size:16px!important;grid-row:1;grid-column:1/-1}.runway{grid-column:1;grid-row:2;grid-template-rows:minmax(0,1fr) 25px}.pad-side{grid-column:2;grid-row:2;flex-direction:column}.padboard{height:min(105px,100%)}.pad-side p{max-width:none;font-size:10px}.padboard .pad b{font-size:15px}.padboard .pad span{font-size:7px}#hint{grid-row:3;grid-column:1/-1;font-size:10px!important}
+ .controls button{min-height:35px}.foot .small{min-height:25px}.target{font-size:14px}
+}
+@media(max-width:375px){.foot{gap:3px}.foot label{font-size:11px}.foot select{font-size:11px;padding:4px 3px}.foot .small{padding:4px;font-size:10px}.song-head h1{font-size:21px}}
+
+.padboard .pad{cursor:pointer;border:0;color:#25164b;touch-action:manipulation}
+.padboard .pad:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.padboard .pad.correct,.target.correct{opacity:1!important;outline:4px solid #fff!important;box-shadow:0 0 16px 7px #5cffb9,0 0 0 3px #16a34a!important;position:relative;z-index:5}
+#successFlash{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);color:#fff;background:#08783eeb;border:3px solid #b2ffcd;border-radius:22px;padding:10px 22px;font-size:clamp(22px,5vw,48px);font-weight:950;text-align:center;box-shadow:0 0 27px #7dffb9;pointer-events:none;z-index:6;white-space:nowrap}
+#successFlash[hidden]{display:none}
+#midiStatus{font-weight:700;color:#33216b}
+#midiConnect,#midiCalibrate{margin:.4em 0;border-radius:12px;padding:10px;font-weight:800}
+</style></head><body><main class="app"><header class="top"><div class="brand"><span aria-hidden="true">🎵</span><span><b>הביט</b> של הגן</span></div><a id="back" class="small" href="/library">↩ ספרייה</a></header><nav class="song-nav" aria-label="בחירת שיר"><button class="arrow" id="prev" aria-label="השיר הקודם">›</button><div class="song-progress"><div class="dots" id="dots" aria-label="חמישה שירים"></div><span class="counter" id="counter"></span></div><button class="arrow" id="next" aria-label="השיר הבא">‹</button></nav><section class="hero"><div><div class="song-head"><span class="icon" id="icon" aria-hidden="true"></span><h1 id="title"></h1></div><div class="chip" id="caption">לחן מוכר · נגינה בקצב</div></div><div class="cue-area"><div id="cue" class="cue" role="img" aria-label="הוראת נגינה"><span id="symbol" class="symbol">♪</span></div><p class="cue-text" id="command" aria-live="polite">מוכנים לנגן?</p><p class="sub" id="hint">כשהאריח מגיע לקו הלבן, מקישים פעם אחת.</p><div class="beat-strip" id="beats" aria-hidden="true"></div><div class="runway" id="runway" aria-label="אריחים צבעוניים נעים אל קו ההקשה"><div class="track" id="track"><div class="lanes" id="lanes"></div><div class="hit-line"></div><div id="tiles"></div><div id="successFlash" role="status" aria-live="polite" hidden>✓ כל הכבוד!</div><div class="countdown" id="countdown" hidden></div></div><div class="targets" id="targets" aria-hidden="true"></div></div><div class="pad-side"><p>מפת התופים</p><div id="padboard" class="padboard" role="group" aria-label="מפת תשעת הפדים — כפי שהם מסודרים בכלי הפיזי"></div><p class="pad-tip">געו בפד על המסך לניסיון. לתופים פיזיים: לחבר דרך ⚙ לגננת.</p></div></div></section><div class="controls"><button id="listen" class="listen">▶ הקשיבו</button><button id="play" class="play">🥁 נגנו יחד</button><button id="stop" class="stop" disabled aria-label="עצירה">■</button></div><div class="foot"><label for="level">רמה</label><select id="level"><option value="1">1 · 3 פדים</option><option value="2">2 · 5 פדים</option><option value="3" selected>3 · כל 9 הפדים</option></select><label for="tempo">קצב</label><select id="tempo"><option value="24">רגוע מאוד · 5 שנ׳ להקשה</option><option value="30">רגוע · 4 שנ׳</option><option value="40" selected>נינוח · 3 שנ׳</option><option value="48">מהיר יותר · 2.5 שנ׳</option></select><button id="adult" class="small">⚙ לגננת</button></div></main>
+<dialog id="adultPanel"><h2>לגננת בלבד</h2><p>ברירת המחדל היא כל תשעת הפדים. לתרגול ראשון בחרי 3 פדים או 5 פדים ברמה 2. אפשר גם למחוא כפיים. האריחים מופיעים פעם בשתי פעימות. כברירת מחדל עוברות 3 שניות בין הקשה להקשה; נגיעה בפד המסך או הקשה בתוף מחובר ומכוון תפעיל אור ו״כל הכבוד״ רק כשהפד מתאים להוראה. אין ציון או מדידת דיוק בקצב. התחילי בעוצמה נמוכה. ההשמעה המקומית נוצרה עבור פעילות זו מלחנים ותיקים, ללא הקלטות צד שלישי וללא צורך באינטרנט.</p><h3>חיבור התופים הפיזיים</h3><p id="midiStatus">כרגע אפשר להתנסות במגע במסך בלבד.</p><button id="midiConnect" type="button">חיבור תופים (MIDI)</button><button id="midiCalibrate" type="button" disabled>כיוון תשעת הפדים</button><p>לחצי על חיבור ואז על כיוון. הקישי על כל פד בדיוק לפי ההוראה; הזיהוי נשמר בדפדפן של הניסיון בלבד.</p><p id="ytInfo"></p><a id="yt" target="_blank" rel="noopener noreferrer">פתיחת דוגמת האזנה ב־YouTube (למבוגרים בלבד)</a><p>הקישור פותח את YouTube בלבד, לא נטען אוטומטית. רישיונות ההקלטות של YouTube אינם בהכרח מתירים העתקה או הפצה מחוץ לפלטפורמה.</p><button id="closeAdult" class="close">חזרה לנגינה</button></dialog>
 <script>
 'use strict';
 const SONGS=[
@@ -51,31 +107,119 @@ const $=s=>document.getElementById(s), PAD=[
 {id:'blue-right-inner',name:'תכלת 3',label:'תכלת 3 — ימין פנימי',symbol:'3',color:'#38BDF8',row:1,column:3},
 {id:'blue-right-outer',name:'תכלת 4',label:'תכלת 4 — ימין חיצוני',symbol:'4',color:'#38BDF8',row:1,column:4}
 ];let index=0,ctx=null,run=null,frame=0,generation=0,lastStatus='';
+
+const PHYSICAL_ORDER=[5,6,7,8,0,1,2,3,4];
+const LOOKAHEAD=1, CUE_EVERY=2;
+let trackPads=[],tilePool=[];
+function setupTrack(){
+ const level=Number($('level').value),chosen=level===1?[0,1,2]:level===2?[0,1,2,4,3]:PHYSICAL_ORDER;
+ trackPads=PHYSICAL_ORDER.filter(i=>chosen.includes(i)).map(i=>PAD[i]);
+ $('runway').style.setProperty('--lanes',trackPads.length);
+ $('lanes').replaceChildren(...trackPads.map(p=>{const d=document.createElement('div');d.className='lane';d.style.setProperty('--pad',p.color);return d}));
+ $('targets').replaceChildren(...trackPads.map(p=>{const d=document.createElement('div');d.className='target';d.dataset.pad=p.id;d.style.setProperty('--pad',p.color);d.textContent=p.symbol;return d}));
+ tilePool=Array.from({length:LOOKAHEAD+2},()=>{const d=document.createElement('div');d.className='tile';d.hidden=true;return d});
+ $('tiles').replaceChildren(...tilePool);clearTrack();
+}
+function clearTrack(){for(const d of tilePool)d.hidden=true;for(const d of $('targets').children)d.classList.remove('active');$('countdown').hidden=true}
+function drawTrack(r,t){
+ const real=(t-r.melody0)/r.cueBeat;
+ const current=Math.floor(real);
+ const count=$('countdown');count.hidden=real>=0;
+ if(real<0)count.textContent=String(Math.min(r.count,Math.max(1,Math.ceil((r.melody0-t)/r.beat))));
+ const targetIndex=real>=0&&current<r.cueCount&&(real-current)<.48?padAt(current,r.level,r.meter).id:null;
+ [...$('targets').children].forEach(el=>el.classList.toggle('active',el.dataset.pad===targetIndex));
+ const trackH=$('track').clientHeight;
+ const first=Math.max(0,Math.ceil(real-.45));
+ let used=0;
+ for(let b=first;b<r.cueCount&&b<=real+LOOKAHEAD;b++){
+   const p=padAt(b,r.level,r.meter),lane=trackPads.findIndex(x=>x.id===p.id);
+   if(lane<0)continue;
+   const d=tilePool[used++],y=(.86-(b-real)*(.86/LOOKAHEAD))*trackH;
+   d.hidden=false;d.dataset.beat=String(b);d.dataset.pad=p.id;
+   d.style.width='calc('+100/trackPads.length+'% - 4px)';
+   d.style.left='calc('+lane*100/trackPads.length+'% + 2px)';
+   d.style.transform='translateY(calc('+y+'px - 50%))';
+   d.style.background=p.color;d.textContent=p.symbol;
+ }
+ for(let i=used;i<tilePool.length;i++)tilePool[i].hidden=true;
+}
+
 function parseNotes(s){return s.notes.split(/\s+/).map(x=>x.split(':').map(Number))}
 function noteLength(s){return parseNotes(s).reduce((a,x)=>a+x[1],0)}
-function renderBoard(){const board=$('padboard'); board.replaceChildren(...PAD.map(p=>{const d=document.createElement('div');d.className='pad';d.setAttribute('data-pad',p.id);d.setAttribute('aria-label',p.label);d.style.gridRow=String(p.row);d.style.gridColumn=String(p.column);d.style.background=p.color;const sym=document.createElement('b');sym.textContent=p.symbol;const label=document.createElement('span');label.textContent=p.name;d.append(sym,label);return d}))}
+function renderBoard(){const board=$('padboard'); board.replaceChildren(...PAD.map(p=>{const d=document.createElement('button');d.type='button';d.className='pad';d.dataset.pad=p.id;d.setAttribute('data-pad',p.id);d.setAttribute('aria-label',p.label);d.onclick=()=>acceptHit(p.id);d.style.gridRow=String(p.row);d.style.gridColumn=String(p.column);d.style.background=p.color;const sym=document.createElement('b');sym.textContent=p.symbol;const label=document.createElement('span');label.textContent=p.name;d.append(sym,label);return d}))}
 function highlightPad(pad){[...$('padboard').children].forEach((el,i)=>el.classList.toggle('active',Boolean(pad&&PAD[i].id===pad.id)))}
-function render(){renderBoard();const s=SONGS[index];$('title').textContent=s.title;$('icon').textContent=s.icon;$('counter').textContent=(index+1)+' מתוך '+SONGS.length;$('dots').replaceChildren(...SONGS.map((a,i)=>{const b=document.createElement('button');b.className='dot'+(i===index?' active':'');b.setAttribute('aria-label',a.title);b.setAttribute('aria-current',i===index?'true':'false');b.onclick=()=>select(i);return b}));$('prev').disabled=index===0;$('next').disabled=index===SONGS.length-1;$('beats').replaceChildren(...Array.from({length:s.meter},()=>{let d=document.createElement('span');d.className='beat';return d}));$('yt').href=s.yt;$('ytInfo').textContent=s.source+' '+s.credit;idle()}
-function idle(text='מוכנים לנגן?'){showCue('♪',text,'כשהסימן נדלק, מקישים פעם אחת.','#eee6ff',false);$('caption').textContent='לחן מוכר · נגינה בקצב';[...$('beats').children].forEach(b=>b.classList.remove('on'))}
+function render(){renderBoard();setupTrack();const s=SONGS[index];$('title').textContent=s.title;$('icon').textContent=s.icon;$('counter').textContent=(index+1)+' מתוך '+SONGS.length;$('dots').replaceChildren(...SONGS.map((a,i)=>{const b=document.createElement('button');b.className='dot'+(i===index?' active':'');b.setAttribute('aria-label',a.title);b.setAttribute('aria-current',i===index?'true':'false');b.onclick=()=>select(i);return b}));$('prev').disabled=index===0;$('next').disabled=index===SONGS.length-1;$('beats').replaceChildren(...Array.from({length:s.meter},()=>{let d=document.createElement('span');d.className='beat';return d}));$('yt').href=s.yt;$('ytInfo').textContent=s.source+' '+s.credit;idle()}
+function idle(text='מוכנים לנגן?'){clearTrack();showCue('♪',text,'כשהאריח מגיע לקו הלבן, מקישים פעם אחת.','#eee6ff',false);$('caption').textContent='לחן מוכר · נגינה בקצב';[...$('beats').children].forEach(b=>b.classList.remove('on'))}
 function showCue(symbol,text,hint,color,active,pad=null){highlightPad(pad);$('symbol').textContent=symbol;$('cue').style.background=color;$('cue').classList.toggle('active',active);if(lastStatus!==text){$('command').textContent=text;lastStatus=text}$('hint').textContent=hint}
 function select(i){if(i<0||i>=SONGS.length)return;stop(false);index=i;render()}
 function tone(ac,f,start,duration,volume=.045,type='sine'){let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(volume,start+.015);g.gain.exponentialRampToValueAtTime(.0001,start+Math.max(.04,duration*.9));o.connect(g).connect(ac.destination);o.start(start);o.stop(start+duration+.025)}
 function freq(m){return 440*Math.pow(2,(m-69)/12)}
 function padAt(b,level,meter){const order=level===1?[0,1,2]:level===2?[0,1,2,4,3]:[0,1,5,8,2,4,6,7,3];return PAD[order[b%order.length]]}
+
+let feedbackUntil=0;
+function clearFeedback(){
+ feedbackUntil=0;$('successFlash').hidden=true;
+ for(const el of [...$('padboard').children,...$('targets').children])el.classList.remove('correct');
+}
+function acceptHit(id){
+ const r=run;if(!r||r.mode!=='play')return false;
+ const t=r.a.currentTime,k=Math.floor((t-r.melody0)/r.cueBeat);
+ if(k<0||k>=r.cueCount||r.lastHit===k||id!==padAt(k,r.level,r.meter).id)return false;
+ const within=(t-r.melody0)-k*r.cueBeat;
+ if(within>=r.cueBeat*.72)return false;
+ r.lastHit=k;clearFeedback();
+ for(const el of [...$('padboard').children,...$('targets').children])if(el.dataset.pad===id)el.classList.toggle('correct',true);
+ $('successFlash').hidden=false;feedbackUntil=t+Math.min(1.1,r.cueBeat*.37);return true;
+}
+let midi=null, calibration=null, midiMap=null;
+const MIDISAVE='habeat-preview-mapping-v1';
+function midiStatus(text){$('midiStatus').textContent=text}
+function readMidiMap(){try{const x=JSON.parse(localStorage.getItem(MIDISAVE)||'null');return x&&Object.keys(x.notes||{}).length===9?x:null}catch{return null}}
+function bindInputs(){
+ if(!midi)return;
+ const inputs=[...midi.inputs.values()];
+ for(const input of inputs)input.onmidimessage=e=>handleMidi(e,input);
+ $('midiCalibrate').disabled=inputs.length===0;
+ if(!inputs.length){calibration=null;midiStatus('לא נמצא תוף MIDI. בדקי את הכבל או נסי במגע במסך.');return}
+ if(!calibration){
+ midiMap=readMidiMap();
+ midiStatus(midiMap&&inputs.some(i=>i.id===midiMap.inputId)?'תוף מחובר עם כיוון שמור; אפשר לחזור למשחק.':'התוף מחובר. לחצי על כיוון תשעת הפדים לפני הנגינה.');
+ }
+}
+async function connectMidi(){try{
+ if(!navigator.requestMIDIAccess){midiStatus('הדפדפן אינו תומך בחיבור MIDI. אפשר לשחק במגע במסך.');return}
+ midi=await navigator.requestMIDIAccess({sysex:false});midi.onstatechange=bindInputs;bindInputs();
+ }catch{midiStatus('לא התאפשר חיבור MIDI. בדקי הרשאה וכבל; אפשר לשחק במגע במסך.')}
+}
+function beginCalibration(){if(!midi||!midi.inputs.size)return;stop();calibration={inputId:null,notes:{},index:0};midiStatus('הקישי: '+PAD[PHYSICAL_ORDER[0]].label)}
+function handleMidi(e,input){
+ const d=e.data;if(!d||d.length<3||(d[0]&240)!==144||d[2]===0)return;
+ const key=(d[0]&15)+':'+d[1];
+ if(calibration){
+  const c=calibration;if(c.inputId&&c.inputId!==input.id)return;
+  c.inputId=input.id;if(c.notes[key]){midiStatus('אותו פד כבר כוון. עכשיו הקישי: '+PAD[PHYSICAL_ORDER[c.index]].label);return}
+  c.notes[key]=PAD[PHYSICAL_ORDER[c.index]].id;c.index++;
+  if(c.index===9){midiMap={inputId:c.inputId,notes:c.notes};calibration=null;try{localStorage.setItem(MIDISAVE,JSON.stringify(midiMap))}catch{}midiStatus('כל 9 הפדים כוונו. אפשר לחזור לנגינה.')}
+  else midiStatus('הקישי ('+(c.index+1)+'/9): '+PAD[PHYSICAL_ORDER[c.index]].label);
+  return;
+ }
+ if(midiMap&&midiMap.inputId===input.id&&midiMap.notes[key])acceptHit(midiMap.notes[key]);
+}
+$('midiConnect').onclick=connectMidi;$('midiCalibrate').onclick=beginCalibration;
 function setControls(playing){$('listen').disabled=playing;$('play').disabled=playing;$('stop').disabled=!playing;$('level').disabled=playing;$('tempo').disabled=playing}
-function stop(reset=true){generation++;if(frame){cancelAnimationFrame(frame);frame=0}run=null;if(ctx){const old=ctx;ctx=null;old.close().catch(()=>{})}setControls(false);if(reset)idle()}
-async function begin(mode){stop(false);const token=generation,s=SONGS[index],AC=window.AudioContext||window.webkitAudioContext;try{if(!AC)throw Error('audio unavailable');const a=new AC();ctx=a;await a.resume();if(token!==generation){await a.close().catch(()=>{});return}const beat=60/Number($('tempo').value),level=Number($('level').value),t0=a.currentTime+.15,count=s.meter,melody0=t0+count*beat,duration=noteLength(s);let pos=0;setControls(true);$('caption').textContent=mode==='listen'?'מקשיבים למנגינה':'עכשיו מנגנים יחד';
+function stop(reset=true){clearFeedback();clearTrack();generation++;if(frame){cancelAnimationFrame(frame);frame=0}run=null;if(ctx){const old=ctx;ctx=null;old.close().catch(()=>{})}setControls(false);if(reset)idle()}
+async function begin(mode){stop(false);const token=generation,s=SONGS[index],AC=window.AudioContext||window.webkitAudioContext;try{if(!AC)throw Error('audio unavailable');const a=new AC();ctx=a;await a.resume();if(token!==generation){await a.close().catch(()=>{});return}const beat=60/Number($('tempo').value),level=Number($('level').value),t0=a.currentTime+.15,count=2,melody0=t0+count*beat,duration=noteLength(s),cueBeat=CUE_EVERY*beat,cueCount=Math.ceil(duration/CUE_EVERY);let pos=0;setControls(true);$('caption').textContent=mode==='listen'?'מקשיבים למנגינה':'עכשיו מנגנים יחד';
 for(let n=0;n<count;n++)tone(a,n===0?660:480,t0+n*beat,.11,.045,'sine');
 for(const [m,d] of parseNotes(s)){tone(a,freq(m),melody0+pos*beat,d*beat*.92,.065,'triangle');pos+=d}
-for(let b=0;b<Math.ceil(duration);b++)tone(a,b%s.meter===0?116:190,melody0+b*beat,.09,.018,'sine');
-run={a,t0,count,melody0,beat,duration,mode,level,meter:s.meter};tick();
+for(let b=0;b<cueCount;b++)tone(a,b%2===0?116:190,melody0+b*cueBeat,.13,.025,'sine');
+run={a,t0,count,melody0,beat,duration,cueBeat,cueCount,mode,level,meter:s.meter,lastHit:-1};setupTrack();tick();
 }catch(e){if(token!==generation)return;stop();showCue('♪','אין שמע במכשיר','בדקו את עוצמת הקול ונסו שוב.','#eee6ff',false)}}
-function tick(){if(!run)return;const r=run,t=r.a.currentTime;if(t<r.melody0){let left=Math.min(r.count,Math.max(1,r.count-Math.floor((t-r.t0)/r.beat)));showCue(String(left),'סופרים יחד','הקשיבו לספירה','#b851ed',true);[...$('beats').children].forEach((el,i)=>el.classList.toggle('on',i===r.count-left))}
+function tick(){if(!run)return;const r=run,t=r.a.currentTime;if(feedbackUntil&&t>=feedbackUntil)clearFeedback();drawTrack(r,t);if(t<r.melody0){let left=Math.min(r.count,Math.max(1,r.count-Math.floor((t-r.t0)/r.beat)));showCue(String(left),'סופרים יחד','הקשיבו לספירה','#b851ed',true);[...$('beats').children].forEach((el,i)=>el.classList.toggle('on',i===r.count-left))}
 else{let real=(t-r.melody0)/r.beat,b=Math.floor(real);if(real>=r.duration+.15){stop(false);showCue('✓','כל הכבוד!','אפשר לנגן שוב או לעבור לשיר הבא.','#16833e',true);return}
-const pad=padAt(b,r.level,r.meter),on=(real-b)<.67;[...$('beats').children].forEach((el,i)=>el.classList.toggle('on',i===b%r.meter));if(r.mode==='listen')showCue('♪','מקשיבים למנגינה','אפשר להצטרף אחרי ההדגמה.','#8b5cf6',on);else showCue(pad.symbol,'הקישו פעם אחת — '+pad.name,on?pad.label:'ממתינים לפעימה הבאה',on?pad.color:'#eee6ff',on,on?pad:null)}
+const cueReal=(t-r.melody0)/r.cueBeat, cueIndex=Math.max(0,Math.floor(cueReal)), pad=padAt(cueIndex,r.level,r.meter),on=(cueReal-cueIndex)<.48;[...$('beats').children].forEach((el,i)=>el.classList.toggle('on',i===b%r.meter));if(r.mode==='listen')showCue('♪','מקשיבים למנגינה','אפשר להצטרף אחרי ההדגמה.','#8b5cf6',on);else if(on)showCue(pad.symbol,'הקישו — '+pad.name,'הקשה אחת, בנחת.',pad.color,true,pad);else showCue('♪','מחכים לאריח הבא','יש לכם זמן להתכונן.','#eee6ff',false)}
 frame=requestAnimationFrame(tick)}
-$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);$('listen').onclick=()=>begin('listen');$('play').onclick=()=>begin('play');$('stop').onclick=()=>stop();$('adult').onclick=()=>{stop();$('adultPanel').showModal()};$('closeAdult').onclick=()=>$('adultPanel').close();window.addEventListener('pagehide',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stop()});
-if(location.protocol==='file:')$('back').href='https://habeat-shel-hagan-demo-git-net-562d79-1002197961-3135s-projects.vercel.app/library';
+$('level').onchange=()=>{setupTrack();idle()};$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);$('listen').onclick=()=>begin('listen');$('play').onclick=()=>begin('play');$('stop').onclick=()=>stop();$('adult').onclick=()=>{stop();$('adultPanel').showModal()};$('closeAdult').onclick=()=>{if(calibration){calibration=null;midiStatus('הכיוון לא הושלם; ניתן להתחיל מחדש.')} $('adultPanel').close()};window.addEventListener('pagehide',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stop()});
+if(location.protocol==='file:')$('back').href='https://habeat-shel-hagan-demo-git-net-562d79-1002197961-3135s-projects.vercel.app/library'; else if(document.referrer){try{const ref=new URL(document.referrer);if(ref.origin===location.origin&&ref.pathname==='/turn-taking'){$('back').href='/turn-taking';$('back').textContent='↩ חזרה לנגינה'}}catch{}}
 render();
 </script></body></html>
 
