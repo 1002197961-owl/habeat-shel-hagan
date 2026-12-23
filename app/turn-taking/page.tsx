@@ -377,6 +377,7 @@ export default function TurnTakingPage() {
     <footer className="turn-actions">
       {isSequence && nextLevel !== null ? <button className="turn-primary" onClick={() => void start(nextLevel)}><PilotIcon name="next" /> {gamePads.length >= nextLevel ? 'לשלב הבא' : 'כוונו פד נוסף לשלב הבא'}</button> : <button disabled={busy} className="turn-primary" onClick={() => void start()}><PilotIcon name={turn === 'ready' ? 'play' : 'hear-again'} /> {busy ? 'מכינים את השמע…' : turn === 'ready' ? 'התחילו' : isSequence ? 'הרצף שוב' : 'שמעו שוב והתחילו'}</button>}
       <div className="turn-secondary">
+        {turn === 'ready' && <a href="/familiar-songs.html" onClick={() => { stop(); controller.current?.disconnect() }} className="bg-indigo-100 text-indigo-950 text-sm flex items-center justify-center text-center">🎵 שירים מוכרים</a>}
         <button onClick={() => stop()}><PilotIcon name="stop" /> עצירה</button>
         {isSequence && nextLevel !== null && <button onClick={() => void start()}><PilotIcon name="hear-again" /> הרצף שוב</button>}
         <button onClick={() => { stop('ready'); updateRound(null); setSequenceLevel(1) }}><PilotIcon name="try-again" /> משחק חדש</button>
