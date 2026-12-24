@@ -24,7 +24,13 @@ try {
  await page.getByLabel('מהירות ההדגמה').selectOption('650')
  await close(page)
  await button(page,'התחילו').click()
- await page.locator('.katzav-actor[data-pose="strike"]').waitFor({timeout:8000})
+ // A strike lasts 245 ms. Locator backoff can skip the entire motion.
+ // Sample each rendered frame and check the actual impact graphic as well.
+ await page.waitForFunction(()=>{
+   const actor=document.querySelector('.katzav-actor[data-pose="strike"]')
+   return actor?.querySelector('[data-part="wave"]')?.getAttribute('opacity')==='1'
+     && actor.getBoundingClientRect().height>0
+ },undefined,{polling:'raf',timeout:8000})
  await page.locator('[data-turn="waiting"]').waitFor()
  const note=await page.locator('[data-sequence-step]').getAttribute('data-sequence-pad')==='green'?38:43
  await send(page,note===38?43:38)
