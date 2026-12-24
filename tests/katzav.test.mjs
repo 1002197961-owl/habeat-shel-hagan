@@ -6,31 +6,48 @@ import { readFileSync } from 'node:fs'
 const { KatzavVoice,phrases } = await loadTs('../lib/katzavVoice.ts')
 
 test('Hebrew phrases stay within the original recordings, speech stops on new input, stale endings are ignored', async t=>{
- const narration=JSON.parse(readFileSync('data/narration.json'))
- const requested=[], sources=[],captions=[],mouths=[]
+ const originals={
+   '01-pulse-hint':[2.46,25826], '02-pulse-retry':[3.34,34321],
+   '03-pulse-success':[2.30,20549], '04-pulse-signature':[1.22,9655]
+ }
+ const requested=[], sources=[],captions=[],mouths=[],gains=[],words=[]
  t.mock.method(globalThis,'fetch', async url=>{
    requested.push(url)
    return {ok:true,arrayBuffer:async()=>new ArrayBuffer(2)}
  })
  const ctx={state:'running',currentTime:0,destination:{},
    decodeAudioData:async()=>({duration:9,sampleRate:50,getChannelData:()=>new Float32Array(500).fill(.15)}),
+   createGain(){const gain={gain:{},connect(){},disconnect(){this.stopped=true}};gains.push(gain);return gain},
    createBufferSource(){ const source={connect(){},disconnect(){},stop(){this.stopped=true},start(...args){this.played=args}}; sources.push(source);return source }
  }
- const v=new KatzavVoice(f=>mouths.push(f),line=>captions.push(line))
+ const v=new KatzavVoice(f=>mouths.push(f),line=>captions.push(line),index=>words.push(index))
  await v.prepare(ctx)
- for(const [name,[id,start,end,text]] of Object.entries(phrases)){
-   assert.ok(requested.includes(narration[id].src))
-   assert.ok(start>=0 && start<end && end<=narration[id].duration)
+ assert.equal(requested.length,4)
+ for(const [name,[id,start,end,text,gain,marks]] of Object.entries(phrases)){
+   const src='/audio/katzav/'+id+'.mp3'
+   assert.ok(requested.includes(src))
+   assert.equal(readFileSync('public'+src).length,originals[id][1])
+   assert.ok(start>=0 && start<end && end<=originals[id][0])
+   assert.equal(marks.length,text.split(' ').length)
+   ctx.currentTime=0
    assert.equal(v.say(name),Math.round((end-start)*1000))
    assert.deepEqual(sources.at(-1).played,[0,start,end-start])
+   assert.equal(gains.at(-1).gain.value,gain)
    assert.equal(captions.at(-1),text)
    assert.ok(mouths.at(-1)()>0)
+   for(const [idx,time] of marks.entries()){
+     assert.ok(time>=start && time<end)
+     ctx.currentTime=time-start+.001
+     mouths.at(-1)()
+     assert.equal(words.at(-1),idx)
+   }
  }
  const ended=sources.at(-1).onended
- v.say('listen');ended()
- assert.equal(captions.at(-1),phrases.listen[3])
+ v.say('hint');ended()
+ assert.equal(captions.at(-1),phrases.hint[3])
  v.destroy();assert.ok(sources.every(s=>s.stopped));assert.equal(mouths.at(-1),null)
- assert.equal(v.say('join'),0)
+ assert.ok(gains.every(g=>g.stopped))
+ assert.equal(v.say('together'),0)
 })
 
 test('one puppet, one animation clock, proper hand contact, cancellation, accessible visual cues',()=>{

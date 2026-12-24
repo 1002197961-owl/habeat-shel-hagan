@@ -113,3 +113,12 @@
  .turn-welcome {gap:5px;font-size:.77rem}
  .turn-welcome .meet-katzav {min-height:42px;padding:4px 8px;font-size:1rem}
 }
+/* The recording says “here, in the circle”. Keep one visible ring around
+   the requested symbol regardless of colour, including numbered cymbals. */
+.turn-pad-map span[data-cued=true] { position:relative; }
+.turn-pad-map span[data-cued=true]::after { content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:24px; height:24px; border-radius:50%; border:2px solid #17163e; box-shadow:0 0 0 1px white; }
+.turn-band[data-ring-cue=true] [data-part=badge] { stroke:#fff; stroke-width:3.5px }
+.katzav-line [data-spoken-word=true] { text-decoration:underline; text-decoration-color:#08766a; text-decoration-thickness:.14em; text-underline-offset:.18em; }
+@media(max-height:740px) {
+ .turn-pad-map span[data-cued=true]::after { width:21px;height:21px; }
+}

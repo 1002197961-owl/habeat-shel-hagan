@@ -77,7 +77,7 @@ export function mountKatzav(host) {
   const parts = Object.fromEntries(Array.from(host.querySelectorAll('[data-part]'), el => [el.dataset.part,el]))
   const attr = (part, key, value) => parts[part].setAttribute(key, String(value))
   let frame = 0, start = 0, action = 'idle', duration = 0, invited = false
-  let pad = ['#ffbb65','●'], flash = null, speaking = null, disposed = false
+  let pad = ['#ffbb65','●'], flash = null, speaking = null, rounded = null, disposed = false
   const display = ([color, symbol]) => {
     attr('pad','fill',color); attr('badge','fill',color)
     parts.symbol.textContent = symbol
@@ -89,6 +89,10 @@ export function mountKatzav(host) {
   function face(open) {
     attr('mouth','opacity',open > .07 ? 1 : 0)
     if (open <= .07) return
+    const u=rounded ? clamp(rounded()) : 0
+    attr('mouth','transform',`translate(185 108) scale(${1-u*.58} ${1-u*.19}) translate(-185 -108)`)
+    attr('teeth','opacity',1-u)
+    attr('tongue','opacity',1-u*.85)
     const h = 4 + 13 * open
     attr('lips','d',`M155 104 Q181 115 216 103 Q185 ${115+2*h} 155 104Z`)
     attr('teeth','d',`M162 107 Q185 114 210 106 Q187 ${114+Math.min(7,h*.55)} 162 107Z`)
@@ -134,7 +138,7 @@ export function mountKatzav(host) {
     attr('wave','opacity',impact && t<240 ? 1 : 0)
     attr('echo','opacity',impact && t<230 ? 1 : 0)
     attr('joy','opacity',happy && f < .88 ? 1 : 0)
-    face(reduced ? 0 : Math.max(talk,.64*bounce))
+    face(reduced ? 0 : speaking ? talk : .64*bounce)
     if (flash && t>=240) { flash=null; display(pad) }
     if (f===1 && !lifting) {
       action = invited ? 'listening' : 'idle'
@@ -149,7 +153,7 @@ export function mountKatzav(host) {
     cancelAnimationFrame(frame); draw(start)
   }
   function reset() {
-    speaking=null; invited=false; flash=null
+    speaking=null; rounded=null; invited=false; flash=null
     delete host.dataset.speaking
     cue('#ffbb65','●'); run('idle',0)
   }
@@ -164,8 +168,8 @@ export function mountKatzav(host) {
       flash=[color,symbol]; display(flash)
       run(kind,kind==='success'?800:kind==='hint'?620:300)
     },
-    speak(level) {
-      speaking=level
+    speak(level,round) {
+      speaking=level; rounded=round
       if (level) host.dataset.speaking='true'
       else delete host.dataset.speaking
       cancelAnimationFrame(frame); draw(performance.now())

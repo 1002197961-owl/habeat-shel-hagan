@@ -83,6 +83,7 @@ export default function TurnTakingPage() {
   const voice = useRef<KatzavVoice | null>(null)
   const voiceOn = useRef(true)
   const [spoken, setSpoken] = useState('')
+  const [word, setWord] = useState(-1)
   const [muted, setMuted] = useState(false)
   const [showing, setShowing] = useState(false)
   const [previewStrike, setPreviewStrike] = useState(false)
@@ -99,7 +100,7 @@ export default function TurnTakingPage() {
     voiceOn.current = !voiceOn.current
     setMuted(!voiceOn.current)
     if (!voiceOn.current) silence()
-    else if (state.current.turn === 'waiting') say('try')
+    else if (state.current.turn === 'waiting') say('hint')
   }
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const generation = useRef(0)
@@ -167,12 +168,19 @@ export default function TurnTakingPage() {
         const struck = PAD_CUES.find(p=>p.id===learnedPad.id)!
         const result = !decision.accepted ? 'hint' : decision.next === 'responded' ? 'success' : 'correct'
         guide.current?.react(result, struck.color, struck.symbol)
-        if (result==='hint' && performance.now()-lastHint.current>3800) {
+        const one = (sequence ? round?.pads.length : s.targetActions) === 1
+        if (result==='success' && one) {
+          // Let the child's note sound first. Replaying, leaving, muting,
+          // or opening teacher settings cancels a pending acknowledgement.
+          hintTimer.current=setTimeout(()=>{
+            if (state.current.turn==='responded') say('single')
+          },245)
+        } else if (result==='hint' && performance.now()-lastHint.current>3800) {
           const token = generation.current
           hintTimer.current=setTimeout(()=>{
             if (generation.current===token && state.current.turn==='waiting') {
               lastHint.current=performance.now()
-              say('try')
+              say('hint')
             }
           },390)
         }
@@ -213,7 +221,7 @@ export default function TurnTakingPage() {
     } catch { setProfileStatus('השמירה המקומית אינה זמינה. אפשר לכוון ולייצא קובץ גיבוי.') }
     tone.current = new TurnTone(setToneActive)
     guide.current = mountKatzav(stage.current!)
-    voice.current = new KatzavVoice(level=>guide.current?.speak(level),setSpoken)
+    voice.current = new KatzavVoice((level,round)=>guide.current?.speak(level,round),setSpoken,setWord)
     controller.current = new MidiTransport((port, data, stamp) => handle.current('web-midi', port, data, stamp), next => {
       setPorts(next)
       const matched = matchProfile(profileRef.current, next)
@@ -270,7 +278,10 @@ export default function TurnTakingPage() {
     const player=tone.current!
     await player.prepare()
     if (generation.current!==token) return false
-    if (voiceOn.current && player.audioContext) await voice.current?.prepare(player.audioContext)
+    if (player.audioContext) {
+      const loading=voice.current?.prepare(player.audioContext)
+      if(voiceOn.current) await loading
+    }
     return generation.current===token
   }
   const meet = async () => {
@@ -279,20 +290,23 @@ export default function TurnTakingPage() {
     const token=generation.current
     try {
       if (!await preparePlayback(token)) return
-      const p = PAD_CUES.find(p=>p.id===selectedPadRef.current)!
+      const p = PAD_CUES.find(p=>p.id==='green')!
       const actor=guide.current!
       actor.cue(p.color,p.symbol)
-      const preface=say('colors')
+      const preface=say('together')
       if (voiceOn.current && !preface) setError('הדיבור לא נטען. אפשר להפעיל את ההדגמה שוב.')
       const intro=preface ? preface+150 : 0
-      later(()=>{say('listen')},intro)
-      const at=intro+(preface?1400:420)
-      const tick=tone.current!.play(tone.current!.clock+at/1000)
-      if (!tick) throw Error()
-      later(()=>actor.prepare(310),at-310)
-      later(()=>{actor.strike(p.color,p.symbol);setPreviewStrike(true)},at)
-      later(()=>{setPreviewStrike(false);actor.wait();say('join')},at+440)
-      later(()=>stop('ready'),at+(preface?2320:1150))
+      later(()=>{
+        const hint=say('hint')
+        const at=hint+410
+        later(()=>actor.prepare(345),at-345)
+        later(()=>{
+          actor.strike(p.color,p.symbol);setPreviewStrike(true)
+          if (!say('signature')) tone.current?.play()
+        },at)
+        later(()=>{setPreviewStrike(false);actor.wait()},at+455)
+        later(()=>stop('ready'),at+1260)
+      },intro)
     } catch {if(generation.current===token){stop('ready');setError('לא ניתן להפעיל שמע. בדקו את הגדרות השמע.')}}
   }
   const start = async (levelOverride?: number) => {
@@ -309,9 +323,10 @@ export default function TurnTakingPage() {
         : createSequenceRound(++roundCounter.current, gamePads, level) : null
       if (!await preparePlayback(request)) return
       setBusy(false); state.current.turn = 'demonstrating'; setTurn('demonstrating')
-      const intro=say('listen')
-      if (voiceOn.current && !intro) setError('ההכוונה הקולית לא נטענה. ההדגמה החזותית פעילה.')
-      const lead=intro+335
+      const single=(nextRound?.pads.length ?? state.current.targetActions)===1
+      const intro=single ? say('together') : 0
+      if (single && voiceOn.current && !intro) setError('ההכוונה הקולית לא נטענה. ההדגמה החזותית פעילה.')
+      const lead=intro+(single ? 380 : 600)
       setPreparing(true)
       later(()=>setPreparing(false),lead)
       const readyHand = (id:PadId,delay:number,ms:number) => {
@@ -321,6 +336,7 @@ export default function TurnTakingPage() {
       const strike = (id:PadId) => {
         const p=PAD_CUES.find(p=>p.id===id)!
         guide.current?.strike(p.color,p.symbol)
+        if(single) say('signature')
       }
       if (nextRound) {
         setSequenceLevel(nextRound.level); updateRound(nextRound); setSetupOpen(false)
@@ -345,7 +361,7 @@ export default function TurnTakingPage() {
         timers.current.push(setTimeout(() => {
           if (request !== generation.current) return
           setDemoIndex(null); updateRound(beginSequenceResponse(nextRound)); applyTargetPad(nextRound.pads[0])
-          guide.current?.wait(); say('join')
+          guide.current?.wait(); say('hint')
           state.current.waitingSince = performance.now(); state.current.turn = 'waiting'; setTurn('waiting')
         }, schedule.responseAtMs + lead))
         return
@@ -361,7 +377,7 @@ export default function TurnTakingPage() {
       }
       later(()=>{
         state.current.waitingSince = performance.now(); state.current.turn = 'waiting'; setTurn('waiting')
-        guide.current?.wait(); say('join')
+        guide.current?.wait(); say('hint')
       },lead+(state.current.targetActions===2?1250:600))
     } catch { if (request === generation.current) { setBusy(false); setError('לא ניתן להפעיל שמע. בדקו עוצמה והרשאה ונסו שוב.') } }
   }
@@ -445,7 +461,7 @@ export default function TurnTakingPage() {
   const nextLevel = sequenceRound ? nextSequenceLevel(sequenceRound) : null
   const cue = PAD_CUES.find(p => p.id === selectedPad)!
   useEffect(()=>{
-    if ((ready || showing || profile) && turn!=='paused') guide.current?.cue(cue.color,cue.symbol)
+    if (!showing && (ready || profile) && turn!=='paused') guide.current?.cue(cue.color,cue.symbol)
   },[cue,ready,profile,turn,showing,gameMode])
   const stepTitle = {connect:'1 · מחברים את התופים', calibrate:'2 · בוחרים פד ומקישים', options:'3 · מוכנים למשחק', pads:'בחירת פדים למשחק', backup:'גיבוי והחלפת כלי', report:'אבחון ושמירת דוח למבוגר', log:'יומן קלט'}[setupStep]
   const closeSetup = () => { setArmed(false); setSetupOpen(false) }
@@ -459,11 +475,11 @@ export default function TurnTakingPage() {
       <button onClick={() => openSetup()} aria-label="הגדרות כלי למבוגר">הגדרות</button>
     </header>
     <section aria-label={isSequence ? 'משחק רצפים' : 'משחק תורות'} data-game-mode={gameMode} data-intro={!ready} className="turn-stage">
-      <div className="turn-band" data-character-response={characterActive ? 'playing' : 'idle'} data-cue-source={demonstrationActive ? 'demonstration' : inputPulse ? 'input' : 'idle'} data-response-event-id={inputPulse ? lastAccepted ?? undefined : undefined} data-demo-step={demonstrationActive && demoIndex !== null ? demoIndex + 1 : undefined} data-demo-round-id={demonstrationActive ? sequenceRound?.id : undefined} data-contact-pad={inputPulse ? feedbackPad : undefined} data-katzav-showing={showing} role="img" aria-label="קצב ליד התוף">
+      <div className="turn-band" data-character-response={characterActive ? 'playing' : 'idle'} data-cue-source={demonstrationActive ? 'demonstration' : inputPulse ? 'input' : 'idle'} data-response-event-id={inputPulse ? lastAccepted ?? undefined : undefined} data-demo-step={demonstrationActive && demoIndex !== null ? demoIndex + 1 : undefined} data-demo-round-id={demonstrationActive ? sequenceRound?.id : undefined} data-contact-pad={inputPulse ? feedbackPad : undefined} data-katzav-showing={showing} data-ring-cue={spoken==='כאן, בעיגול.'} role="img" aria-label="קצב ליד התוף">
         <div ref={stage} className="katzav-actor" />
         <span className="katzav-core"><BeatCore character="R" state={previewStrike ? 'playing' : turn==='responded' && inputPulse && lastAccepted===lastGameEventId ? 'success' : beatCoreStateForTurn(turn,toneActive)} size={54} decorative /></span>
       </div>
-      <p className="turn-status" role="status" data-turn={turn}>{spoken || (showing ? (previewStrike ? 'טָם!' : 'קצב מדגימה') : preparing ? 'התור של קצב' : isSequence ? turn === 'waiting' ? 'עכשיו אתם — נגנו לפי הסדר' : turn === 'demonstrating' ? toneActive ? 'מקשיבים למקצב של הלהקה' : 'מנוחה — עוד מעט תורכם' : turn === 'responded' ? 'הרצף הושלם!' : labels[turn] : turn === 'waiting' && targetActions === 2 ? 'התור שלך — נגנו פעמיים' : labels[turn])}</p>
+      <p className="turn-status" role="status" data-turn={turn}>{spoken ? <span className="katzav-line">{spoken.split(' ').map((token,i)=><span key={i} data-spoken-word={word===i}>{i>0?' ':''}{token}</span>)}</span> : (showing ? (previewStrike ? 'טוּם!' : 'קצב מדגימה') : preparing ? 'התור של קצב' : isSequence ? turn === 'waiting' ? 'עכשיו אתם — נגנו לפי הסדר' : turn === 'demonstrating' ? toneActive ? 'מקשיבים למקצב של הלהקה' : 'מנוחה — עוד מעט תורכם' : turn === 'responded' ? 'הרצף הושלם!' : labels[turn] : turn === 'waiting' && targetActions === 2 ? 'התור שלך — נגנו פעמיים' : labels[turn])}</p>
       {isSequence && ready && <div data-sequence-level={sequenceLevel}>
         <p className="turn-caption">שלב {sequenceLevel} מתוך 3 · {sequenceLevel === 3 ? 'טָם · טַ־טַ · מנוחה' : sequenceLevel === 2 ? 'טָם · טָם · מנוחה' : 'טָם · מקשיבים עד התור שלנו'}</p>
         <ol dir="rtl" aria-label="הרצף לנגינה, מימין לשמאל" className="turn-sequence">
@@ -475,7 +491,7 @@ export default function TurnTakingPage() {
       {ready ? <div data-target-pad={selectedPad} className="turn-target" style={{borderColor:cue.color}}>
         <p className="font-black">{turn === 'responded' ? 'הצלחנו יחד!' : (turn === 'demonstrating' ? 'מקשיבים: ' : 'הפד הבא: ') + cue.label}</p>
         <div dir="ltr" className="turn-pad-map" aria-label="מיקום הפד בכלי, לוח הכפתורים למעלה">
-          {PAD_CUES.map(p => <span key={p.id} data-pad-position={p.id} aria-label={p.label} style={{gridRow:p.row,gridColumn:p.column+" / span 2",background:p.color,opacity:p.id === selectedPad ? 1 : 0.35,outline:p.id === selectedPad ? '3px solid #0f172a' : undefined}}>{p.symbol}</span>)}
+          {PAD_CUES.map(p => <span key={p.id} data-pad-position={p.id} data-cued={p.id===selectedPad} aria-label={p.label} style={{gridRow:p.row,gridColumn:p.column+" / span 2",background:p.color,opacity:p.id === selectedPad ? 1 : 0.35,outline:p.id === selectedPad ? '3px solid #0f172a' : undefined}}>{p.symbol}</span>)}
         </div>
       </div> : <div className="turn-welcome">
         <button className="meet-katzav" onClick={()=>void meet()} aria-pressed={showing}><PilotIcon name={showing?'stop':'play'} />{showing?'עצירת הדגמה':'קצב מדגימה'}</button>
