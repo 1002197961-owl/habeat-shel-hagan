@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><title>הביט של הגן | להקה יחד</title>
+<style>
+:root{color-scheme:only light;font-family:Arial,sans-serif;--ink:#252050;--green:#0daf65}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#e7f8ff;color:var(--ink)}body{overflow:hidden}button,select{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:.55rem .9rem;background:#fff;font-weight:bold;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:4px solid #432be2}button:disabled{opacity:.45;cursor:default}.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:10px;max-width:1500px;margin:auto;background:#e7f8ff}.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}.brand{font-size:clamp(18px,3vw,28px);font-weight:900;white-space:nowrap}.pills{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pill{border-radius:99px;background:#fff;padding:7px 12px;font-weight:700;font-size:clamp(11px,1.7vw,15px)}.back{color:#252050;text-decoration:none;padding:6px 10px;border-radius:14px;background:#fff;font-weight:bold;font-size:13px;white-space:nowrap}.ready{background:#dcfce7;color:#126b35}.stage{display:grid;grid-template-columns:1fr 1fr;min-height:0;gap:10px}.zone{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(50px,.43fr) auto;gap:5px;border-radius:25px;min-height:0;min-width:0;padding:10px;background:white;box-shadow:0 4px 10px #211a4b14;overflow:hidden}.zone h2{margin:0;font-size:clamp(18px,3vw,28px);text-align:center}.rail{position:relative;background:#222043;border-radius:16px;overflow:hidden;min-height:0;direction:ltr}.lanes{position:absolute;inset:0;display:flex}.lane{flex:1;background:var(--h);opacity:.2;border-right:1px solid #fff4}.line{position:absolute;bottom:14%;height:6px;width:100%;background:#fff;box-shadow:0 0 14px #fff}.tile{position:absolute;top:0;left:0;width:auto;height:clamp(28px,7vh,76px);border-radius:11px;display:grid;place-content:center;font-size:clamp(22px,4.5vw,54px);color:#17172a;font-weight:900;padding:2px;transform:translateY(-50%);box-shadow:0 2px 8px #0005;will-change:top;transition:background .1s}.tile svg{width:92%;height:92%;margin:auto}.tile[hidden]{display:none}.drum-board{position:relative;width:min(100%,540px);height:100%;margin:auto;background:#15161c;border-radius:18px;direction:ltr;min-height:0}.pad{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-50%);padding:0;border:0;background:transparent;cursor:default}.pad svg{height:100%;width:100%;display:block}.pad.target{filter:drop-shadow(0 0 6px var(--pad)) brightness(1.2)}.pad.correct{filter:drop-shadow(0 0 9px #60ff9a) brightness(1.4)}.pad.correct .physical-outline{stroke:#a7ffcf;stroke-width:6}.keys{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));background:#292641;border:3px solid #292641;border-radius:12px;padding:4px;gap:2px;direction:ltr;position:relative;overflow:hidden;height:100%;width:100%;min-height:0}.key{padding:0;display:flex;align-items:flex-end;justify-content:center;border-radius:0 0 7px 7px;background:#fff;border-bottom:7px solid var(--h);color:#202030;font-weight:900;font-size:clamp(10px,2vw,22px);cursor:default;position:relative;grid-row:1}.key.inactive{background:#f1f3f5;color:#888}.key.target{background:var(--h);box-shadow:inset 0 0 0 2px #201b49}.key.correct{background:#7cffbb;border-color:#159557}.black{position:absolute;top:0;height:43%;width:4.9%;background:#252533;border-radius:0 0 5px 5px;z-index:2;pointer-events:none}.status{min-height:28px;text-align:center;font-weight:bold;display:grid;place-content:center;background:#f5f2ff;border-radius:14px;padding:3px;font-size:clamp(12px,2vw,19px)}.status.good{color:#166534;background:#dcfce7}.controls{display:flex;justify-content:center;gap:7px;align-items:center;flex-wrap:wrap}.primary{background:#22c55e;color:#122c19}.stop{background:#ffe4e6}.adult{background:#ede9fe}.hint{font-size:12px;text-align:center}.modal{width:min(580px,94vw);max-height:92dvh;border:0;border-radius:22px;padding:18px;background:white;color:var(--ink);box-shadow:0 20px 70px #10103060}.modal::backdrop{background:#21203a99}.modal p{line-height:1.45;margin:6px 0}.modal .row{padding:10px;border:1px solid #ddd;border-radius:14px;margin:8px 0}.modal h2{margin:0 0 10px}.modal h3{margin:0 0 7px}.modal button{background:#f1edff;margin:3px}.modal .primary{background:#22c55e}.modal .cal{font-size:17px;font-weight:bold;min-height:30px}.modal select{background:white;border-radius:8px;padding:5px}.adult-on .pad,.adult-on .key{cursor:pointer}.calprogress{height:9px;border-radius:10px;background:#e8e7ed;overflow:hidden}.calprogress div{height:100%;background:#50d38e;width:0}.footertext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.free .tile{display:none}.free .rail{display:grid;place-content:center}.free .rail:after{content:'נגינה חופשית';font-size:clamp(15px,3vw,34px);font-weight:900;color:#fff;z-index:1}.free .line{display:none}@media(max-width:630px) and (orientation:portrait){.app{gap:5px;padding:5px}.stage{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:5px}.zone{grid-template-columns:1fr .85fr;grid-template-rows:auto 1fr auto;gap:4px;padding:5px;border-radius:14px}.zone h2{grid-column:1/-1}.zone .rail{grid-column:1;grid-row:2}.zone .instrument{grid-column:2;grid-row:2}.zone .status{grid-row:3;grid-column:1/-1}.controls{gap:4px}.controls button{padding:6px 9px}.top .pills{gap:3px}.pill{padding:5px 6px}.key{font-size:10px;border-bottom-width:4px}.drum-board{border-radius:8px}.hint{font-size:10px}}@media(max-height:440px) and (orientation:landscape){.app{gap:4px;padding:4px}.zone{gap:3px;padding:5px;grid-template-rows:auto 1fr .55fr auto}.top{min-height:22px}.zone h2{font-size:15px}.controls button{padding:4px 8px}.hint{display:none}.status{min-height:18px;font-size:12px}} 
+/* Keep both timing rails aligned side by side. The guide never covers a lane or a pad. */
+.drum-heading,.zone>h2{display:flex;align-items:center;justify-content:center;gap:10px;grid-column:1/-1}
+.with-katzav{--guide-h:clamp(58px,12dvh,118px)}
+.with-katzav .zone>h2{min-height:var(--guide-h)}
+#katzav{display:block;height:var(--guide-h);aspect-ratio:450/355;flex:none;pointer-events:none;user-select:none}
+#katzav[hidden]{display:none}
+#katzav>svg{display:block;height:100%;width:100%}
+.zone .assisted{outline:2px dashed #6856d8;outline-offset:-2px}
+.status.assisted{background:#ede9fe;color:#342869}
+@media(max-width:630px) and (orientation:portrait){
+ .with-katzav{--guide-h:clamp(44px,9dvh,84px)}
+ .with-katzav .zone>h2{min-height:0}
+ .top{flex-direction:column;gap:3px}.top .pills{justify-content:center}
+ .top .pills>*{font-size:clamp(10px,3vw,13px);padding:6px 7px}
+ .controls button{font-size:clamp(12px,3.8vw,16px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .with-katzav{--guide-h:clamp(34px,13dvh,60px)}
+ .top .brand{font-size:clamp(14px,2.5vw,20px)}
+ .top .pills{gap:3px;justify-content:flex-end}.top .pills>*{font-size:clamp(10px,1.65vw,13px);padding:5px 7px}
+}
+</style></head><body><main class="app" id="app"><header class="top"><div class="brand">🎵 הביט של הגן · להקה ביחד</div><div class="pills"><span class="pill" id="dReady">🥁 טרם חובר</span><span class="pill" id="pReady">🎹 טרם כויל</span><a href="/turn-taking" class="back" aria-label="חזרה לאזור הנגינה">↩ חזרה</a><button id="settings" class="adult">⚙ לגננת</button></div></header><div class="stage"><section class="zone"><div class="drum-heading"><span id="katzav" hidden role="img" aria-label="קצב מלווה את התופים"></span><h2>🥁 תופים</h2></div><div class="rail" id="dr"><div class="lanes" id="dl"></div><div class="line"></div><div id="dt"></div></div><div id="drums" class="instrument drum-board"></div><div id="ds" class="status" aria-live="polite">ממתינים לחיבור התופים</div></section><section class="zone"><h2>🎹 שטיח נגינה</h2><div class="rail" id="pr"><div class="lanes" id="pl"></div><div class="line"></div><div id="pt"></div></div><div id="keys" class="instrument keys"></div><div id="ps" class="status" aria-live="polite">ממתינים לכיוון הצלילים</div></section></div><footer><div class="controls"><button id="start" class="primary" disabled>▶ מנגנים ביחד</button><button id="free" disabled>ניסוי חופשי</button><button id="stop" class="stop" disabled>■ עצירה</button></div><div class="hint" id="hint">ללא מוזיקת רקע כדי למנוע זיהוי שגוי · 3 שניות לפעולה</div></footer></main>
+<dialog id="setup" class="modal"><h2>הגדרות לגננת</h2><p>מכינים את שני הכלים לפני פעילות עם ילדים. אין הקלטה, העברה או שמירה של קול. המיקרופון יפעל רק באישור שלך בזמן הכיול או המשחק. סגירת ההגדרות או עצירה מכבות אותו; הכיול יישמר בזיכרון עד לרענון.</p><div class="row"><h3>🥁 תופים</h3><button id="midiConnect">חיבור USB / MIDI</button><button id="midiCal" disabled>כיול 9 הפדים</button><div class="cal" id="dCal">חברי את התופים למחשב.</div><div class="calprogress"><div id="dProg"></div></div></div><div class="row"><h3>🎹 שטיח</h3><label>מספר מקשים <select id="level"><option value="3">3 (6–8)</option><option value="5" selected>5 (5–9)</option><option value="14">14 (1–14)</option></select></label><br><button id="micConnect">הפעלת מיקרופון לכיול</button><button id="pCalBtn" disabled>כיול צלילים</button><button id="micOff">כיבוי מיקרופון</button><div class="cal" id="pCal">בשקט, בלי נגינה של התופים או דיבור. דרכי פעמיים על כל מספר שיופיע.</div><div class="calprogress"><div id="pProg"></div></div></div><div class="row"><label><input type="checkbox" id="adult" /> ליווי גננת: אפשרות להקיש במסך (בנוסף לכלים)</label><p>כשהאפשרות כבויה, המסך רק מציג ומשוב מגיע מהכלים עצמם. כשהיא פעילה, המגע מסומן כליווי גננת.</p></div><div class="row"><label>קצב <select id="pace"><option>5</option><option>4</option><option selected>3</option></select> שניות</label></div><button id="close" class="primary">סיימתי, חזרה לנגינה</button></dialog>
+<script>
+'use strict';
+const $=x=>document.getElementById(x), PAD=[
+{id:'green',name:'ירוק',label:'ירוק — אמצע שמאל',symbol:'●',color:'#22C55E',row:2,column:1},
+{id:'orange',name:'אדום',label:'אדום — אמצע ימין',symbol:'◆',color:'#ef3340',row:2,column:4},
+{id:'yellow',name:'צהוב',label:'צהוב — למטה שמאל',symbol:'★',color:'#FACC15',row:3,column:1},
+{id:'pink',name:'ורוד',label:'ורוד — למטה באמצע',symbol:'♥',color:'#F9A8D4',row:3,column:2},
+{id:'purple',name:'סגול',label:'סגול — למטה ימין',symbol:'✚',color:'#A78BFA',row:3,column:4},
+{id:'blue',name:'תכלת 1',label:'תכלת 1 — שמאל חיצוני למטה',symbol:'1',color:'#38BDF8',row:1,column:1},
+{id:'blue-left-inner',name:'תכלת 2',label:'תכלת 2 — שמאל למעלה',symbol:'2',color:'#38BDF8',row:1,column:2},
+{id:'blue-right-inner',name:'תכלת 3',label:'תכלת 3 — ימין למעלה',symbol:'3',color:'#38BDF8',row:1,column:3},
+{id:'blue-right-outer',name:'תכלת 4',label:'תכלת 4 — ימין חיצוני למטה',symbol:'4',color:'#38BDF8',row:1,column:4}
+]
+const PHYSICAL_LAYOUT={
+ 'blue-left-inner':[27,16,26,24],
+ 'blue-right-inner':[73,16,26,24],
+ 'blue':[13,43,24,30],
+ 'green':[38,43,24,30],
+ 'orange':[62,43,24,30],
+ 'blue-right-outer':[87,43,24,30],
+ 'yellow':[25,77,26,34],
+ 'pink':[52,77,26,34],
+ 'purple':[79,77,26,34],
+};
+function padArt(p){
+ const c=p.color,blue=p.id.startsWith('blue');
+ const outline=blue?'<path class="physical-outline" d="M4 33 L43 8 Q50 1 57 8 L96 33 Q77 59 50 59 Q23 59 4 33Z" fill="#17191c" stroke="'+c+'" stroke-width="3.5"/>':'<ellipse class="physical-outline" cx="50" cy="32" rx="47" ry="29" fill="#17191c" stroke="'+c+'" stroke-width="3.5"/>';
+ let art;
+ if(blue){art='<g fill="'+c+'" stroke="'+c+'" stroke-width="2"><ellipse cx="50" cy="30" rx="24" ry="8"/><path d="M26 34 Q50 48 74 34" fill="none"/><path d="M50 19 V29" fill="none"/><circle cx="50" cy="13" r="3"/></g>';if(p.id==='blue')art+='<path d="M50 38V50l-10 5m10-5 10 5m-10-5v6" fill="none" stroke="'+c+'" stroke-width="2"/>';art+='<text x="81" y="45" font-family="Arial" font-weight="900" font-size="12" fill="#fff">'+p.symbol+'</text>';}
+ else if(p.id==='pink')art='<g fill="none" stroke="'+c+'" stroke-width="4"><circle cx="50" cy="30" r="19"/><circle cx="50" cy="30" r="12"/><path d="M50 41v10m-13-1-6 6m32-6 6 6"/></g>';
+ else if(p.id==='purple')art='<g stroke="'+c+'" stroke-width="3" fill="none"><ellipse cx="50" cy="15" rx="16" ry="5"/><path d="M34 16 28 46Q50 54 72 46L66 16M33 47l-3 7m37-7 3 7"/></g><path d="M39 21 34 44Q50 49 66 44L61 21Z" fill="'+c+'"/>';
+ else if(p.id==='yellow')art='<g stroke="'+c+'" stroke-width="3" fill="none"><ellipse cx="50" cy="17" rx="23" ry="7"/><path d="M27 18v28Q50 55 73 46V18M35 24l4 20 5-20m4 0 4 20 4-20m5 0 4 20"/></g>';
+ else art='<g fill="'+c+'"><ellipse cx="50" cy="19" rx="23" ry="8"/><path d="M27 24v20Q50 55 73 44V24Q50 36 27 24Z"/></g><path d="M30 26v14m40-14v14M38 30v14m24-14v14" fill="none" stroke="#17191c" stroke-width="2"/>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">'+outline+art+'</svg>';
+}
+
+const COLORS=['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#f58dc8','#ffc859','#77ead1','#65a8ff','#c18bff','#f57b7b','#85caff','#baee71','#a994f9','#f6c66a'];
+const DR_ORDER=[5,6,7,8,0,1,2,3,4].map(i=>PAD[i].id);
+const matKeys=()=>{const n=+$('level').value;return n===3?[6,7,8]:n===5?[5,6,7,8,9]:Array.from({length:14},(_,i)=>i+1)};
+const cents=(a,b)=>1200*Math.log2(a/b);
+function classify(f,map,tolerance=32){if(!Number.isFinite(f)||f<=0)return null;const a=Object.entries(map).map(([k,v])=>[+k,Math.abs(cents(f,v))]).sort((x,y)=>x[1]-y[1]);return a.length&&a[0][1]<=tolerance&&(a.length===1||a[1][1]-a[0][1]>=28)?a[0][0]:null}
+function pitch(x,rate){let mean=0;for(let v of x)mean+=v;mean/=x.length;let energy=0;for(let i=0;i<x.length;i++){const q=x[i]-mean;energy+=q*q}const rms=Math.sqrt(energy/x.length);if(rms<.009)return {f:null,rms};const lo=Math.max(2,Math.floor(rate/1500)),hi=Math.min(Math.floor(rate/85),Math.floor(x.length/3)),c=new Float32Array(hi+1);for(let lag=lo;lag<=hi;lag++){let v=0,a=0,b=0;for(let i=0;i<x.length-hi;i+=3){let u=x[i]-mean,w=x[i+lag]-mean;v+=u*w;a+=u*u;b+=w*w}c[lag]=v/Math.sqrt(a*b||1)}let best=-1;for(let lag=lo+1;lag<hi;lag++){if(c[lag]>.80&&c[lag]>=c[lag-1]&&c[lag]>=c[lag+1]){best=lag;break}}if(best<0)return{f:null,rms};let den=c[best-1]-2*c[best]+c[best+1],delta=den?0.5*(c[best-1]-c[best+1])/den:0;return {f:rate/(best+Math.max(-.5,Math.min(.5,delta))),rms};}
+let midi=null,midiMap=null,mcal=null,pcal=null,matMap={},stream=null,ac=null,analyser=null,micFrame=0,micRequest=0,micPending=false,micWanted=false,starting=false,gameRequest=0,stable=[],armed=true,quiet=0,lastPitch=null,lastEvent=0,lastMidi=0,game=null,raf=0,mode='idle';
+const inputOK=()=>Boolean(midiMap&&midi&&[...midi.inputs.values()].some(i=>i.id===midiMap.inputId&&i.state!=='disconnected'));
+// The visual guide is optional. No speech or backing track in the microphone room.
+let drumGuide=null;
+function guide(action,...args){
+ if(!drumGuide)return;
+ try{drumGuide[action](...args)}
+ catch{drumGuide=null;$('katzav').hidden=true;$('app').classList.remove('with-katzav')}
+}
+function resetGuide(){guide('reset')}
+function showDrumTarget(){
+ const target=mode==='guided'&&game&&!game.done.d&&PAD.find(p=>p.id===game.targets.d);
+ if(target)guide('cue',target.color,target.symbol);
+ if(target||mode==='free')guide('wait');
+}
+function mountDrumGuide(mount){
+ const host=$('katzav');
+ try{
+  host.hidden=false;$('app').classList.add('with-katzav');
+  drumGuide=mount(host);
+  if(!drumGuide){host.hidden=true;$('app').classList.remove('with-katzav');return}
+  if(game)showDrumTarget();
+ }catch{drumGuide=null;host.hidden=true;$('app').classList.remove('with-katzav')}
+ addEventListener('pagehide',e=>{if(!e.persisted){guide('destroy');drumGuide=null}});
+}
+function drumResponse(key){
+ const pad=PAD.find(p=>p.id===key);
+ if(!pad||!game)return;
+ const expected=mode==='guided'&&!game.done.d&&game.targets.d;
+ const kind=!expected?'heard':key===expected?'correct':'hint';
+ // The mounted guide returns to the current cue after its single reaction.
+ guide('react',kind,pad.color,pad.symbol);
+}
+const calibrated=()=>matKeys().every(k=>Number.isFinite(matMap[k])&&matMap[k]>0);
+const pianoReady=()=>micWanted&&calibrated();
+const pianoOK=()=>Boolean(stream&&analyser&&pianoReady());
+function ready(){const d=inputOK(),p=pianoReady(),manual=$('adult').checked;$('dReady').textContent=d?'🥁 מחובר ומכויל':manual?'🥁 ליווי גננת':'🥁 טרם חובר';$('pReady').textContent=micPending?'🎹 מבקשים הרשאה':stream&&analyser?(calibrated()?'🎹 מקשיב כעת':'🎹 מיקרופון פעיל לכיול'):p?'🎹 מכויל · מיקרופון כבוי':manual?'🎹 ליווי גננת':'🎹 טרם כויל';$('dReady').classList.toggle('ready',d);$('pReady').classList.toggle('ready',p);$('start').disabled=Boolean(game||starting||micPending)||(!(d&&p)&&!manual);$('free').disabled=$('start').disabled;$('stop').disabled=!(game||starting||stream||micPending);$('pCalBtn').disabled=!(stream&&analyser);$('micConnect').disabled=micPending;$('app').classList.toggle('adult-on',manual)}
+function build(){const board=$('drums');board.replaceChildren(...PAD.map(p=>{let el=document.createElement('button');el.type='button';el.className='pad';el.dataset.pad=p.id;el.style.setProperty('--pad',p.color);for(let [i,k] of ['--x','--y','--w','--h'].entries())el.style.setProperty(k,PHYSICAL_LAYOUT[p.id][i]+'%');el.innerHTML=padArt(p);el.setAttribute('aria-label',p.label);el.onclick=()=>{if($('adult').checked)hit('d',p.id,'ליווי גננת')};return el}));const keys=$('keys');keys.replaceChildren(...Array.from({length:14},(_,i)=>{let k=i+1,e=document.createElement('button');e.type='button';e.className='key'+(matKeys().includes(k)?'':' inactive');e.dataset.key=String(k);e.style.setProperty('--h',COLORS[i]);e.textContent=k;e.setAttribute('aria-label','מקש '+k);e.onclick=()=>{if($('adult').checked)hit('p',k,'ליווי גננת')};return e}));for(let i of [1,2,3,5,6,8,9,10,12,13]){let e=document.createElement('i');e.className='black';e.style.left=(i/14*100-2.45)+'%';keys.append(e)}for(let [id,arr,isDrum] of [['dl',DR_ORDER,true],['pl',matKeys(),false]])$(id).replaceChildren(...arr.map(k=>{let e=document.createElement('div');e.className='lane';e.style.setProperty('--h',isDrum?PAD.find(p=>p.id===k).color:COLORS[k-1]);return e}));ready()}
+function renderCalibration(){let mc=mcal;if(mc){let id=DR_ORDER[mc.index];$('dCal').textContent='הקישי על '+PAD.find(p=>p.id===id).label+' ('+(mc.index+1)+'/9)';$('dProg').style.width=(mc.index/9*100)+'%'}else if(inputOK()){$('dCal').textContent='כל תשעת הפדים מזוהים';$('dProg').style.width='100%'}else $('dCal').textContent='חברי את התופים, ואז התחילי כיול.';if(pcal){let k=pcal.keys[pcal.index];$('pCal').textContent='דרכי על מקש '+k+' · '+(pcal.samples.length+1)+'/2 · ואז שחררי';$('pProg').style.width=(pcal.index/pcal.keys.length*100)+'%'}else if(calibrated()){$('pCal').textContent=stream?'כל המקשים שנבחרו מכוילים. כבי צלילי מחשב בזמן השימוש.':'הכיול נשמר. המיקרופון כבוי עד תחילת המשחק.';$('pProg').style.width='100%'}else $('pCal').textContent='הפעילי מיקרופון ואז כיול. דרכי בשקט פעמיים על כל מקש.';ready()}
+function bindMidi(){
+ if(!midi)return;
+ const inputs=[...midi.inputs.values()].filter(i=>i.state!=='disconnected');
+ for(const i of inputs)i.onmidimessage=e=>midiEvent(e,i);
+ if(mcal?.inputId&&!inputs.some(i=>i.id===mcal.inputId))mcal=null;
+ if((game||starting)&&drumPort&&!inputs.some(i=>i.id===drumPort)){
+  stop(true);$('ds').textContent='התופים נותקו. חברו אותם והתחילו שוב.';
+ }
+ $('midiCal').disabled=!inputs.length;
+ if(!inputs.length){$('dCal').textContent='לא זוהה כלי MIDI. בדקי את הכבל.';ready();return}
+ if(!midiMap){try{let map=JSON.parse(localStorage.getItem('habeat-preview-mapping-v1')||'null');if(map&&Object.keys(map.notes||{}).length===9)midiMap=map}catch{}}
+ if((game||starting)&&inputOK())drumPort=midiMap.inputId;
+ renderCalibration()
+}
+let drumPort=null;
+function midiEvent(e,input){
+ const d=e.data;
+ if(!d||d.length!==3||(d[0]&240)!==144||!d[2]||d[2]>127||d[1]>127)return;
+ if(input.state==='disconnected'||midi?.inputs.get(input.id)!==input)return;
+ const key=(d[0]&15)+':'+d[1];
+ lastMidi=performance.now();
+ if(mcal){
+  if(mcal.inputId&&mcal.inputId!==input.id)return;
+  mcal.inputId=input.id;
+  if(mcal.notes[key]){$('dCal').textContent='הפד הזה כבר כויל. '+PAD.find(p=>p.id===DR_ORDER[mcal.index]).label;return}
+  mcal.notes[key]=DR_ORDER[mcal.index++];
+  if(mcal.index===9){midiMap={inputId:mcal.inputId,notes:mcal.notes};mcal=null;try{localStorage.setItem('habeat-preview-mapping-v1',JSON.stringify(midiMap))}catch{}}
+  renderCalibration();return
+ }
+ if(!game||midiMap?.inputId!==input.id||!midiMap.notes[key])return;
+ // Suppress identical deliveries, not two fast hits with distinct timestamps.
+ if(Number.isFinite(e.timeStamp)&&e.timeStamp>0){
+  if(e.timeStamp<game.openedAt)return;
+  const delivery=input.id+':'+e.timeStamp+':'+key+':'+d[2];
+  if(game.seen.has(delivery))return;
+  game.seen.add(delivery);
+  if(game.seen.size>1024)game.seen.delete(game.seen.values().next().value);
+ }
+ hit('d',midiMap.notes[key],'תוף')
+}
+$('midiConnect').onclick=async()=>{try{if(!navigator.requestMIDIAccess)throw Error('not supported');midi=await navigator.requestMIDIAccess({sysex:false});midi.onstatechange=bindMidi;bindMidi()}catch{$('dCal').textContent='חיבור MIDI לא זמין בדפדפן הזה. נסי כרום במחשב.'}};
+$('midiCal').onclick=()=>{stop(false);mcal={index:0,notes:{},inputId:null};renderCalibration()};
+async function startMic(){if(stream&&analyser)return true;if(micPending)return false;let seq=++micRequest;micPending=true;ready();try{if(!navigator.mediaDevices?.getUserMedia)throw Error('unsupported');const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});if(seq!==micRequest){s.getTracks().forEach(t=>t.stop());return false}stream=s;const ctx=new(window.AudioContext||window.webkitAudioContext)();ac=ctx;await ctx.resume();if(seq!==micRequest||stream!==s||ac!==ctx){s.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});return false}const node=ctx.createAnalyser();node.fftSize=4096;ctx.createMediaStreamSource(s).connect(node);analyser=node;s.getTracks().forEach(t=>t.addEventListener('ended',()=>{if(stream!==s)return;if(game&&!$('adult').checked){stop(true);$('ps').textContent='המיקרופון נותק. התחילי שוב מההגדרות.'}else{resetGuide();stopMic()}}));stable=[];armed=true;quiet=0;lastPitch=null;lastEvent=0;const buf=new Float32Array(node.fftSize);let last=0;function loop(t){if(seq!==micRequest||stream!==s||analyser!==node)return;micFrame=requestAnimationFrame(loop);if((!game&&!pcal)||t-last<43)return;last=t;node.getFloatTimeDomainData(buf);const a=pitch(buf,ctx.sampleRate);detect(a,t)}micPending=false;micFrame=requestAnimationFrame(loop);renderCalibration();return true}catch(e){if(seq!==micRequest)return false;stopMic();$('pCal').textContent='לא ניתן לפתוח מיקרופון. אשרי הרשאה ובדקי חיבור.';return false}}
+function stopMic(){micRequest++;micPending=false;cancelAnimationFrame(micFrame);micFrame=0;let s=stream;stream=null;if(s)s.getTracks().forEach(t=>t.stop());let ctx=ac;ac=null;analyser=null;if(ctx)ctx.close().catch(()=>{});pcal=null;stable=[];armed=true;quiet=0;ready()}
+function detect(a,t){if(!a.f||a.rms<.009){quiet++;if(quiet>=3){armed=true;stable=[];lastPitch=null}return}quiet=0;if(!armed)return;if(!stable.length||Math.abs(cents(a.f,stable[stable.length-1]))<27)stable.push(a.f);else stable=[a.f];if(stable.length<4)return;let f=stable.slice(-4).sort((a,b)=>a-b)[2];stable=[];armed=false;if(t-lastEvent<230)return;lastEvent=t;if(pcal){const c=pcal,k=c.keys[c.index];if(c.samples.length&&Math.abs(cents(f,c.samples[0]))>35){c.samples=[];$('pCal').textContent='צליל שונה זוהה. דרכי פעמיים מחדש על מקש '+k+'.';return}if(Object.values(c.map).some(v=>Math.abs(cents(v,f))<67)){$('pCal').textContent='הצליל דומה למקש אחר. ודאי מקש '+k+' ונסי שוב.';c.samples=[];return}c.samples.push(f);if(c.samples.length===2){c.map[k]=Math.sqrt(c.samples[0]*c.samples[1]);c.samples=[];c.index++;if(c.index===c.keys.length){matMap={...c.map};pcal=null;stopMic()}}renderCalibration();return}
+if(pianoOK()){let k=classify(f,matMap);if(k!==null)hit('p',k,'שטיח')}
+}
+$('micConnect').onclick=()=>{micWanted=true;void startMic()};$('micOff').onclick=()=>{micWanted=false;stop(true);$('pCal').textContent='המיקרופון כבוי.'};$('pCalBtn').onclick=()=>{if(!stream||!analyser)return;stop(false);pcal={index:0,keys:matKeys(),samples:[],map:{}};armed=false;quiet=0;stable=[];renderCalibration()};
+function activeElement(type,key){return type==='d'?[...$('drums').children].find(e=>e.dataset.pad===key):[...$('keys').children].find(e=>+e.dataset.key===key)}
+function label(type,key){return type==='d'?PAD.find(p=>p.id===key).name:String(key)}
+function cue(type,step){let a=type==='d'?DR_ORDER:matKeys();return a[(step+(type==='p'?0:2))%a.length]}
+function clearHighlights(){
+ document.querySelectorAll('.pad,.key').forEach(e=>e.classList.remove('correct','target','assisted'));
+ for(const id of ['ds','ps'])$(id).classList.remove('good','assisted')
+}
+function hit(type,key,source){
+ if(!game)return false;
+ const adult=source==='ליווי גננת';
+ if(adult&&!$('adult').checked)return false;
+ if(type==='p'&&!matKeys().includes(key))return false;
+ const e=activeElement(type,key);if(!e)return false;
+ if(type==='d'&&source==='תוף')drumResponse(key);
+ if(mode==='guided'&&(game.targets[type]!==key||game.done[type]))return false;
+ const status=$(type+'s'),round=game;
+ if(adult){
+  // Accompaniment leaves the child's target available.
+  e.classList.add('assisted');status.classList.remove('good');status.classList.add('assisted');
+  status.textContent='ליווי גננת · '+label(type,key);
+ }else{
+  game.done[type]=true;e.classList.remove('assisted');e.classList.add('correct');
+  status.textContent='כל הכבוד! '+label(type,key);status.classList.remove('assisted');status.classList.add('good')
+ }
+ if(mode==='free')setTimeout(()=>{
+  if(game!==round)return;
+  e.classList.remove(adult?'assisted':'correct');status.classList.remove(adult?'assisted':'good')
+ },600);
+ return true
+}
+function drawTiles(type,real){let host=$(type+'t'),rail=$(type+'r'),a=type==='d'?DR_ORDER:matKeys(),h=rail.clientHeight;if(!h)return;host.replaceChildren();for(let k=Math.max(0,Math.ceil(real-.30));k<=Math.floor(real+2);k++){let key=cue(type,k),lane=a.indexOf(key),e=document.createElement('div');e.className='tile';e.style.left=(lane/a.length*100+0.3)+'%';e.style.width=(100/a.length-.6)+'%';e.style.top=(86-(k-real)*43)+'%';e.style.background=type==='d'?PAD.find(p=>p.id===key).color:COLORS[key-1];if(type==='d')e.innerHTML=padArt(PAD.find(p=>p.id===key));else e.textContent=key;host.append(e)}}
+function tick(t){if(!game)return;let real=(t-game.start)/game.pace;let i=Math.floor(real);if(i!==game.step&&i>=0){game.step=i;game.done={d:false,p:false};clearHighlights();game.targets={d:cue('d',i),p:cue('p',i)};showDrumTarget();for(let type of ['d','p']){const k=game.targets[type];activeElement(type,k)?.classList.add('target');$(type+'s').textContent=type==='d'?'עכשיו: '+label(type,k):'דרכו על '+k}}drawTiles('d',real);drawTiles('p',real);raf=requestAnimationFrame(tick)}
+async function start(kind){if($('start').disabled)return;stop(true);const token=++gameRequest;starting=true;drumPort=inputOK()?midiMap.inputId:null;ready();if(pianoReady()){const ok=await startMic();if(token!==gameRequest||!starting)return;if(!ok&&!$('adult').checked){starting=false;$('ps').textContent='המיקרופון לא נפתח. בדקי הרשאה בהגדרות לגננת.';ready();return}}if(token!==gameRequest||!starting)return;starting=false;mode=kind;game={openedAt:performance.now(),seen:new Set(),step:-1,done:{d:false,p:false},targets:{},start:performance.now()+2500,pace:+$('pace').value*1000};$('app').classList.toggle('free',kind==='free');$('ds').textContent='מוכנים?';$('ps').textContent=(!pianoOK()&&$('adult').checked)?'ליווי גננת — אין זיהוי שטיח':'מוכנים?';showDrumTarget();if(kind==='guided')raf=requestAnimationFrame(tick);else{$('ds').textContent='הקישו על התופים';if(pianoOK())$('ps').textContent='דרכו על השטיח'}ready()}
+function stop(mic=true){gameRequest++;drumPort=null;resetGuide();starting=false;if(raf)cancelAnimationFrame(raf);raf=0;game=null;mode='idle';$('app').classList.remove('free');clearHighlights();$('dt').replaceChildren();$('pt').replaceChildren();$('ds').textContent='ממתינים לנגינה';$('ps').textContent='ממתינים לנגינה';if(mic)stopMic();ready()}
+$('settings').onclick=()=>{stop(true);$('setup').showModal()};$('close').onclick=()=>{$('setup').close()};$('setup').addEventListener('close',()=>{mcal=null;stop(true);renderCalibration()});$('setup').addEventListener('cancel',()=>{mcal=null;stop(true)});$('level').onchange=()=>{pcal=null;build();renderCalibration()};$('adult').onchange=ready;$('start').onclick=()=>void start('guided');$('free').onclick=()=>void start('free');$('stop').onclick=()=>stop(true);addEventListener('pagehide',()=>stop(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true)});build();renderCalibration();
+</script>
+<script type="module">
+import {mountKatzav} from '/katzav.mjs';
+mountDrumGuide(mountKatzav);
+</script></body></html>
