@@ -5,6 +5,7 @@ export class TurnTone {
   private sounding = new Set<OscillatorNode>()
   private starts = new Map<OscillatorNode, ReturnType<typeof setTimeout>>()
   get clock() { return this.context?.currentTime ?? 0 }
+  get audioContext() { return this.context }
   constructor(private onActivity: (active: boolean) => void = () => {}) {}
   async prepare() {
     this.context ??= new AudioContext({ latencyHint: 'interactive' })

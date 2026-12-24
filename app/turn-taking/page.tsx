@@ -10,7 +10,8 @@ import { createSequenceRound, beginSequenceResponse, receiveSequencePad, pauseSe
 import { BeatCore } from '@/components/characters/BeatCore'
 import { beatCoreStateForTurn } from '@/lib/beatCore'
 import { PilotIcon } from '@/components/ui/PilotIcon'
-import { StaticCharacter } from '@/components/characters/StaticCharacter'
+import { mountKatzav, type RhythmGuide } from '../../public/katzav.mjs'
+import { KatzavVoice } from '@/lib/katzavVoice'
 
 type Row = InputEvent & { sequenceRoundId?: number; sequenceStep?: number; padId?: PadId; expectedPad?: PadId; decision: string; accepted: boolean; feedback: boolean; taskOutcome: 'not-counted' | 'in-progress' | 'completed'; uiCommitMs?: number; audioScheduledMs?: number }
 const SIM_PORT: InputPort = { id: 'simulation', name: 'הדמיית פיתוח', manufacturer: '', state: 'connected' }
@@ -77,6 +78,29 @@ export default function TurnTakingPage() {
   const controller = useRef<MidiTransport | null>(null)
   const recorder = useRef(new InputRecorder())
   const tone = useRef<TurnTone | null>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const guide = useRef<RhythmGuide | null>(null)
+  const voice = useRef<KatzavVoice | null>(null)
+  const voiceOn = useRef(true)
+  const [spoken, setSpoken] = useState('')
+  const [muted, setMuted] = useState(false)
+  const [showing, setShowing] = useState(false)
+  const [previewStrike, setPreviewStrike] = useState(false)
+  const [preparing, setPreparing] = useState(false)
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastHint = useRef(-Infinity)
+  const say = (line: Parameters<KatzavVoice['say']>[0]) => voiceOn.current ? voice.current?.say(line) ?? 0 : 0
+  const silence = () => {
+    voice.current?.stop()
+    if (hintTimer.current) clearTimeout(hintTimer.current)
+    hintTimer.current=null
+  }
+  const toggleSpeech = () => {
+    voiceOn.current = !voiceOn.current
+    setMuted(!voiceOn.current)
+    if (!voiceOn.current) silence()
+    else if (state.current.turn === 'waiting') say('try')
+  }
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const generation = useRef(0)
   const total = useRef(0)
@@ -91,6 +115,9 @@ export default function TurnTakingPage() {
   const stop = (next: Turn = 'paused') => {
     generation.current++
     timers.current.forEach(clearTimeout); timers.current = []
+    silence(); lastHint.current=-Infinity
+    setShowing(false); setPreviewStrike(false);setPreparing(false)
+    guide.current?.reset()
     tone.current?.stop()
     setDemoIndex(null)
     if (roundRef.current) updateRound(pauseSequence(roundRef.current))
@@ -133,6 +160,23 @@ export default function TurnTakingPage() {
       const audio = tone.current?.play()
       if (audio) row.audioScheduledMs = audio.scheduledAtMs - event.receivedMs
       else setError('הקלט התקבל, אך השמע אינו מוכן. עצרו והתחילו שוב.')
+      // Transport has already ruled out duplicate deliveries, note-offs and
+      // stale messages. Only the game can authorize a celebration.
+      if (s.turn === 'waiting' && learnedPad) {
+        silence()
+        const struck = PAD_CUES.find(p=>p.id===learnedPad.id)!
+        const result = !decision.accepted ? 'hint' : decision.next === 'responded' ? 'success' : 'correct'
+        guide.current?.react(result, struck.color, struck.symbol)
+        if (result==='hint' && performance.now()-lastHint.current>3800) {
+          const token = generation.current
+          hintTimer.current=setTimeout(()=>{
+            if (generation.current===token && state.current.turn==='waiting') {
+              lastHint.current=performance.now()
+              say('try')
+            }
+          },390)
+        }
+      }
       feedbackResponses.current++; setLastAccepted(event.id)
       setFeedbackPad(learnedPad?.id || selectedPadRef.current); setInputPulse(true); if (pulseTimer.current) clearTimeout(pulseTimer.current)
       pulseTimer.current = setTimeout(() => setInputPulse(false), 650)
@@ -168,6 +212,8 @@ export default function TurnTakingPage() {
       if (saved) { setSelectedPad(saved.pads[0].id); selectedPadRef.current = saved.pads[0].id; setProfileStatus('הכיוון השמור מוכן. חברו את הכלי כדי לזהות אותו.') }
     } catch { setProfileStatus('השמירה המקומית אינה זמינה. אפשר לכוון ולייצא קובץ גיבוי.') }
     tone.current = new TurnTone(setToneActive)
+    guide.current = mountKatzav(stage.current!)
+    voice.current = new KatzavVoice(level=>guide.current?.speak(level),setSpoken)
     controller.current = new MidiTransport((port, data, stamp) => handle.current('web-midi', port, data, stamp), next => {
       setPorts(next)
       const matched = matchProfile(profileRef.current, next)
@@ -195,6 +241,9 @@ export default function TurnTakingPage() {
       disposed = true
       generation.current++
       timers.current.forEach(clearTimeout)
+      if (hintTimer.current) clearTimeout(hintTimer.current)
+      voice.current?.destroy(); voice.current=null
+      guide.current?.destroy(); guide.current=null
       controller.current?.disconnect(); tone.current?.dispose(); if (pulseTimer.current) clearTimeout(pulseTimer.current)
       window.removeEventListener('pagehide', leave); document.removeEventListener('visibilitychange', hidden)
     }
@@ -211,6 +260,41 @@ export default function TurnTakingPage() {
   const availablePads = mode === 'simulation' ? SIM_PADS.map(p => p.id) : profile?.pads.map(p => p.id) || []
   const gamePads = chosenPads === null ? availablePads : chosenPads.filter(id => availablePads.includes(id))
   const openSetup = (step: typeof setupStep = ready ? 'options' : 'connect') => { stop('ready'); setSetupStep(step); setSetupOpen(true) }
+  // Timers share the generation with the existing note scheduler. Do not
+  // open a turn or credit an action from the introductory demonstration.
+  const later = (fn:()=>void, delay:number) => {
+    const token = generation.current
+    timers.current.push(setTimeout(()=>{ if (generation.current===token) fn() },Math.max(0,delay)))
+  }
+  const preparePlayback = async (token:number) => {
+    const player=tone.current!
+    await player.prepare()
+    if (generation.current!==token) return false
+    if (voiceOn.current && player.audioContext) await voice.current?.prepare(player.audioContext)
+    return generation.current===token
+  }
+  const meet = async () => {
+    if (showing) {stop('ready');return}
+    stop('ready');setError('');setShowing(true)
+    const token=generation.current
+    try {
+      if (!await preparePlayback(token)) return
+      const p = PAD_CUES.find(p=>p.id===selectedPadRef.current)!
+      const actor=guide.current!
+      actor.cue(p.color,p.symbol)
+      const preface=say('colors')
+      if (voiceOn.current && !preface) setError('הדיבור לא נטען. אפשר להפעיל את ההדגמה שוב.')
+      const intro=preface ? preface+150 : 0
+      later(()=>{say('listen')},intro)
+      const at=intro+(preface?1400:420)
+      const tick=tone.current!.play(tone.current!.clock+at/1000)
+      if (!tick) throw Error()
+      later(()=>actor.prepare(310),at-310)
+      later(()=>{actor.strike(p.color,p.symbol);setPreviewStrike(true)},at)
+      later(()=>{setPreviewStrike(false);actor.wait();say('join')},at+440)
+      later(()=>stop('ready'),at+(preface?2320:1150))
+    } catch {if(generation.current===token){stop('ready');setError('לא ניתן להפעיל שמע. בדקו את הגדרות השמע.')}}
+  }
   const start = async (levelOverride?: number) => {
     const previousRound = roundRef.current
     stop('ready'); setError('')
@@ -223,40 +307,62 @@ export default function TurnTakingPage() {
       const nextRound = gameModeRef.current === 'sequence' ? previousRound && levelOverride === undefined && previousRound.level === level && previousRound.pads.every(id => gamePads.includes(id))
         ? { ...previousRound, id: ++roundCounter.current, index: 0, phase: 'demonstrating' as const, mistakes: 0, lastEventId: null }
         : createSequenceRound(++roundCounter.current, gamePads, level) : null
-      await tone.current!.prepare()
-      if (request !== generation.current) return
+      if (!await preparePlayback(request)) return
       setBusy(false); state.current.turn = 'demonstrating'; setTurn('demonstrating')
+      const intro=say('listen')
+      if (voiceOn.current && !intro) setError('ההכוונה הקולית לא נטענה. ההדגמה החזותית פעילה.')
+      const lead=intro+335
+      setPreparing(true)
+      later(()=>setPreparing(false),lead)
+      const readyHand = (id:PadId,delay:number,ms:number) => {
+        const p=PAD_CUES.find(p=>p.id===id)!
+        later(()=>{guide.current?.cue(p.color,p.symbol);guide.current?.prepare(ms)},delay-ms)
+      }
+      const strike = (id:PadId) => {
+        const p=PAD_CUES.find(p=>p.id===id)!
+        guide.current?.strike(p.color,p.symbol)
+      }
       if (nextRound) {
         setSequenceLevel(nextRound.level); updateRound(nextRound); setSetupOpen(false)
         const schedule = sequenceDemoSchedule(nextRound.pads.length, demoTempo)
-        const audioStart = tone.current!.clock + 0.08
+        applyTargetPad(nextRound.pads[0])
+        const audioStart = tone.current!.clock + lead/1000
         for (const step of schedule.steps) {
           const audio = tone.current!.play(audioStart + step.atMs / 1000)
           if (!audio) { stop(); setError('השמע נעצר. התחילו שוב.'); return }
           demoLog.current = [...demoLog.current, {roundId:nextRound.id,step:step.index + 1,padId:nextRound.pads[step.index],scheduledAtMs:audio.scheduledAtMs}].slice(-1000)
+          const until=Math.max(0,audio.scheduledAtMs-performance.now())
+          const gap=step.index===0?lead:step.atMs-schedule.steps[step.index-1].atMs
+          readyHand(nextRound.pads[step.index],until,Math.min(300,gap-125))
           const demonstrate = () => {
             if (request !== generation.current) return
             const id = nextRound.pads[step.index]
-            setDemoIndex(step.index); applyTargetPad(id)
+            setDemoIndex(step.index); applyTargetPad(id); strike(id)
             timers.current.push(setTimeout(() => { if (request === generation.current) setDemoIndex(null) }, 240))
           }
-          timers.current.push(setTimeout(demonstrate, step.atMs + 80))
+          later(demonstrate,until)
         }
         timers.current.push(setTimeout(() => {
           if (request !== generation.current) return
           setDemoIndex(null); updateRound(beginSequenceResponse(nextRound)); applyTargetPad(nextRound.pads[0])
+          guide.current?.wait(); say('join')
           state.current.waitingSince = performance.now(); state.current.turn = 'waiting'; setTurn('waiting')
-        }, schedule.responseAtMs + 80))
+        }, schedule.responseAtMs + lead))
         return
       }
-      tone.current!.play()
-      if (state.current.targetActions === 2) timers.current.push(setTimeout(() => {
-        if (request === generation.current) tone.current!.play()
-      }, 650))
-      timers.current.push(setTimeout(() => {
-        if (request !== generation.current) return
+      const pad=selectedPadRef.current
+      const startTime=tone.current!.clock + lead/1000
+      for(let n=0;n<state.current.targetActions;n++){
+        const note=tone.current!.play(startTime+n*.65)
+        if (!note) throw Error('Sound unavailable')
+        const until=note.scheduledAtMs-performance.now()
+        readyHand(pad,until,300)
+        later(()=>strike(pad),until)
+      }
+      later(()=>{
         state.current.waitingSince = performance.now(); state.current.turn = 'waiting'; setTurn('waiting')
-      }, state.current.targetActions === 2 ? 1250 : 600))
+        guide.current?.wait(); say('join')
+      },lead+(state.current.targetActions===2?1250:600))
     } catch { if (request === generation.current) { setBusy(false); setError('לא ניתן להפעיל שמע. בדקו עוצמה והרשאה ונסו שוב.') } }
   }
   const switchMode = (next: InputEvent['source']) => {
@@ -332,28 +438,33 @@ export default function TurnTakingPage() {
     recorder.current.resetFingerprints(); setObserved(''); setNotes(''); demoLog.current = []; updateRound(null)
   }
   const isSequence = gameMode === 'sequence'
-  const demonstrationActive = isSequence && turn === 'demonstrating' && toneActive
+  const demonstrationActive = turn === 'demonstrating' && toneActive
   const characterActive = inputPulse || demonstrationActive
-  const characterPad = demonstrationActive ? selectedPad : feedbackPad
   const displaySequence = sequenceRound?.pads || (gamePads.length >= sequenceLevel ? createSequenceRound(roundCounter.current + 1, gamePads, sequenceLevel).pads : [])
   const activeStep = turn === 'demonstrating' ? demoIndex : turn === 'waiting' ? sequenceRound?.index : null
   const nextLevel = sequenceRound ? nextSequenceLevel(sequenceRound) : null
   const cue = PAD_CUES.find(p => p.id === selectedPad)!
+  useEffect(()=>{
+    if ((ready || showing || profile) && turn!=='paused') guide.current?.cue(cue.color,cue.symbol)
+  },[cue,ready,profile,turn,showing,gameMode])
   const stepTitle = {connect:'1 · מחברים את התופים', calibrate:'2 · בוחרים פד ומקישים', options:'3 · מוכנים למשחק', pads:'בחירת פדים למשחק', backup:'גיבוי והחלפת כלי', report:'אבחון ושמירת דוח למבוגר', log:'יומן קלט'}[setupStep]
   const closeSetup = () => { setArmed(false); setSetupOpen(false) }
   return <main dir="rtl" className="turn-screen" style={{ color: BRAND.navy }}>
     <header className="turn-header">
       <Link href="/" onClick={() => { stop(); controller.current?.disconnect() }} aria-label="חזרה לבית"><PilotIcon name="home" /></Link>
       <h1>{isSequence ? 'מנגנים עם הלהקה' : 'התור שלי, התור שלך'}</h1>
+      <button className="voice-switch" onClick={toggleSpeech} aria-label="הכוונה קולית" aria-pressed={!muted} title={muted?'הפעלת קול הדמות':'השתקת קול הדמות'}>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d={muted?'M16 9l6 6m-6 0l6-6':'M16 8q4 4 0 8M19 5q7 7 0 14'}/></svg>
+      </button>
       <button onClick={() => openSetup()} aria-label="הגדרות כלי למבוגר">הגדרות</button>
     </header>
-    <section aria-label={isSequence ? 'משחק רצפים' : 'משחק תורות'} data-game-mode={gameMode} className="turn-stage">
-      <div className="turn-band" data-character-response={characterActive ? 'playing' : 'idle'} data-cue-source={demonstrationActive ? 'demonstration' : inputPulse ? 'input' : 'idle'} data-response-event-id={inputPulse ? lastAccepted ?? undefined : undefined} data-demo-step={demonstrationActive && demoIndex !== null ? demoIndex + 1 : undefined} data-demo-round-id={demonstrationActive ? sequenceRound?.id : undefined} style={{ outline: characterActive ? `4px solid ${PAD_CUES.find(p => p.id === characterPad)!.color}` : '4px solid transparent' }} aria-label="חברי הלהקה">
-        <StaticCharacter character="G" height={64} /><StaticCharacter character="R" height={64} /><StaticCharacter character="M" height={64} />
-        <BeatCore character="R" state={beatCoreStateForTurn(turn, toneActive)} size={40} decorative />
+    <section aria-label={isSequence ? 'משחק רצפים' : 'משחק תורות'} data-game-mode={gameMode} data-intro={!ready} className="turn-stage">
+      <div className="turn-band" data-character-response={characterActive ? 'playing' : 'idle'} data-cue-source={demonstrationActive ? 'demonstration' : inputPulse ? 'input' : 'idle'} data-response-event-id={inputPulse ? lastAccepted ?? undefined : undefined} data-demo-step={demonstrationActive && demoIndex !== null ? demoIndex + 1 : undefined} data-demo-round-id={demonstrationActive ? sequenceRound?.id : undefined} data-contact-pad={inputPulse ? feedbackPad : undefined} data-katzav-showing={showing} role="img" aria-label="קצב ליד התוף">
+        <div ref={stage} className="katzav-actor" />
+        <span className="katzav-core"><BeatCore character="R" state={previewStrike ? 'playing' : turn==='responded' && inputPulse && lastAccepted===lastGameEventId ? 'success' : beatCoreStateForTurn(turn,toneActive)} size={54} decorative /></span>
       </div>
-      <p className="turn-status" role="status" data-turn={turn}>{isSequence ? turn === 'waiting' ? 'עכשיו אתם — נגנו לפי הסדר' : turn === 'demonstrating' ? toneActive ? 'מקשיבים למקצב של הלהקה' : 'מנוחה — עוד מעט תורכם' : turn === 'responded' ? 'הרצף הושלם!' : labels[turn] : turn === 'waiting' && targetActions === 2 ? 'התור שלך — נגנו פעמיים' : labels[turn]}</p>
-      {isSequence && <div data-sequence-level={sequenceLevel}>
+      <p className="turn-status" role="status" data-turn={turn}>{spoken || (showing ? (previewStrike ? 'טָם!' : 'קצב מדגימה') : preparing ? 'התור של קצב' : isSequence ? turn === 'waiting' ? 'עכשיו אתם — נגנו לפי הסדר' : turn === 'demonstrating' ? toneActive ? 'מקשיבים למקצב של הלהקה' : 'מנוחה — עוד מעט תורכם' : turn === 'responded' ? 'הרצף הושלם!' : labels[turn] : turn === 'waiting' && targetActions === 2 ? 'התור שלך — נגנו פעמיים' : labels[turn])}</p>
+      {isSequence && ready && <div data-sequence-level={sequenceLevel}>
         <p className="turn-caption">שלב {sequenceLevel} מתוך 3 · {sequenceLevel === 3 ? 'טָם · טַ־טַ · מנוחה' : sequenceLevel === 2 ? 'טָם · טָם · מנוחה' : 'טָם · מקשיבים עד התור שלנו'}</p>
         <ol dir="rtl" aria-label="הרצף לנגינה, מימין לשמאל" className="turn-sequence">
           {displaySequence.map((id, index) => { const p = PAD_CUES.find(p => p.id === id)!; const complete = turn !== 'demonstrating' && index < (sequenceRound?.index || 0); return <li key={index} data-sequence-step={index + 1} data-sequence-pad={id} data-step-active={activeStep === index ? 'true' : 'false'} data-step-complete={complete ? 'true' : 'false'} aria-current={activeStep === index ? 'step' : undefined} aria-label={`צעד ${index + 1}: ${p.label}${complete ? ', הושלם' : ''}`} style={{background:p.color,outline:activeStep === index ? '4px solid #1e1b4b' : undefined}}>
@@ -361,14 +472,17 @@ export default function TurnTakingPage() {
           </li>})}
         </ol>
       </div>}
-      {(ready || profile) ? <div data-target-pad={selectedPad} className="turn-target" style={{borderColor:cue.color}}>
-        <p className="font-black">{turn === 'demonstrating' ? 'מקשיבים: ' : 'הפד הבא: '}{cue.label}</p>
+      {ready ? <div data-target-pad={selectedPad} className="turn-target" style={{borderColor:cue.color}}>
+        <p className="font-black">{turn === 'responded' ? 'הצלחנו יחד!' : (turn === 'demonstrating' ? 'מקשיבים: ' : 'הפד הבא: ') + cue.label}</p>
         <div dir="ltr" className="turn-pad-map" aria-label="מיקום הפד בכלי, לוח הכפתורים למעלה">
           {PAD_CUES.map(p => <span key={p.id} data-pad-position={p.id} aria-label={p.label} style={{gridRow:p.row,gridColumn:p.column,background:p.color,opacity:p.id === selectedPad ? 1 : 0.35,outline:p.id === selectedPad ? '3px solid #0f172a' : undefined}}>{p.symbol}</span>)}
         </div>
-      </div> : <p className="turn-welcome">מחברים תופים, מקשיבים ללהקה ומנגנים יחד.<br />לחצו על ״התחילו״ ונחבר את הכלי.</p>}
-      <p data-action-progress data-game-response-id={lastGameEventId ?? undefined} aria-live="polite">{actionsInTurn} מתוך {isSequence ? sequenceLevel : targetActions} פעולות בסבב</p>
-      <p className="turn-feedback" data-input-feedback data-input-event-id={lastAccepted ?? undefined} aria-live="polite">{lastAction || (turn === 'waiting' ? 'אפשר לקחת את הזמן ולנסות שוב' : '\u00a0')}</p>
+      </div> : <div className="turn-welcome">
+        <button className="meet-katzav" onClick={()=>void meet()} aria-pressed={showing}><PilotIcon name={showing?'stop':'play'} />{showing?'עצירת הדגמה':'קצב מדגימה'}</button>
+        <p>לנגינה עם התופים לחצו על ״התחילו״.</p>
+      </div>}
+      {ready && <p data-action-progress data-game-response-id={lastGameEventId ?? undefined} aria-live="polite">{actionsInTurn} מתוך {isSequence ? sequenceLevel : targetActions} פעולות בסבב</p>}
+      {ready && <p className="turn-feedback" data-input-feedback data-input-event-id={lastAccepted ?? undefined} aria-live="polite">{lastAction || (turn === 'waiting' ? 'אפשר לקחת את הזמן ולנסות שוב' : '\u00a0')}</p>}
       {error && !setupOpen && <p role="alert" className="turn-error">{error}</p>}
       {mode === 'simulation' && <div className="turn-simulation"><p>הדמיית פיתוח — ללא כלי פיזי</p><div>
         {(isSequence ? SIM_PADS : SIM_PADS.slice(0,1)).map(pad => <button key={pad.id} onClick={() => handle.current('simulation', SIM_PORT, [144, pad.note, 100], performance.now())}>{isSequence ? `הדמיית ${PAD_CUES.find(p => p.id === pad.id)!.label}` : 'פעולת הדמיה'}</button>)}
@@ -379,7 +493,7 @@ export default function TurnTakingPage() {
       <div className="turn-secondary">
         {turn === 'ready' && <a href="/band-together" onClick={() => { stop(); controller.current?.disconnect() }} className="bg-emerald-100 text-emerald-950 text-sm flex items-center justify-center text-center">🥁🎹 מנגנים ביחד</a>}
         {turn === 'ready' && <a href="/familiar-songs.html" onClick={() => { stop(); controller.current?.disconnect() }} className="bg-indigo-100 text-indigo-950 text-sm flex items-center justify-center text-center">🎵 שירים מוכרים</a>}
-        <button onClick={() => stop()}><PilotIcon name="stop" /> עצירה</button>
+        <button onClick={() => stop(ready?'paused':'ready')}><PilotIcon name="stop" /> עצירה</button>
         {isSequence && nextLevel !== null && <button onClick={() => void start()}><PilotIcon name="hear-again" /> הרצף שוב</button>}
         <button onClick={() => { stop('ready'); updateRound(null); setSequenceLevel(1) }}><PilotIcon name="try-again" /> משחק חדש</button>
       </div>

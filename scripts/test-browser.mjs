@@ -3,7 +3,7 @@ import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {spawn} from 'node:child_process'
 const root=resolve('out')
-const mime={'.html':'text/html','.txt':'text/plain; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'}
+const mime={'.html':'text/html','.txt':'text/plain; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'}
 const server=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://localhost'),path=decodeURIComponent(url.pathname)
@@ -23,7 +23,7 @@ try {
   console.log(`LOCAL_QA_URL=${process.env.PREVIEW_TEST_URL}`)
   await new Promise(resolve=>{process.once('SIGINT',resolve);process.once('SIGTERM',resolve)})
  } else {
- for(const script of (process.argv.includes('--characters-only') ? ['tests/browser-characters.mjs'] : process.argv.includes('--capture-only') ? ['scripts/capture-screens.mjs'] : ['tests/browser-instrument.mjs','tests/browser-instrument-profile.mjs','tests/browser-sequence.mjs','tests/browser-regression.mjs','tests/browser-characters.mjs'])) {
+ for(const script of (process.argv.includes('--characters-only') ? ['tests/browser-characters.mjs'] : process.argv.includes('--capture-only') ? ['scripts/capture-screens.mjs'] : ['tests/browser-katzav.mjs','tests/browser-instrument.mjs','tests/browser-instrument-profile.mjs','tests/browser-sequence.mjs','tests/browser-regression.mjs','tests/browser-characters.mjs'])) {
   const result=await new Promise(resolve=>{const child=spawn(process.execPath,[script],{stdio:'inherit',env:process.env});child.on('exit',resolve)})
   if(result!==0){process.exitCode=result||1;break}
  }
