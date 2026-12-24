@@ -6,29 +6,21 @@ const browser=await launch()
 try {
  const page=await browser.newPage({viewport:{width:360,height:640}}),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- const renderer=async selector=>{
-  const host=page.locator(selector)
+ const renderer=async (selector,screen=page)=>{
+  const host=screen.locator(selector)
   await host.locator(':scope > svg').waitFor({state:'attached'})
-  await page.waitForFunction(s=>!document.querySelector(s)?.dataset.rigLoading,selector,{timeout:30000})
+  await screen.waitForFunction(s=>!document.querySelector(s)?.dataset.rigLoading,selector,{timeout:30000})
   const result=await host.evaluate(el=>{
    const svg=el.querySelector(':scope > svg'),canvas=el.querySelector(':scope > canvas')
    const visible=node=>!!node&&node.getBoundingClientRect().height>0&&getComputedStyle(node).visibility==='visible'
-   const rig=el.dataset.rig==='3d'
-   return {rig,svg:visible(svg),canvas:visible(canvas),live:!!canvas&&!canvas.getContext('webgl2').isContextLost()}
+   const backend=el.dataset.renderer
+   const live=backend==='cpu' ? !!canvas?.getContext('2d') :
+    canvas?.getContext('webgl2')?.isContextLost()===false
+   return {backend,rig:el.dataset.rig,svg:visible(svg),canvas:visible(canvas),live}
   })
-  if(result.rig)assert.deepEqual(result,{rig:true,svg:false,canvas:true,live:true})
-  else {
-   assert.deepEqual(result,{rig:false,svg:true,canvas:false,live:false})
-   const capable=await page.evaluate(()=>{
-    const gl=document.createElement('canvas').getContext('webgl2')
-    if(!gl)return false
-    const ok=!gl.isContextLost()
-    gl.getExtension('WEBGL_lose_context')?.loseContext()
-    return ok
-   })
-   assert.equal(capable,false,'On a WebGL2 device verify the stage bundle, decoder and GLB load')
-  }
-  return result.rig
+  assert.ok(['webgl','cpu'].includes(result.backend),'A working GLB must render with WebGL2 or the CPU rasterizer: '+JSON.stringify(result))
+  assert.deepEqual(result,{backend:result.backend,rig:'3d',svg:false,canvas:true,live:true})
+  return result.backend
  }
  await fixture(page)
  const line=text=>page.waitForFunction(text=>document.querySelector('.katzav-line')?.textContent===text &&
@@ -99,7 +91,7 @@ try {
  await page.locator('#stop').click()
  assert.equal(await page.locator('#katzav').getAttribute('data-pose'),'idle')
  // Deliberate context loss must reveal the live SVG and preserve its input binding.
- if(band3D){
+ if(band3D==='webgl'){
   const requested=await page.locator('#katzav canvas').evaluate(canvas=>{
    const ext=canvas.getContext('webgl2').getExtension('WEBGL_lose_context')
    if(!ext)return false
@@ -115,7 +107,39 @@ try {
    await page.locator('#stop').click()
   }
  }
+ // Block only WebGL2 in a fresh context. Leave the browser's 2D canvas,
+ // speech, input transport, module loading and real model data untouched.
+ const cpuContext=await browser.newContext({viewport:{width:390,height:844}})
+ try {
+  const cpuPage=await cpuContext.newPage()
+  cpuPage.on('pageerror',e=>errors.push(e.message))
+  await cpuPage.addInitScript(()=>{
+   const getContext=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type==='webgl2'?null:getContext.call(this,type,...args)
+   }
+  })
+  await fixture(cpuPage)
+  assert.equal(await renderer('.katzav-actor',cpuPage),'cpu')
+  const pixels=await cpuPage.locator('.katzav-actor > canvas').evaluate(canvas=>{
+   const {width,height}=canvas
+   const rgba=canvas.getContext('2d').getImageData(0,0,width,height).data
+   let opaque=0,clear=0,colored=0
+   for(let i=0;i<rgba.length;i+=4){
+    if(rgba[i+3]===0)clear++
+    if(rgba[i+3]>127){
+     opaque++
+     if(Math.abs(rgba[i]-rgba[i+2])>24)colored++
+    }
+   }
+   return {total:width*height,opaque,clear,colored}
+  })
+  assert.ok(pixels.total>0 && pixels.opaque>pixels.total*.04,'The CPU image has a visible figure: '+JSON.stringify(pixels))
+  assert.ok(pixels.clear>pixels.total*.01,'The CPU image keeps its transparent background')
+  assert.ok(pixels.colored>pixels.total*.01,'Rendered geometry has color')
+  await noScroll(cpuPage)
+ } finally {await cpuContext.close()}
  assert.deepEqual(errors,[])
- console.log('Katzav renderer', {lesson:lesson3D?'3D':'SVG',band:band3D?'3D':'SVG'})
+ console.log('Katzav renderer', {lesson:lesson3D,band:band3D,forced:'cpu'})
  console.log('PASS Katzav: speech, mouth, preview cancel, demonstration, alternate hit, success, MIDI/teacher separation in ensemble. Software only.')
 } finally { await browser.close() }

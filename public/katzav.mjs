@@ -176,7 +176,7 @@ export function mountKatzav(host) {
   // The standalone ensemble and the Next route use the same optional ESM
   // bundle. Never block speech, the SVG, or MIDI setup on WebGL or the rig.
   async function enhance() {
-    if (!window.WebGL2RenderingContext) return
+    if (typeof document==='undefined' || host.nodeType!==1) return
     host.dataset.rigLoading='true'
     try {
       const {createStage}=await import(/* webpackIgnore: true */ '/katzav-stage.mjs')
