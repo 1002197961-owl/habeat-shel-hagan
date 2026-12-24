@@ -7,7 +7,28 @@ export const phrases = {
   signature: ['04-pulse-signature',  .55,   .99, 'טוּם!',                .46, [.59]],
 } as const
 type Line = keyof typeof phrases
-type Mouth = (readLevel: (() => number) | null, round?: () => number) => void
+// Hand-authored articulation guides in source-audio seconds. These shape hints
+// are blended across transitions. The measured waveform controls openness.
+const articulation:Record<Line,readonly (readonly [number,string])[]>={
+  together:[[.69,'DNT'],[.80,'EE'],[.91,'DNT'],[1.01,'AA'],[1.11,'SZ'],[1.20,'EE'],[1.32,'Seal'],[1.41,'AA'],[1.65,'Seal'],[1.74,'AA'],[1.90,'HXR'],[2.04,'AA'],[2.18,'DNT'],[2.36,'II'],[2.47,'AA'],[2.68,'HXR'],[2.82,'AA'],[3.01,'DNT']],
+  hint:[[.73,'KG'],[.90,'AA'],[1.15,'DNT'],[1.34,'Seal'],[1.43,'EE'],[1.58,'II'],[1.72,'KG'],[1.86,'UU'],[2.10,'L']],
+  single:[[.778,'DNT'],[.846,'AA'],[.93,'KG'],[1.05,'AA'],[1.17,'DNT'],[1.243,'Seal'],[1.34,'AA'],[1.55,'Seal'],[1.625,'AA'],[1.788,'HXR'],[1.91,'AA'],[2.06,'DNT']],
+  signature:[[.59,'DNT'],[.68,'UU'],[.79,'UU'],[.85,'Seal']]
+}
+function shapeAt(key:Line,now:number):Record<string,number> {
+  const list=articulation[key]
+  for(let i=1;i<list.length;i++){
+    const [end,to]=list[i]
+    if(now>end)continue
+    const [start,from]=list[i-1]
+    if(from===to)return {[to]:1}
+    const u=Math.max(0,(now-start)/(end-start))
+    const w=u*u*(3-2*u)
+    return {[from]:1-w,[to]:w}
+  }
+  return {[list[list.length-1][1]]:1}
+}
+type Mouth = (readLevel: (() => number) | null, round?: () => number, shape?: () => Record<string,number>) => void
 type Playback = { node: AudioBufferSourceNode, gain: GainNode }
 const ids = Object.values(phrases).map(p => p[0])
 export class KatzavVoice {
@@ -93,7 +114,7 @@ export class KatzavVoice {
       if(key==='signature') return Math.max(0,Math.min(1,(t-.63)*18,(.865-t)*18))
       if(key==='hint') return Math.max(0,Math.min(1,(t-1.745)*14,(2.06-t)*16))
       return 0
-    })
+    },()=>shapeAt(key,position()))
     return Math.round((end-start)*1000)
   }
   destroy() {

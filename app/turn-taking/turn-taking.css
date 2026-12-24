@@ -122,3 +122,8 @@
 @media(max-height:740px) {
  .turn-pad-map span[data-cued=true]::after { width:21px;height:21px; }
 }
+
+/* The GLB already includes the chest core. Keep the existing state element
+   available to the SVG fallback, with no change in layout on a renderer swap. */
+.katzav-actor[data-rig="3d"] + .katzav-core { opacity:0; }
+.katzav-actor > canvas { display:block; pointer-events:none; }

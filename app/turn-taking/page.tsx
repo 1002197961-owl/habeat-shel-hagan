@@ -221,7 +221,7 @@ export default function TurnTakingPage() {
     } catch { setProfileStatus('השמירה המקומית אינה זמינה. אפשר לכוון ולייצא קובץ גיבוי.') }
     tone.current = new TurnTone(setToneActive)
     guide.current = mountKatzav(stage.current!)
-    voice.current = new KatzavVoice((level,round)=>guide.current?.speak(level,round),setSpoken,setWord)
+    voice.current = new KatzavVoice((level,round,shape)=>guide.current?.speak(level,round,shape),setSpoken,setWord)
     controller.current = new MidiTransport((port, data, stamp) => handle.current('web-midi', port, data, stamp), next => {
       setPorts(next)
       const matched = matchProfile(profileRef.current, next)

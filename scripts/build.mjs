@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto'
+import {build} from 'esbuild'
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {execFileSync,spawnSync} from 'node:child_process'
 const files=[]
@@ -11,5 +12,12 @@ const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 const dirty=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim()
 const result=spawnSync(process.execPath,['node_modules/next/dist/bin/next','build'],{stdio:'inherit',env:{...process.env,NEXT_PUBLIC_BUILD_SHA:version}})
 if(result.status!==0)process.exit(result.status||1)
+// Emit one browser module for both the static HTML and the Next export.
+// Bundle the GLTF loader and Meshopt decoder locally, with no remote runtime.
+await build({
+  entryPoints:['lib/katzavStage.mjs'], outfile:'out/katzav-stage.mjs',
+  platform:'browser', format:'esm', target:'es2020', bundle:true, minify:true,
+  legalComments:'inline',
+})
 writeFileSync('out/build-info.json',JSON.stringify({version,sourceFingerprint:fingerprint,sourceCommitAtBuild:commit,workingTreeDirtyAtBuild:dirty,builtAt:new Date().toISOString(),repository:'1002197961-owl/habeat-shel-hagan',branch:execFileSync('git',['branch','--show-current'],{encoding:'utf8'}).trim()},null,2)+'\n')
 console.log(`Built ${version} (${commit}${dirty?' + working changes':''})`)

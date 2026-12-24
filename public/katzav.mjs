@@ -76,20 +76,24 @@ export function mountKatzav(host) {
   host.innerHTML = figure(id)
   const parts = Object.fromEntries(Array.from(host.querySelectorAll('[data-part]'), el => [el.dataset.part,el]))
   const attr = (part, key, value) => parts[part].setAttribute(key, String(value))
+  let stage = null
   let frame = 0, start = 0, action = 'idle', duration = 0, invited = false
-  let pad = ['#ffbb65','●'], flash = null, speaking = null, rounded = null, disposed = false
+  let pad = ['#ffbb65','●'], flash = null, speaking = null, rounded = null, viseme = null, disposed = false
   const display = ([color, symbol]) => {
     attr('pad','fill',color); attr('badge','fill',color)
     parts.symbol.textContent = symbol
   }
   function cue(color,symbol) {
     pad = [color,symbol]
-    if (!flash) display(pad)
+    if (!flash) {
+      display(pad)
+      // Idle has no animation loop. A newly selected pad still needs one paint.
+      if (stage && !frame) frame=requestAnimationFrame(draw)
+    }
   }
-  function face(open) {
+  function face(open,u) {
     attr('mouth','opacity',open > .07 ? 1 : 0)
     if (open <= .07) return
-    const u=rounded ? clamp(rounded()) : 0
     attr('mouth','transform',`translate(185 108) scale(${1-u*.58} ${1-u*.19}) translate(-185 -108)`)
     attr('teeth','opacity',1-u)
     attr('tongue','opacity',1-u*.85)
@@ -138,8 +142,19 @@ export function mountKatzav(host) {
     attr('wave','opacity',impact && t<240 ? 1 : 0)
     attr('echo','opacity',impact && t<230 ? 1 : 0)
     attr('joy','opacity',happy && f < .88 ? 1 : 0)
-    face(reduced ? 0 : speaking ? talk : .64*bounce)
+    const roundness=rounded ? clamp(rounded()) : 0
+    face(reduced ? 0 : speaking ? talk : .64*bounce,roundness)
     if (flash && t>=240) { flash=null; display(pad) }
+    // Both renderers follow the existing audio clock and the same validated
+    // input decision. Keep the SVG current for immediate context-loss recovery.
+    if (stage) {
+      const [color,symbol]=flash || pad
+      if (!stage.render({
+        action, f, t, lift, tap, bounce, invited, talk, rounded:roundness, shapes:viseme?.(),
+        reduced, speaking:!!speaking, color, symbol, impact, success:happy,
+        nod, hint, handoff, blink,
+      })) stage=null
+    }
     if (f===1 && !lifting) {
       action = invited ? 'listening' : 'idle'
       host.dataset.pose = action
@@ -153,11 +168,33 @@ export function mountKatzav(host) {
     cancelAnimationFrame(frame); draw(start)
   }
   function reset() {
-    speaking=null; rounded=null; invited=false; flash=null
+    speaking=null; rounded=null; viseme=null; invited=false; flash=null
     delete host.dataset.speaking
     cue('#ffbb65','●'); run('idle',0)
   }
   reset()
+  // The standalone ensemble and the Next route use the same optional ESM
+  // bundle. Never block speech, the SVG, or MIDI setup on WebGL or the rig.
+  async function enhance() {
+    if (!window.WebGL2RenderingContext) return
+    host.dataset.rigLoading='true'
+    try {
+      const {createStage}=await import(/* webpackIgnore: true */ '/katzav-stage.mjs')
+      if (disposed) return
+      const loaded=await createStage(host)
+      if (disposed) { loaded?.dispose(); return }
+      if (!loaded) return
+      stage=loaded
+      cancelAnimationFrame(frame)
+      draw(performance.now())
+    } catch {
+      stage?.dispose()
+      stage=null
+    } finally {
+      if (!disposed) delete host.dataset.rigLoading
+    }
+  }
+  void enhance()
   return {
     cue, reset,
     prepare(ms) { invited=false; flash=null; display(pad); run('prepare', ms) },
@@ -168,12 +205,18 @@ export function mountKatzav(host) {
       flash=[color,symbol]; display(flash)
       run(kind,kind==='success'?800:kind==='hint'?620:300)
     },
-    speak(level,round) {
-      speaking=level; rounded=round
+    speak(level,round,shape) {
+      speaking=level; rounded=round; viseme=shape
       if (level) host.dataset.speaking='true'
       else delete host.dataset.speaking
       cancelAnimationFrame(frame); draw(performance.now())
     },
-    destroy() { disposed=true;cancelAnimationFrame(frame);speaking=null;host.replaceChildren() }
+    destroy() {
+      disposed=true; cancelAnimationFrame(frame)
+      speaking=null; rounded=null; viseme=null
+      stage?.dispose(); stage=null
+      delete host.dataset.rigLoading
+      host.replaceChildren()
+    }
   }
 }
