@@ -475,7 +475,7 @@ export default function TurnTakingPage() {
       {ready ? <div data-target-pad={selectedPad} className="turn-target" style={{borderColor:cue.color}}>
         <p className="font-black">{turn === 'responded' ? 'הצלחנו יחד!' : (turn === 'demonstrating' ? 'מקשיבים: ' : 'הפד הבא: ') + cue.label}</p>
         <div dir="ltr" className="turn-pad-map" aria-label="מיקום הפד בכלי, לוח הכפתורים למעלה">
-          {PAD_CUES.map(p => <span key={p.id} data-pad-position={p.id} aria-label={p.label} style={{gridRow:p.row,gridColumn:p.column,background:p.color,opacity:p.id === selectedPad ? 1 : 0.35,outline:p.id === selectedPad ? '3px solid #0f172a' : undefined}}>{p.symbol}</span>)}
+          {PAD_CUES.map(p => <span key={p.id} data-pad-position={p.id} aria-label={p.label} style={{gridRow:p.row,gridColumn:p.column+" / span 2",background:p.color,opacity:p.id === selectedPad ? 1 : 0.35,outline:p.id === selectedPad ? '3px solid #0f172a' : undefined}}>{p.symbol}</span>)}
         </div>
       </div> : <div className="turn-welcome">
         <button className="meet-katzav" onClick={()=>void meet()} aria-pressed={showing}><PilotIcon name={showing?'stop':'play'} />{showing?'עצירת הדגמה':'קצב מדגימה'}</button>
@@ -513,7 +513,7 @@ export default function TurnTakingPage() {
         {setupStep === 'calibrate' && <>
           <p>בחרו כאן את הפד, ואז הקישו עליו פעם אחת בתופים. הכיוון יישמר אוטומטית.</p>
           <p className="turn-caption">לרצף של 3: כוונו למשל תכלת 1, סגול וירוק. המיקומים הם מצד הנגן, לוח הכפתורים למעלה.</p>
-          <div dir="ltr" className="turn-calibration" aria-label="בחירת הפד לכיוון">{PAD_CUES.map(p => <button key={p.id} aria-label={`כיוון ${p.label}`} aria-pressed={armed && learnSlot === p.id} style={{gridRow:p.row,gridColumn:p.column,background:p.color}} disabled={!ports.length || mode !== 'web-midi'} onClick={() => {setLearnSlot(p.id);setCaptureSince(performance.now());setArmed(true);setError('')}}><strong>{p.symbol}</strong><small>{profile?.pads.some(x=>x.id===p.id) ? '✓ שמור' : p.label.split(' — ')[0]}</small></button>)}</div>
+          <div dir="ltr" className="turn-calibration" aria-label="בחירת הפד לכיוון">{PAD_CUES.map(p => <button key={p.id} aria-label={`כיוון ${p.label}`} aria-pressed={armed && learnSlot === p.id} style={{gridRow:p.row,gridColumn:p.column+" / span 2",background:p.color}} disabled={!ports.length || mode !== 'web-midi'} onClick={() => {setLearnSlot(p.id);setCaptureSince(performance.now());setArmed(true);setError('')}}><strong>{p.symbol}</strong><small>{profile?.pads.some(x=>x.id===p.id) ? '✓ שמור' : p.label.split(' — ')[0]}</small></button>)}</div>
           <p role="status" data-latest-note>{armed ? `הקישו עכשיו על הפד ה${PAD_CUES.find(p => p.id === learnSlot)!.label}` : `${profile?.pads.length || 0} פדים שמורים. בחרו פד נוסף או המשיכו.`}</p>
           <p className="turn-caption">אין זיהוי אוטומטי של צבע: בדקו שהפד שבחרתם תואם לכלי.</p>
           <button className="turn-primary" disabled={!ready} onClick={() => {setArmed(false);setSetupStep('options')}}>הבא — למשחק</button>

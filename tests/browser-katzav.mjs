@@ -16,7 +16,7 @@ try {
  await noScroll(page)
  await connect(page)
  await button(page,'הבא — כיוון הפדים').click()
- for(const [label,note] of [['ירוק — אמצע שמאל',38],['תכלת 1 — שמאל חיצוני',43]]){
+ for(const [label,note] of [['ירוק — אמצע שמאל',38],['תכלת 1 — שמאל חיצוני למטה',43]]){
   await button(page,'כיוון '+label).click();await send(page,note)
   await page.waitForFunction(note=>JSON.parse(localStorage.getItem('habeat.instrument-profile.v1')||'{}').pads?.some(p=>p.note===note),note)
  }

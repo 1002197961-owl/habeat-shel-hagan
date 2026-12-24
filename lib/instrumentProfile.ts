@@ -3,16 +3,18 @@ import type { InputPort, Mapping } from './instrumentInput'
 export const PROFILE_KEY = 'habeat.instrument-profile.v1'
 // Visual positions from the supplied pad layout; MIDI notes are always learned.
 // Left/right are from the player's view, with the control module at the top.
+// Match the photographed 2/4/3 layout in the ensemble. Each pad spans two
+// of eight tracks. Keep the legacy ID orange so existing calibrations work.
 export const PAD_CUES = [
-  { id: 'green', label: 'ירוק — אמצע שמאל', color: '#22C55E', symbol: '●', row: 2, column: 1 },
-  { id: 'orange', label: 'כתום — אמצע ימין', color: '#FB923C', symbol: '◆', row: 2, column: 4 },
-  { id: 'yellow', label: 'צהוב — למטה שמאל', color: '#FACC15', symbol: '★', row: 3, column: 1 },
-  { id: 'pink', label: 'ורוד — למטה באמצע', color: '#F9A8D4', symbol: '♥', row: 3, column: 2 },
-  { id: 'purple', label: 'סגול — למטה ימין', color: '#A78BFA', symbol: '✚', row: 3, column: 4 },
-  { id: 'blue', label: 'תכלת 1 — שמאל חיצוני', color: '#38BDF8', symbol: '1', row: 1, column: 1 },
-  { id: 'blue-left-inner', label: 'תכלת 2 — שמאל פנימי', color: '#38BDF8', symbol: '2', row: 1, column: 2 },
-  { id: 'blue-right-inner', label: 'תכלת 3 — ימין פנימי', color: '#38BDF8', symbol: '3', row: 1, column: 3 },
-  { id: 'blue-right-outer', label: 'תכלת 4 — ימין חיצוני', color: '#38BDF8', symbol: '4', row: 1, column: 4 },
+  { id: 'green', label: 'ירוק — אמצע שמאל', color: '#22C55E', symbol: '●', row: 2, column: 3 },
+  { id: 'orange', label: 'אדום — אמצע ימין', color: '#ef3340', symbol: '◆', row: 2, column: 5 },
+  { id: 'yellow', label: 'צהוב — למטה שמאל', color: '#FACC15', symbol: '★', row: 3, column: 2 },
+  { id: 'pink', label: 'ורוד — למטה באמצע', color: '#F9A8D4', symbol: '♥', row: 3, column: 4 },
+  { id: 'purple', label: 'סגול — למטה ימין', color: '#A78BFA', symbol: '✚', row: 3, column: 6 },
+  { id: 'blue', label: 'תכלת 1 — שמאל חיצוני למטה', color: '#38BDF8', symbol: '1', row: 2, column: 1 },
+  { id: 'blue-left-inner', label: 'תכלת 2 — שמאל למעלה', color: '#38BDF8', symbol: '2', row: 1, column: 2 },
+  { id: 'blue-right-inner', label: 'תכלת 3 — ימין למעלה', color: '#38BDF8', symbol: '3', row: 1, column: 6 },
+  { id: 'blue-right-outer', label: 'תכלת 4 — ימין חיצוני למטה', color: '#38BDF8', symbol: '4', row: 2, column: 7 },
 ] as const
 export type PadId = typeof PAD_CUES[number]['id']
 export type LearnedPad = { id: PadId; channel: number; note: number }

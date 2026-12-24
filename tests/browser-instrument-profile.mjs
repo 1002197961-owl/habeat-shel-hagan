@@ -10,7 +10,7 @@ try {
  assert.equal(await page.evaluate(()=>document.activeElement.id),'setup-title')
  await send(page,38) // unarmed input must not assign a colour
  assert.equal(await page.evaluate(()=>localStorage.getItem('habeat.instrument-profile.v1')),null)
- await calibrate(page,'blue','תכלת 1 — שמאל חיצוני',38)
+ await calibrate(page,'blue','תכלת 1 — שמאל חיצוני למטה',38)
  await button(page,'הבא — למשחק').click();await noScroll(page)
  assert.ok(await page.getByLabel('רמת פתיחה').locator('option[value="3"]').evaluate(option => option.disabled))
  await page.getByLabel('מהירות ההדגמה').selectOption('650');await close(page)
