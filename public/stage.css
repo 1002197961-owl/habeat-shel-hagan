@@ -155,3 +155,29 @@ video{display:block;width:100%;height:100%;object-fit:contain}
 .instrument .key.target{align-items:center;padding:0}.instrument .key.target:after{background:transparent;width:min(83%,44px)}
 .performer .artist{pointer-events:none}
 @media(max-width:370px){.performer .instrument{gap:2px;padding-inline:4px}}
+
+/* A single handoff. The cue then stays still until the child plays. */
+.performer[data-waiting=true] .instrument{
+  box-shadow:inset 0 3px 1px #78739c,0 4px #100d2c,0 0 0 3px #fffdf4,0 0 0 6px var(--edge),0 10px 13px #79442335
+}
+.performer[data-waiting=true] .name:after{
+  clip-path:polygon(33% 0,67% 0,67% 47%,100% 47%,50% 100%,0 47%,33% 47%);background:#ffe980
+}
+.performer[data-waiting=true][data-remaining="2"] .name:before{
+  content:"";display:block;background:#fff5ba;width:.4em;height:.4em;border-radius:50%;box-shadow:-.6em 0 #fff5ba;margin-left:.55em
+}
+.performer[data-joined=true]:not([data-guide]) .name:after{
+  clip-path:polygon(2% 52%,18% 35%,40% 56%,84% 10%,100% 26%,40% 91%);
+  width:1em;height:1em;background:#08784f
+}
+.performer[data-joined=true]:not([data-guide]) .name{background:#dbffea}
+.performer[data-waiting=true] .target:after{box-shadow:0 0 0 3px #fffef3, inset 0 0 0 2px #fffef3}
+@keyframes pass-turn{0%,100%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.14)}}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-still=true]) .performer[data-waiting=true] .target:after{animation:pass-turn .58s ease-out 1}
+}
+body[data-still=true] button:active,body[data-still=true] a:active,body[data-still=true] .instrument button.active{transform:none}
+@media(prefers-reduced-motion:reduce){.instrument button.active,.instrument button:active{transform:none}}
+@media(max-width:390px){
+  #line{font-size:clamp(16px,4.8vw,19px)}
+}

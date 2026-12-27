@@ -4,6 +4,7 @@
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fff6df">
 <title>להקת הביט • הביט של הגן</title>
 <link rel="stylesheet" href="/stage.css">
+<link rel="stylesheet" href="/stage-check.css">
 <link rel="preload" href="/fonts/d2e3c073bbb3955e-s.p.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
@@ -38,14 +39,28 @@
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="top"><h2 id="settings-title">הבמה שלנו</h2><button class="tool" data-close aria-label="סגירה"><svg><use href="#close"/></svg></button></div>
-  <p>נגיעה בדמות מפעילה הדגמה. בכלי שמתחתיה אפשר לנגן מיד. במקלדת משתמשים במקשים 1 עד 4.</p>
-  <button class="option" id="motion" aria-pressed="false">תנועה מופחתת</button>
-  <button class="option" id="midi" aria-pressed="false">חיבור כלי MIDI</button>
-  <p>התופים משתמשים במיפוי השמור. אפשר לחבר גם קלידים או גיטרת MIDI מזוהה.</p>
-  <button class="option" id="microphone" aria-pressed="false"><svg><use href="#mic"/></svg> האזנה לזמזום</button>
-  <p>באישור מבוגר בלבד. זיהוי צליל רציף במכשיר, ללא שמירה או שליחה. גם צליל אחר בחדר עשוי להפעיל תגובה.</p>
-  <strong id="notice" role="status"></strong>
-  <nav><a href="/turn-taking">למשחק התופים ולכיול</a><a href="/band-together">לתופים ולשטיח יחד</a></nav>
+  <div class="check-options">
+    <p>נוגעים בדמות להדגמה ובכלי לנגינה. אפשר גם לנגן במקשים 1 עד 4. ב״מנגנים יחד״ הלהקה מנגנת את הצלילים שבחרתם בתום ארבעת התורות.</p>
+    <button class="option" id="motion" aria-pressed="false">תנועה מופחתת</button>
+    <button class="option" id="midi" aria-pressed="false">חיבור כלי MIDI</button>
+    <p>התופים פועלים לפי הכיול השמור. אפשר לחבר גם קלידים או גיטרת MIDI מזוהה.</p>
+    <button class="option" id="microphone" aria-pressed="false"><svg><use href="#mic"/></svg> האזנה לזמזום</button>
+    <p>באישור מבוגר בלבד. זיהוי צליל רציף במכשיר, ללא שמירה או שליחה. גם צליל אחר בחדר עשוי להפעיל תגובה.</p>
+  </div>
+  <div class="check-feedback">
+    <strong id="notice" role="status"></strong>
+    <section id="stage-check" aria-labelledby="check-title">
+      <div class="check-title"><h3 id="check-title">בדיקת כלים לגננת</h3><span>ללא ניקוד</span></div>
+      <div class="check-line" id="check-midi" role="status" aria-atomic="true">
+        <b>MIDI</b><span id="check-midi-last">כבוי</span><span class="check-total">סה״כ <b id="check-midi-count">0</b></span>
+      </div>
+      <div class="check-line" id="check-mic" role="status" aria-atomic="true">
+        <b>מיקרופון</b><span id="check-mic-last">כבוי</span><span class="check-total">סה״כ <b id="check-mic-count">0</b></span>
+      </div>
+      <small>הספירה מתאפסת בסגירה. אם פד חסר, בדקו כבל וכיול במשחק התופים.</small>
+    </section>
+    <nav><a href="/turn-taking">למשחק התופים ולכיול</a><a href="/band-together">לתופים ולשטיח יחד</a></nav>
+  </div>
 </dialog>
 <dialog id="gallery" aria-labelledby="gallery-title">
   <div class="top"><h2 id="gallery-title">הרגעים של קצב</h2><button data-close class="tool" aria-label="חזרה לבמה"><svg><use href="#close"/></svg></button></div>

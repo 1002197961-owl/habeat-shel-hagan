@@ -42,7 +42,13 @@ try {
  await page.locator('#setup').click()
  await page.locator('#midi').click()
  await page.locator('#midi[aria-pressed=true]').waitFor()
+ await page.evaluate(()=>{window.seen=[];window.strike(38);window.strike(38,0);window.strike(70)})
+ assert.equal(await page.locator('#check-midi-count').textContent(),'1')
+ assert.match(await page.locator('#check-midi-last').textContent(),/ירוק/)
+ assert.equal(await seen('R','heard'),false,'An adult test is never a game turn')
+ assert.equal(await seen('R','success'),false,'No celebration during setup')
  await page.locator('#settings [data-close]').click()
+ await page.waitForFunction(()=>document.querySelector('#check-midi-count').textContent==='0')
  await page.evaluate(()=>{window.seen=[];window.strike(38,0);window.strike(60)})
  assert.deepEqual(await page.evaluate(()=>window.seen),[])
  await page.evaluate(()=>window.strike(38))
@@ -61,6 +67,7 @@ try {
    }
    await target.tap()
    if(role==='V'){
+     assert.equal(await target.count(),0,'Touch-only participation must not require a microphone')
      assert.equal(await seen('V','success'),false,'Playing the hum is not singing')
    }else{
      assert.ok(await seen(role,'success'))
@@ -70,8 +77,21 @@ try {
  await page.locator('#sync').click()
  await page.waitForFunction(()=>document.querySelectorAll('.artist[data-speaking=true]').length===4)
  await page.waitForFunction(()=>document.querySelectorAll('.artist[data-pose=play]').length===4,null,{timeout:11000})
+ // The invitation hands over to an untimed child response with one highlighted target.
+ for(const [i,role] of ['R','G','V','M'].entries()){
+   const card=page.locator('[data-role='+role+']')
+   await card.locator('.target').waitFor({timeout:8500})
+   if(role==='R'){
+     await page.locator('.key').first().tap()
+     assert.equal(await card.locator('.target').count(),1)
+   }
+   await card.locator('.target').tap()
+   assert.equal(await page.locator('[data-joined=true]').count(),i+1)
+ }
+ await page.waitForFunction(()=>document.querySelector('#line').textContent==='ניגנו יחד!',null,{timeout:11500})
  await page.keyboard.press('Escape')
  assert.equal(await page.locator('.artist[data-pose=idle]').count(),4)
+ assert.equal(await page.locator('.target,[data-joined=true]').count(),0)
  await page.locator('#movies').click()
  await page.locator('#gallery[open]').waitFor()
  for(const clip of ['listen','chime']){
@@ -87,6 +107,16 @@ try {
  assert.equal(await page.locator('[data-film=chime]').getAttribute('aria-pressed'),'true')
  await page.locator('#try').click()
  assert.equal(await page.locator('#gallery[open]').count(),0)
+ await page.locator('.pad').first().tap()
+ await page.locator('[data-remaining="1"][data-waiting=true]').waitFor({timeout:3000})
+ await page.locator('.key').first().tap()
+ assert.equal(await page.locator('.pad.target').count(),1)
+ await page.locator('.pad').nth(1).tap()
+ assert.equal(await page.locator('.pad.target').count(),0)
+ assert.equal(await part('R').getAttribute('data-pose'),'success')
+ await page.locator('#replay').click()
+ await page.locator('[data-remaining="2"][data-waiting=true]').waitFor({timeout:7500})
+ await page.keyboard.press('Escape')
  assert.deepEqual(errors,[])
  console.log('PASS: 4 live rigs, touch, MIDI fixture, speech, interrupted guidance, ensemble, gallery, sharing and 5 viewports')
 }finally{await browser.close()}

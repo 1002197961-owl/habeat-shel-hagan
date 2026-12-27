@@ -1,3 +1,5 @@
+import {createStageCheck} from './stage-check.mjs'
+import {createTurn,respond,createChorus} from './stage-turns.mjs'
 import {mountArtist} from './band-actor.mjs'
 import {createBandVoice,bandLines} from './bandVoice.mjs'
 import {createStageInput} from './stage-input.mjs'
@@ -18,6 +20,7 @@ const musicians={},activeTimers=new Map()
 const $sync=$('#sync'), $settings=$('#settings')
 const startLine='בחרו דמות או נגנו בכלי'
 let ctx,muted=false,quietAt=0,microphone=false,chosen='R',guide=null,epoch=0,ensemble=false
+let lastDemo=null,chorus=null
 let direction=false,drumCount=0,lastHit=0,narration='',status=startLine
 const clock=new Set(),tones=new Set()
 
@@ -99,26 +102,41 @@ function clearCue(){
   guide=null
   for(const {card,buttons} of Object.values(musicians)){
     delete card.dataset.guide
-    buttons.forEach(b=>b.classList.remove('target'))
+    delete card.dataset.part
+    delete card.dataset.waiting
+    delete card.dataset.remaining
+    for(const b of buttons){
+      b.classList.remove('target')
+      b.removeAttribute('aria-current')
+    }
   }
 }
-function endPhrase(){
+function cancelTimers(){
   epoch++
   clock.forEach(clearTimeout);clock.clear()
   voices.stop()
-  ensemble=false
-  $sync.setAttribute('aria-pressed','false')
-  $sync.querySelector('span').textContent='מנגנים יחד'
-  $sync.querySelector('img').src='/assets/icons/pilot/play_standard_idle.png'
+}
+function clearGuide(){
+  cancelTimers()
   if(guide)musicians[guide.role].actor.reset()
   clearCue()
 }
+function panel(active){
+  $sync.setAttribute('aria-pressed',String(active))
+  $sync.querySelector('span').textContent=active?'עוצרים':'מנגנים יחד'
+  $sync.querySelector('img').src='/assets/icons/pilot/'+(active?'stop':'play')+'_standard_idle.png'
+}
 function reset(){
-  endPhrase();hush()
-  forRole('all',m=>m.actor.reset())
+  clearGuide();hush()
+  ensemble=false;chorus=null
+  panel(false)
+  forRole('all',m=>{
+    m.actor.reset()
+    delete m.card.dataset.hit
+    delete m.card.dataset.joined
+  })
   activeTimers.forEach(clearTimeout);activeTimers.clear()
   for(const b of document.querySelectorAll('.instrument .active'))b.classList.remove('active')
-  forRole('all',m=>delete m.card.dataset.hit)
   drumCount=0
   line()
 }
@@ -148,98 +166,168 @@ async function say(role,kind){
   if(info.text)line(info.text)
   return Math.round(1000*(info.end-info.start))
 }
-function demo(role,kind='hint'){
-  reset();chosen=role
+function invite(){
+  if(!guide)return
+  const {role,index,remaining,film}=guide
+  const m=musicians[role]
+  m.card.dataset.waiting='true'
+  m.card.dataset.remaining=String(remaining)
+  m.actor.act('wait',620,cue(role,index))
+  const prompt={
+    R:remaining===2?'הקישו פעמיים על התוף':film==='chime'?'עוד הקשה אחת':'תורכם להקיש על התוף',
+    M:'תורכם לנגן בקליד עם העיגול',
+    G:'תורכם לפרוט על המיתרים',
+    V:microphone?'תורכם לזמזם צליל אחד':'נוגעים בגל כדי לשמוע זמזום'
+  }
+  line(prompt[role])
+}
+function demo(role,kind='hint',film=null){
+  if(chorus&&!ensemble){
+    clearGuide()
+    hush()
+  }else reset()
+  chosen=role
   const index=target(role),m=musicians[role],token=epoch
-  guide={role,index}
+  guide=createTurn(role,index,film,kind)
+  lastDemo={role,kind,film}
   m.card.dataset.guide='true'
+  if(chorus)m.card.dataset.part='solo'
   m.buttons[index].classList.add('target')
+  m.buttons[index].setAttribute('aria-current','step')
   m.actor.act('hint',740,cue(role,index))
   line('מקשיבים לדוגמה')
   say(role,kind).then(ms=>{
     if(token!==epoch)return
-    schedule(()=>{
-      m.actor.act('play',680,cue(role,index))
+    const count=guide.remaining
+    for(let n=0;n<count;n++){
+      const start=ms+120+n*980
+      schedule(()=>m.actor.act('play',680,cue(role,index)),start)
       schedule(()=>{
         ping(role,index)
         if(role==='R')note(role,index)
         say(role,'signature')
-      },360)
-      schedule(()=>{
-        m.actor.act('wait',620,cue(role,index))
-        line(role==='V'?(microphone?'עכשיו אפשר לזמזם':'נוגעים בגל כדי לשמוע זמזום'):'תורכם לנגן בעיגול')
-      },1280)
-    },ms+120)
+      },start+360)
+    }
+    schedule(invite,ms+1400+(count-1)*980)
   })
+}
+function repeat(retry){
+  const {role,kind,film}=guide||lastDemo||{role:chosen,kind:'hint',film:null}
+  demo(role,retry?'retry':kind,film)
+}
+function noMoreTurns(){
+  const score=chorus.score()
+  chorus=null
+  line('זה הניגון שלכם!')
+  conduct(score,0,true)
+}
+function finishTurn(role,outcome,pitch){
+  const m=musicians[role]
+  clearCue()
+  const token=epoch
+  const complete=outcome==='match'
+  if(chorus&&chorus.add(role,pitch))m.card.dataset.joined='true'
+  line(complete?'ניגנתם עם '+parts[role][0]+'!':outcome==='listen'?'קצב הקשיבה להקשה':outcome==='chime'?'שתי הקשות יחד!':'שמענו את הזמזום של קול')
+  const after=()=>{
+    if(chorus) {
+      const next=chorus.next()
+      if(next)demo(next)
+      else noMoreTurns()
+    } else {panel(false);line()}
+  }
+  schedule(async()=>{
+    let delay=0
+    if(complete)delay=await say(role,'success')
+    if(epoch===token)schedule(after,Math.max(outcome==='chime'?1200:820,delay+300))
+  },330)
 }
 function perform(role,value,source='touch'){
   if(document.hidden||document.querySelector('dialog[open]'))return
   const real=source==='instrument'
   const index=role==='M'&&real?keys.findIndex(note=>note%12===value%12):role==='R'||role==='M'?value:0
   const m=musicians[role],now=performance.now()
-  const task=guide?.role===role,match=task&&guide.index===index&&(role!=='V'||real)
-  if(!ensemble){
-    if(!task||match)endPhrase()
-    else{
-      epoch++;clock.forEach(clearTimeout);clock.clear()
-      voices.stop()
-    }
+  const response=respond(guide,role,index,source,microphone)
+  const task=response!=='other'
+  // In a quartet the others can play along without interrupting the soloist.
+  // A teacher's sound check never arrives here.
+  const accompany=ensemble||(!task&&(!!chorus||!!guide?.film))
+  if(!accompany){
+    if(task)cancelTimers()
+    else{clearGuide();lastDemo=null}
+    chosen=role
   }
-  chosen=role
-  direction=!direction
+  if(role==='G')direction=!direction
   m.card.dataset.input=source
   const options=cue(role,index)
-  if(role==='R')drumCount=now-lastHit<3500?drumCount+1:1
-  if(role==='R')lastHit=now
-  const double=role==='R'&&!task&&drumCount===2
-  if(double||match)drumCount=0
-  if(role!=='V')note(role,role==='R'?index:real?value:role==='M'?keys[index]:48,real)
+  if(role==='R'&&!task&&!accompany){
+    drumCount=now-lastHit<3500?drumCount+1:1
+    lastHit=now
+  }
+  const double=role==='R'&&!task&&!accompany&&drumCount===2
+  if(role==='R'&&(double||task))drumCount=0
+  const pitch=role==='R'?index:real?value:role==='M'?keys[index]:role==='G'?48:67
+  if(role!=='V')note(role,pitch,real)
   else if(!real){
-    if(ensemble)note('V',67)
+    if(accompany)note('V',67)
     else say('V','signature')
   }
-  const action=match||double?'success':role==='R'||(role==='V'&&real)?'heard':'strike'
+  const celebrate=double||response==='match'||response==='chime'
+  const action=celebrate?'success':role==='R'||(role==='V'&&real)?'heard':'strike'
   m.actor.act(action,action==='success'?(role==='R'?1150:role==='V'?960:900):action==='heard'?630:510,options)
   ping(role,index)
-  if(ensemble)return
-  if(match){
-    line('ניגנתם עם '+parts[role][0]+'!')
-    schedule(()=>say(role,'success'),350)
-  }else if(task){
-    line(role==='V'?(microphone?'זמזמו צליל אחד':'אפשר להפעיל האזנה בהגדרות'):'נסו לנגן בעיגול')
+  if(accompany)return
+  if(task){
+    delete m.card.dataset.waiting
+    if(response==='near'||response==='example'||response==='again'){
+      line(response==='again'?'עוד הקשה אחת':role==='V'?'אפשר לזמזם עכשיו':'נסו לנגן בעיגול')
+      schedule(invite,680)
+    }else finishTurn(role,response,pitch)
   }else{
     line(double?'שתי הקשות יחד!':role==='V'&&real?'קול הקשיבה לצליל':role==='R'?'קצב מקשיבה':role==='G'?'פריטה בגיטרה':role==='M'?'נגינה בקלידים':'זמזום עם קול')
     schedule(()=>line(startLine),2400)
   }
 }
-function playTogether(){
-  if(ensemble){reset();return}
-  reset()
+// Only an explicit choice starts a performance. The intro and coda have
+// a musical clock. During children's turns, progress is entirely input-driven.
+function conduct(beats,offset,finale){
   ensemble=true
-  $sync.setAttribute('aria-pressed','true')
-  $sync.querySelector('span').textContent='עוצרים'
-  $sync.querySelector('img').src='/assets/icons/pilot/stop_standard_idle.png'
+  const tempo=740
+  beats.forEach((beat,n)=>{
+    const when=offset+480+tempo*n
+    for(const [role,num] of Object.entries(beat)){
+      const index=role==='M'?keys.findIndex(x=>x%12===num%12):role==='R'?num:0
+      schedule(()=>musicians[role].actor.act('play',610,cue(role,index)),when-322)
+      schedule(()=>{
+        ping(role,index)
+        if(role==='V')say('V','signature')
+        else note(role,num,role==='G'&&num!==48)
+      },when)
+    }
+  })
+  schedule(()=>{
+    ensemble=false
+    if(finale){
+      line('ניגנו יחד!')
+      forRole('all',m=>m.actor.act('wave',1100))
+      schedule(reset,2200)
+    }else{
+      chorus=createChorus()
+      demo(chorus.next())
+    }
+  },offset+tempo*beats.length+660)
+}
+function playTogether(){
+  if($sync.getAttribute('aria-pressed')==='true'){reset();return}
+  reset()
+  panel(true)
+  ensemble=true
   const id=epoch
+  lastDemo=null
   forRole('all',m=>m.actor.act('wave',1010))
   say('all','sync').then(ms=>{
     if(id!==epoch)return
-    const beats=[
-      {R:0},{G:48},{V:67},{M:64},{R:1,M:62},{G:48,V:67},{R:0,M:65},{R:0,G:48,V:67,M:60}
-    ]
     schedule(()=>line('אפשר להצטרף בנגינה'),ms)
-    beats.forEach((beat,n)=>{
-      const when=ms+480+650*n
-      for(const [role,num] of Object.entries(beat)){
-        const index=role==='M'?keys.indexOf(num):role==='R'?num:0
-        schedule(()=>musicians[role].actor.act('play',610,cue(role,index)),when-322)
-        schedule(()=>{
-          ping(role,index)
-          if(role==='V')say('V','signature')
-          else note(role,num)
-        },when)
-      }
-    })
-    schedule(()=>{endPhrase();line('אפשר לנגן שוב')},ms+5950)
+    conduct([{R:0},{G:48},{V:67},{M:64},{R:0,G:48,V:67,M:60}],ms,false)
   })
 }
 
@@ -274,14 +362,19 @@ function createPerformer(role) {
 }
 roles.forEach(createPerformer)
 voices.warm('all')
+const check=createStageCheck()
 const sensors=createStageInput({
-  onNote:(role,index)=>perform(role,index,'instrument'),
-  isQuiet:()=>!document.querySelector('dialog[open]')&&!voices.playing&&!ensemble&&performance.now()>quietAt,
+  onNote:(role,index)=>{
+    if($settings.open)check.note(role,index)
+    else perform(role,index,'instrument')
+  },
+  isQuiet:()=>!$('#gallery').open&&!voices.playing&&!ensemble&&performance.now()>quietAt,
   onStatus:text=>{
     $('#notice').textContent=text
     if(!$settings.open)line(text)
   },
   onChange:({mic,midi})=>{
+    check.state({mic,midi})
     microphone=mic
     $('#microphone').setAttribute('aria-pressed',String(mic))
     $('#midi').setAttribute('aria-pressed',String(midi))
@@ -289,8 +382,8 @@ const sensors=createStageInput({
     $('#setup').setAttribute('aria-label','הגדרות וחיבור כלים'+(mic?' • המיקרופון פעיל':'')+(midi?' • MIDI פעיל':''))
   }
 })
-$('#hint').onclick=()=>demo(chosen,'retry')
-$('#replay').onclick=()=>demo(chosen)
+$('#hint').onclick=()=>repeat(true)
+$('#replay').onclick=()=>repeat(false)
 $sync.onclick=playTogether
 $('#sound').onclick=e=>{
   muted=!muted
@@ -306,10 +399,11 @@ $('#setup').onclick=()=>{
 $('#microphone').onclick=()=>{audio();sensors.toggleMic()}
 $('#midi').onclick=()=>{audio();sensors.toggleMidi()}
 $('#settings [data-close]').onclick=()=>$settings.close()
-$settings.onclose=()=>{if(microphone)line('אפשר לזמזם צליל אחד')}
+$settings.onclose=()=>{check.reset();if(microphone)line('אפשר לזמזם צליל אחד')}
 const pref=matchMedia('(prefers-reduced-motion: reduce)')
 let reduced=false
 function motion(){
+  document.body.dataset.still=String(reduced||pref.matches)
   forRole('all',m=>m.actor.reduce(reduced))
   $('#motion').setAttribute('aria-pressed',String(reduced||pref.matches))
   $('#motion').disabled=pref.matches
@@ -327,12 +421,7 @@ mountFilms({
   onOpen(){reset();sensors.stop();$settings.close()},
   onClose(){line()},
   onTry(key){
-    reset()
-    chosen='R'
-    line(key==='chime'?'הקישו פעמיים על התופים':'הקישו פעם אחת על התוף')
-    musicians.R.actor.act('wait',620)
-    say('R','hint')
-    musicians.R.buttons[0].classList.add('target')
+    demo('R','hint',key)
     musicians.R.buttons[0].focus({preventScroll:true})
   }
 })
