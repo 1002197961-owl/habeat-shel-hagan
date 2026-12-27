@@ -225,3 +225,41 @@ body[data-still=true] button:active,body[data-still=true] a:active,body[data-sti
 @media(max-width:390px){
   #line{font-size:clamp(16px,4.8vw,19px)}
 }
+
+/* A single cue, kept on the actual instrument until the child responds. */
+#phase{display:flex;align-items:center;justify-content:center;gap:.24em;font-size:.89em}
+#phase svg{width:1em;height:1em}
+body[data-round] #sync{background:#fff9eb;box-shadow:0 4px #dca772;color:var(--navy);font-size:clamp(17px,2.7dvh,28px)}
+body[data-round] .help:disabled{opacity:.55;cursor:default}
+body:is([data-round=listen],[data-round=turn],[data-round=hum]) .performer:not([data-guide]) .instrument{opacity:.72;filter:saturate(.56)}
+body[data-round] .performer[data-guide=true]:before{opacity:1;background:radial-gradient(ellipse at 50% 67%,var(--color),var(--tint) 46%,transparent 70%)}
+body[data-round=listen] .performer[data-guide=true] .name:after{
+  clip-path:none;border-radius:100%;background:#fff;border:3px solid #ffca44
+}
+body:is([data-round=turn],[data-round=hum]) #line{background:var(--navy);color:white;box-shadow:0 4px #f2ad48}
+body:is([data-round=turn],[data-round=hum]) #line .word{color:var(--navy)}
+body[data-round=turn] .instrument button.target{overflow:visible;z-index:3}
+body[data-round=turn] .target .finger{
+  width:clamp(35px,min(5.6vw,7.7dvh),78px);height:auto;position:absolute;pointer-events:none;
+  top:calc(50% + 6px);left:calc(50% + 7px);transform-origin:39% 9%;z-index:2;
+  transform:translate(-39%,-9%) rotate(-30deg);filter:drop-shadow(1px 2px 0 white) drop-shadow(0 2px 3px #27163c55)
+}
+/* A tap on the visible hand counts for its button, even outside the circle. */
+body[data-round=turn] .target .finger use{pointer-events:visiblePainted;cursor:pointer}
+body[data-round=turn] .performer:has(.finger){z-index:2}
+body[data-round=turn] .performer[data-waiting=true] .instrument button:not(.target){opacity:.62}
+@keyframes demonstrate-tap{
+  0%{opacity:0;transform:translate(-11%,11%) rotate(-28deg)}
+  48%{opacity:1;transform:translate(-44%,-15%) rotate(-30deg) scale(.92)}
+  100%{transform:translate(-39%,-9%) rotate(-30deg)}
+}
+@media(prefers-reduced-motion:no-preference){
+  body[data-round=turn]:not([data-still=true]) .finger{animation:demonstrate-tap .54s ease-out 1}
+}
+@media(max-width:480px){
+  #phase{font-size:clamp(17px,5.1vw,24px)}
+  body[data-round=turn] #line{font-size:clamp(16px,4.6vw,20px);padding-inline:.62em}
+}
+@media(max-height:480px){
+  body[data-round=turn] .target .finger{width:30px}
+}

@@ -76,18 +76,40 @@ try {
  }
  await page.locator('#sync').click()
  await page.waitForFunction(()=>document.querySelectorAll('.artist[data-speaking=true]').length===4)
- await page.waitForFunction(()=>document.querySelectorAll('.artist[data-pose=play]').length===4,null,{timeout:11000})
+ assert.equal(await page.locator('body').getAttribute('data-round'),'listen')
+ assert.equal(await page.locator('.target,.finger').count(),0)
+ assert.equal(await page.locator('[data-guide=true]').getAttribute('data-role'),'R')
  // The invitation hands over to an untimed child response with one highlighted target.
  for(const [i,role] of ['R','G','V','M'].entries()){
    const card=page.locator('[data-role='+role+']')
-   await card.locator('.target').waitFor({timeout:8500})
+   await card.locator('.target').waitFor({timeout:10000})
+   assert.equal(await page.locator('body').getAttribute('data-round'),'turn')
+   assert.equal(await page.locator('.finger').count(),1)
+   assert.equal(await card.locator('.target .finger').count(),1)
+   assert.equal(await page.locator('[data-waiting=true]').count(),1)
+   assert.equal(await page.locator('[data-joined=true]').count(),i)
    if(role==='R'){
+     await page.locator('[data-role=V] .character').click()
+     await page.locator('[data-role=R][data-waiting=true] .finger').waitFor()
+     assert.equal(await page.locator('#sync').getAttribute('aria-pressed'),'true')
      await page.locator('.key').first().tap()
      assert.equal(await card.locator('.target').count(),1)
    }
-   await card.locator('.target').tap()
+   if(role==='R'||role==='M'){
+     const hand=card.locator('.target .finger')
+     await hand.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
+     const {x,y,correct}=await hand.evaluate(e=>{
+       const {x,y}=new DOMPoint(42,53).matrixTransform(e.getScreenCTM())
+       return {x,y,correct:e.closest('button').contains(document.elementFromPoint(x,y))}
+     })
+     assert.ok(correct,'The palm must belong to the marked button')
+     await page.touchscreen.tap(x,y)
+   }else await card.locator('.target').tap()
    assert.equal(await page.locator('[data-joined=true]').count(),i+1)
  }
+ await page.waitForFunction(()=>document.querySelectorAll('.artist[data-pose=play]').length===4,null,{timeout:11000})
+ assert.equal(await page.locator('.finger').count(),0)
+ assert.equal(await page.locator('body').getAttribute('data-round'),'music')
  await page.waitForFunction(()=>document.querySelector('#line').textContent==='ניגנו יחד!',null,{timeout:11500})
  await page.keyboard.press('Escape')
  assert.equal(await page.locator('.artist[data-pose=idle]').count(),4)
