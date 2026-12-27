@@ -94,7 +94,7 @@ try {
  assert.equal(await page.locator('.target,[data-joined=true]').count(),0)
  await page.locator('#movies').click()
  await page.locator('#gallery[open]').waitFor()
- for(const clip of ['listen','chime']){
+ for(const clip of ['listen','chime','guitar','voice','keys']){
     await page.locator('[data-film='+clip+']').click()
     assert.ok((await page.locator('video').getAttribute('src')).includes(clip+'.mp4'))
     await page.locator('#share').click()
@@ -117,6 +117,23 @@ try {
  await page.locator('#replay').click()
  await page.locator('[data-remaining="2"][data-waiting=true]').waitFor({timeout:7500})
  await page.keyboard.press('Escape')
+ for (const [clip,role] of [['guitar','G'],['voice','V'],['keys','M']]) {
+    await page.goto(base+'/stage#'+clip)
+    await page.locator('#gallery[open]').waitFor()
+    assert.equal(await page.locator('[data-film='+clip+']').getAttribute('aria-pressed'),'true')
+    assert.equal(await page.locator('track').getAttribute('src'),'/media/band/'+clip+'.vtt')
+    await page.locator('#try').click()
+    const target=page.locator('[data-role='+role+'] .target')
+    await target.waitFor()
+    if(role==='M'){
+      await page.locator('.key').first().tap()
+      assert.equal(await target.count(),1)
+    }
+    await target.tap()
+    assert.equal(await target.count(),0)
+    assert.equal(await part(role).getAttribute('data-pose'),role==='V'?'strike':'success')
+    await page.keyboard.press('Escape')
+ }
  assert.deepEqual(errors,[])
  console.log('PASS: 4 live rigs, touch, MIDI fixture, speech, interrupted guidance, ensemble, gallery, sharing and 5 viewports')
 }finally{await browser.close()}

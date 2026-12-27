@@ -6,7 +6,7 @@ export function createTurn(role,index,film=null,kind='hint'){
 }
 export function respond(turn,role,index,source,mic) {
   if(!turn||turn.role!==role)return 'other'
-  if(turn.index!==index&&!turn.film)return 'near'
+  if(turn.index!==index&&!(role==='R'&&turn.film))return 'near'
   // A child without a microphone can answer with a touch and hear the hum.
   // It must never create an assertion that a human voice was recognised.
   if(role==='V'&&source!=='instrument')return mic?'example':'touch-hum'

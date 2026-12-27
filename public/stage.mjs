@@ -152,7 +152,7 @@ function ping(role,index){
   activeTimers.set(button,setTimeout(()=>button.classList.remove('active'),245))
 }
 function cue(role,index){
-  return role==='R'?{color:pads[index],symbol:symbols[index]}:{alt:role==='M'?index<2:direction}
+  return role==='R'?{color:pads[index],symbol:symbols[index]}:{index,alt:role==='M'?index<2:direction}
 }
 function target(role){
   return role==='M'?1:0
@@ -172,7 +172,7 @@ function invite(){
   const m=musicians[role]
   m.card.dataset.waiting='true'
   m.card.dataset.remaining=String(remaining)
-  m.actor.act('wait',620,cue(role,index))
+  m.actor.act('wait',role==='R'?620:850,cue(role,index))
   const prompt={
     R:remaining===2?'הקישו פעמיים על התוף':film==='chime'?'עוד הקשה אחת':'תורכם להקיש על התוף',
     M:'תורכם לנגן בקליד עם העיגול',
@@ -239,7 +239,7 @@ function finishTurn(role,outcome,pitch){
     let delay=0
     if(complete)delay=await say(role,'success')
     if(epoch===token)schedule(after,Math.max(outcome==='chime'?1200:820,delay+300))
-  },330)
+  },complete?{R:330,G:760,M:1050,V:920}[role]:outcome==='touch-hum'?710:330)
 }
 function perform(role,value,source='touch'){
   if(document.hidden||document.querySelector('dialog[open]'))return
@@ -273,14 +273,26 @@ function perform(role,value,source='touch'){
   }
   const celebrate=double||response==='match'||response==='chime'
   const action=celebrate?'success':role==='R'||(role==='V'&&real)?'heard':'strike'
-  m.actor.act(action,action==='success'?(role==='R'?1150:role==='V'?960:900):action==='heard'?630:510,options)
+  // A hum played by touch gets the same expressive mic gesture. It is an
+  // example from the character, never a claim that the child sang.
+  if(response==='touch-hum')options.phrase=true
+  const duration=role==='R'?(celebrate?1150:630):(celebrate||options.phrase?1420:720)
+  m.actor.act(action,duration,options)
+  // Only the guided flourish echoes the two upper keys. Unprompted notes
+  // and other players' accompaniments remain one-to-one with their input.
+  if(role==='M'&&response==='match'){
+    for(const [key,delay] of [[2,470],[3,780]])schedule(()=>{
+      ping(role,key)
+      note(role,keys[key])
+    },delay)
+  }
   ping(role,index)
   if(accompany)return
   if(task){
     delete m.card.dataset.waiting
     if(response==='near'||response==='example'||response==='again'){
       line(response==='again'?'עוד הקשה אחת':role==='V'?'אפשר לזמזם עכשיו':'נסו לנגן בעיגול')
-      schedule(invite,680)
+      schedule(invite,role==='R'?680:755)
     }else finishTurn(role,response,pitch)
   }else{
     line(double?'שתי הקשות יחד!':role==='V'&&real?'קול הקשיבה לצליל':role==='R'?'קצב מקשיבה':role==='G'?'פריטה בגיטרה':role==='M'?'נגינה בקלידים':'זמזום עם קול')
@@ -418,11 +430,13 @@ window.addEventListener('keydown',e=>{
   if(role)perform(role,target(role),'keyboard')
 })
 mountFilms({
-  onOpen(){reset();sensors.stop();$settings.close()},
+  onOpen(){reset();sensors.stopMic();$settings.close()},
   onClose(){line()},
   onTry(key){
-    demo('R','hint',key)
-    musicians.R.buttons[0].focus({preventScroll:true})
+    const role={listen:'R',chime:'R',guitar:'G',voice:'V',keys:'M'}[key]
+    if(!role)return
+    demo(role,'hint',key)
+    musicians[role].buttons[target(role)].focus({preventScroll:true})
   }
 })
 function leave(){

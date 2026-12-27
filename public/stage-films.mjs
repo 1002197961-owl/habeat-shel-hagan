@@ -1,15 +1,30 @@
 const clips={
   listen:{
-    title:'קצב מקשיבה',
+    title:'קצב מקשיבה',folder:'katzav',tryLabel:'לנגן עם קצב',
     description:'קצב מטה את הראש ומקשיבה לשני צלצולים. הלב שלה מאיר בתכלת.'
   },
   chime:{
-    title:'קצב חוגגת',
+    title:'קצב חוגגת',folder:'katzav',tryLabel:'לנגן עם קצב',
     description:'קצב מניחה ידיים על המותניים. שלושה צלילים עולים והלב שלה מאיר.'
+  },
+  guitar:{
+    title:'נגינה בגיטרה',folder:'band',tryLabel:'לנגן עם נגינה',
+    description:'מצטרפים לנגינה. היד עוברת על המיתר והגיטרה מצלצלת.'
+  },
+  voice:{
+    title:'קול מזמזמת',folder:'band',tryLabel:'לזמזם עם קול',
+    description:'קול מקשיבה, מקרבת את המיקרופון ומזמזמת איתנו.'
+  },
+  keys:{
+    title:'צלילים בקלידים',folder:'band',tryLabel:'לנגן עם צלילים',
+    description:'מנגנים יחד עם צלילים. העיגול מסמן על איזה קליד ללחוץ.'
   }
 }
-const clipFromHash=()=>location.hash==='#chime'?'chime':
-  location.hash==='#listen' || location.hash==='#moments'?'listen':null
+function clipFromHash() {
+  const key=location.hash.slice(1)
+  if(key==='moments')return 'listen'
+  return Object.hasOwn(clips,key)?key:null
+}
 
 export function mountFilms({onOpen=()=>{},onTry=()=>{},onClose=()=>{}}={}) {
   const dialog=document.getElementById('gallery')
@@ -56,7 +71,7 @@ export function mountFilms({onOpen=()=>{},onTry=()=>{},onClose=()=>{}}={}) {
     generation++
     current=key
     halt()
-    const clip=clips[key],src='/media/katzav/'+key
+    const clip=clips[key],src='/media/'+clip.folder+'/'+key
     const captions=document.createElement('track')
     captions.kind='captions'
     captions.srclang='he'
@@ -69,9 +84,11 @@ export function mountFilms({onOpen=()=>{},onTry=()=>{},onClose=()=>{}}={}) {
     video.src=src+'.mp4#t=0.15'
     video.load()
     watch.setAttribute('aria-label','ניגון הסרטון ״'+clip.title+'״')
+    el('#clip-name').textContent=clip.title
     el('#description').textContent=clip.description
+    el('#try').textContent=clip.tryLabel
     save.href=src+'.mp4'
-    save.download='katzav-'+key+'.mp4'
+    save.download=(clip.folder==='katzav'?'katzav-':'')+key+'.mp4'
     url.hidden=true
     url.value=shareURL()
     status.textContent=''
@@ -108,11 +125,11 @@ export function mountFilms({onOpen=()=>{},onTry=()=>{},onClose=()=>{}}={}) {
       url.focus()
       url.select()
       url.setSelectionRange(0,url.value.length)
-      status.textContent='אפשר להעתיק את הקישור המסומן ולשתף אותו.'
+      status.textContent='הקישור מסומן להעתקה.'
     }
   }
 
-  trigger.setAttribute('aria-label','סרטוני קצב')
+  trigger.setAttribute('aria-label','סרטוני הלהקה')
   trigger.setAttribute('aria-haspopup','dialog')
   trigger.setAttribute('aria-controls','gallery')
   listen(trigger,'click',event=>{

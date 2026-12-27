@@ -13,7 +13,7 @@ export default function HomePage() {
           <CharacterCompanions height={96}/>
           <span className="block rounded-2xl py-2.5 bg-amber-300 text-lg">לבמה עם להקת הביט</span>
         </a>
-        <a className="flex justify-center items-center min-h-11 text-indigo-950 font-bold" href="/stage#moments">לצפייה בסרטונים של קצב</a>
+        <a className="flex justify-center items-center min-h-11 text-indigo-950 font-bold" href="/stage#moments">לצפייה בסרטוני הלהקה</a>
       </div>
       <StatsStrip />
       <div className="px-5 pb-4 grid grid-cols-2 gap-2"><a href="/band-together" className="block rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-950 shadow-md">🥁🎹 מנגנים ביחד</a><Link href="/guide" className="block rounded-2xl bg-white/95 px-4 py-3 text-center font-black text-indigo-950 shadow-md">🎵 איך משחקים?</Link></div>

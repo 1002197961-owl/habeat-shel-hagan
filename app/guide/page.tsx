@@ -20,7 +20,7 @@ export default function GuidePage() {
     <h1 className="text-2xl font-black mt-5">איך משתמשים בביט של הגן?</h1>
     <p className="text-sm mt-2">הדרכות קצרות לילדים.</p>
     <div className="mt-4 w-fit max-w-full rounded-2xl bg-white p-3"><a className="block text-center font-black" href="/stage"><CharacterCompanions />לבמה עם הלהקה</a>
-      <a className="block text-center font-bold pt-3 pb-1" href="/stage#moments">סרטוני קצב לצפייה ולשיתוף</a></div>
+      <a className="block text-center font-bold pt-3 pb-1" href="/stage#moments">סרטוני הלהקה לצפייה ולשיתוף</a></div>
     <div className="space-y-4 mt-5">{lessons[audience].map((lesson, index) => <section key={lesson.title} className="rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="font-black text-lg">{index + 1}. {lesson.emoji} {lesson.title}</h2>
       <p className="text-sm mt-2 leading-relaxed">{lesson.text}</p>

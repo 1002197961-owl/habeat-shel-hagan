@@ -3,7 +3,7 @@ import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {spawn} from 'node:child_process'
 const root=resolve('out')
-const mime={'.webp':'image/webp','.mp4':'video/mp4','.html':'text/html','.txt':'text/plain; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'}
+const mime={'.vtt':'text/vtt; charset=utf-8','.webp':'image/webp','.mp4':'video/mp4','.html':'text/html','.txt':'text/plain; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'}
 const server=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://localhost'),path=decodeURIComponent(url.pathname)

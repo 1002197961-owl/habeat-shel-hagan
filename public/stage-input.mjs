@@ -262,5 +262,5 @@ export function createStageInput({onNote,onStatus=()=>{},onChange=()=>{},isQuiet
     }
   }
   function stop() {stopMic();stopMidi()}
-  return {toggleMic,toggleMidi,stop}
+  return {toggleMic,toggleMidi,stopMic,stop}
 }

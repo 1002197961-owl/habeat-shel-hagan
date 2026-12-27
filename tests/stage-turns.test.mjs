@@ -41,3 +41,11 @@ test('Encore plays only after four distinct contributions. No sampled child voic
   assert.equal(band.complete,true)
   assert.deepEqual(band.score(),[{M:62},{R:2},{V:null},{G:51},{M:62,R:2,V:null,G:51}])
 })
+test('The other films preserve their instrument and the key with the circle',()=>{
+  const turn=createTurn('M',1,'keys')
+  assert.equal(respond(turn,'G',0,'touch',false),'other')
+  assert.equal(respond(turn,'M',0,'touch',false),'near')
+  assert.equal(respond(turn,'M',1,'instrument',false),'match')
+  assert.equal(respond(createTurn('G',0,'guitar'),'G',0,'touch',false),'match')
+  assert.equal(respond(createTurn('V',0,'voice'),'V',0,'touch',false),'touch-hum')
+})

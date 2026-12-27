@@ -24,7 +24,7 @@
 <div class="scene" aria-hidden="true"><i></i><i></i><b></b></div>
 <header>
   <a href="/" class="tool" aria-label="חזרה לבית"><svg><use href="#home"/></svg></a>
-  <a id="movies" class="tool film" href="#moments"><svg><use href="#film"/></svg><span>סרטוני קצב</span></a>
+  <a id="movies" class="tool film" href="#moments"><svg><use href="#film"/></svg><span>סרטוני הלהקה</span></a>
   <h1>להקת הביט</h1>
   <button id="sound" class="tool" aria-label="צלילים והכוונה קולית" aria-pressed="true"><svg><use href="#audio"/></svg></button>
   <button id="setup" class="tool" aria-label="הגדרות וחיבור כלים"><svg><use href="#mixer"/></svg></button>
@@ -63,19 +63,28 @@
   </div>
 </dialog>
 <dialog id="gallery" aria-labelledby="gallery-title">
-  <div class="top"><h2 id="gallery-title">הרגעים של קצב</h2><button data-close class="tool" aria-label="חזרה לבמה"><svg><use href="#close"/></svg></button></div>
+  <div class="top"><h2 id="gallery-title">הרגעים של הלהקה</h2><button data-close class="tool" aria-label="חזרה לבמה"><svg><use href="#close"/></svg></button></div>
   <div class="cinema">
     <div class="screen">
       <video playsinline controls preload="metadata" aria-label="קצב מקשיבה" aria-describedby="description"></video>
       <button id="watch" aria-label="ניגון הסרטון"><img src="/assets/icons/pilot/play_standard_idle.png" alt=""></button>
     </div>
     <div class="panel">
-      <div class="choices"><button data-film="listen">קצב מקשיבה</button><button data-film="chime">קצב חוגגת</button></div>
-      <p id="description"></p>
+      <div class="choices" role="group" aria-label="בחירת סרטון">
+        <button data-film="listen"><img src="/assets/characters/rig/R.webp" alt=""><span>קצב <small>מקשיבה</small></span></button>
+        <button data-film="chime"><img src="/assets/characters/rig/R.webp" alt=""><span>קצב <small>חוגגת</small></span></button>
+        <button data-film="guitar"><img src="/assets/characters/rig/G.webp" alt=""><span>נגינה <small>בגיטרה</small></span></button>
+        <button data-film="voice"><img src="/assets/characters/rig/V.webp" alt=""><span>קול <small>מזמזמת</small></span></button>
+        <button data-film="keys"><img src="/assets/characters/rig/M.webp" alt=""><span>צלילים <small>בקלידים</small></span></button>
+      </div>
+      <div class="synopsis" aria-live="polite" aria-atomic="true">
+        <h3 id="clip-name"></h3>
+        <p id="description"></p>
+      </div>
+      <button id="try">לנגן עם קצב</button>
       <div class="options"><button id="share"><svg><use href="#send"/></svg>שיתוף הסרטון</button><a id="save" download>הורדה</a></div>
       <input type="text" id="url" dir="ltr" aria-label="קישור לסרטון" readonly hidden>
       <small role="status" id="shared"></small>
-      <button id="try">לנגן עם קצב</button>
     </div>
   </div>
 </dialog>
