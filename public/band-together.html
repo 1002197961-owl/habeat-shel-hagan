@@ -3,27 +3,29 @@
 <style>
 :root{color-scheme:only light;font-family:Arial,sans-serif;--ink:#252050;--green:#0daf65}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#e7f8ff;color:var(--ink)}body{overflow:hidden}button,select{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:.55rem .9rem;background:#fff;font-weight:bold;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:4px solid #432be2}button:disabled{opacity:.45;cursor:default}.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:10px;max-width:1500px;margin:auto;background:#e7f8ff}.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}.brand{font-size:clamp(18px,3vw,28px);font-weight:900;white-space:nowrap}.pills{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pill{border-radius:99px;background:#fff;padding:7px 12px;font-weight:700;font-size:clamp(11px,1.7vw,15px)}.back{color:#252050;text-decoration:none;padding:6px 10px;border-radius:14px;background:#fff;font-weight:bold;font-size:13px;white-space:nowrap}.ready{background:#dcfce7;color:#126b35}.stage{display:grid;grid-template-columns:1fr 1fr;min-height:0;gap:10px}.zone{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(50px,.43fr) auto;gap:5px;border-radius:25px;min-height:0;min-width:0;padding:10px;background:white;box-shadow:0 4px 10px #211a4b14;overflow:hidden}.zone h2{margin:0;font-size:clamp(18px,3vw,28px);text-align:center}.rail{position:relative;background:#222043;border-radius:16px;overflow:hidden;min-height:0;direction:ltr}.lanes{position:absolute;inset:0;display:flex}.lane{flex:1;background:var(--h);opacity:.2;border-right:1px solid #fff4}.line{position:absolute;bottom:14%;height:6px;width:100%;background:#fff;box-shadow:0 0 14px #fff}.tile{position:absolute;top:0;left:0;width:auto;height:clamp(28px,7vh,76px);border-radius:11px;display:grid;place-content:center;font-size:clamp(22px,4.5vw,54px);color:#17172a;font-weight:900;padding:2px;transform:translateY(-50%);box-shadow:0 2px 8px #0005;will-change:top;transition:background .1s}.tile svg{width:92%;height:92%;margin:auto}.tile[hidden]{display:none}.drum-board{position:relative;width:min(100%,540px);height:100%;margin:auto;background:#15161c;border-radius:18px;direction:ltr;min-height:0}.pad{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-50%);padding:0;border:0;background:transparent;cursor:default}.pad svg{height:100%;width:100%;display:block}.pad.target{filter:drop-shadow(0 0 6px var(--pad)) brightness(1.2)}.pad.correct{filter:drop-shadow(0 0 9px #60ff9a) brightness(1.4)}.pad.correct .physical-outline{stroke:#a7ffcf;stroke-width:6}.keys{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));background:#292641;border:3px solid #292641;border-radius:12px;padding:4px;gap:2px;direction:ltr;position:relative;overflow:hidden;height:100%;width:100%;min-height:0}.key{padding:0;display:flex;align-items:flex-end;justify-content:center;border-radius:0 0 7px 7px;background:#fff;border-bottom:7px solid var(--h);color:#202030;font-weight:900;font-size:clamp(10px,2vw,22px);cursor:default;position:relative;grid-row:1}.key.inactive{background:#f1f3f5;color:#888}.key.target{background:var(--h);box-shadow:inset 0 0 0 2px #201b49}.key.correct{background:#7cffbb;border-color:#159557}.black{position:absolute;top:0;height:43%;width:4.9%;background:#252533;border-radius:0 0 5px 5px;z-index:2;pointer-events:none}.status{min-height:28px;text-align:center;font-weight:bold;display:grid;place-content:center;background:#f5f2ff;border-radius:14px;padding:3px;font-size:clamp(12px,2vw,19px)}.status.good{color:#166534;background:#dcfce7}.controls{display:flex;justify-content:center;gap:7px;align-items:center;flex-wrap:wrap}.primary{background:#22c55e;color:#122c19}.stop{background:#ffe4e6}.adult{background:#ede9fe}.hint{font-size:12px;text-align:center}.modal{width:min(580px,94vw);max-height:92dvh;border:0;border-radius:22px;padding:18px;background:white;color:var(--ink);box-shadow:0 20px 70px #10103060}.modal::backdrop{background:#21203a99}.modal p{line-height:1.45;margin:6px 0}.modal .row{padding:10px;border:1px solid #ddd;border-radius:14px;margin:8px 0}.modal h2{margin:0 0 10px}.modal h3{margin:0 0 7px}.modal button{background:#f1edff;margin:3px}.modal .primary{background:#22c55e}.modal .cal{font-size:17px;font-weight:bold;min-height:30px}.modal select{background:white;border-radius:8px;padding:5px}.adult-on .pad,.adult-on .key{cursor:pointer}.calprogress{height:9px;border-radius:10px;background:#e8e7ed;overflow:hidden}.calprogress div{height:100%;background:#50d38e;width:0}.footertext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.free .tile{display:none}.free .rail{display:grid;place-content:center}.free .rail:after{content:'נגינה חופשית';font-size:clamp(15px,3vw,34px);font-weight:900;color:#fff;z-index:1}.free .line{display:none}@media(max-width:630px) and (orientation:portrait){.app{gap:5px;padding:5px}.stage{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:5px}.zone{grid-template-columns:1fr .85fr;grid-template-rows:auto 1fr auto;gap:4px;padding:5px;border-radius:14px}.zone h2{grid-column:1/-1}.zone .rail{grid-column:1;grid-row:2}.zone .instrument{grid-column:2;grid-row:2}.zone .status{grid-row:3;grid-column:1/-1}.controls{gap:4px}.controls button{padding:6px 9px}.top .pills{gap:3px}.pill{padding:5px 6px}.key{font-size:10px;border-bottom-width:4px}.drum-board{border-radius:8px}.hint{font-size:10px}}@media(max-height:440px) and (orientation:landscape){.app{gap:4px;padding:4px}.zone{gap:3px;padding:5px;grid-template-rows:auto 1fr .55fr auto}.top{min-height:22px}.zone h2{font-size:15px}.controls button{padding:4px 8px}.hint{display:none}.status{min-height:18px;font-size:12px}} 
 /* Keep both timing rails aligned side by side. The guide never covers a lane or a pad. */
-.drum-heading,.zone>h2{display:flex;align-items:center;justify-content:center;gap:10px;grid-column:1/-1}
-.with-katzav{--guide-h:clamp(58px,12dvh,118px)}
-.with-katzav .zone>h2{min-height:var(--guide-h)}
+.drum-heading,.piano-heading{display:flex;align-items:center;justify-content:center;gap:10px;grid-column:1/-1}
+.app{--guide-h:clamp(58px,12dvh,118px)}
+.drum-heading,.piano-heading{min-height:var(--guide-h)}
+#melody{display:block;position:relative;pointer-events:none;user-select:none}
+#melody:empty{background:url('/assets/characters/rig/M.webp') center / contain no-repeat}
+#melody{height:var(--guide-h);aspect-ratio:1.15;flex:none}
 #katzav{display:block;height:var(--guide-h);aspect-ratio:450/355;flex:none;pointer-events:none;user-select:none}
 #katzav[hidden]{display:none}
 #katzav>svg{display:block;height:100%;width:100%}
 .zone .assisted{outline:2px dashed #6856d8;outline-offset:-2px}
 .status.assisted{background:#ede9fe;color:#342869}
 @media(max-width:630px) and (orientation:portrait){
- .with-katzav{--guide-h:clamp(44px,9dvh,84px)}
- .with-katzav .zone>h2{min-height:0}
+ .app{--guide-h:clamp(44px,9dvh,84px)}
  .top{flex-direction:column;gap:3px}.top .pills{justify-content:center}
  .top .pills>*{font-size:clamp(10px,3vw,13px);padding:6px 7px}
  .controls button{font-size:clamp(12px,3.8vw,16px)}
 }
 @media(max-height:500px) and (orientation:landscape){
- .with-katzav{--guide-h:clamp(34px,13dvh,60px)}
+ .app{--guide-h:clamp(34px,13dvh,60px)}
  .top .brand{font-size:clamp(14px,2.5vw,20px)}
  .top .pills{gap:3px;justify-content:flex-end}.top .pills>*{font-size:clamp(10px,1.65vw,13px);padding:5px 7px}
 }
-</style></head><body><main class="app" id="app"><header class="top"><div class="brand">🎵 הביט של הגן · להקה ביחד</div><div class="pills"><span class="pill" id="dReady">🥁 טרם חובר</span><span class="pill" id="pReady">🎹 טרם כויל</span><a href="/turn-taking" class="back" aria-label="חזרה לאזור הנגינה">↩ חזרה</a><button id="settings" class="adult">⚙ לגננת</button></div></header><div class="stage"><section class="zone"><div class="drum-heading"><span id="katzav" hidden role="img" aria-label="קצב מלווה את התופים"></span><h2>🥁 תופים</h2></div><div class="rail" id="dr"><div class="lanes" id="dl"></div><div class="line"></div><div id="dt"></div></div><div id="drums" class="instrument drum-board"></div><div id="ds" class="status" aria-live="polite">ממתינים לחיבור התופים</div></section><section class="zone"><h2>🎹 שטיח נגינה</h2><div class="rail" id="pr"><div class="lanes" id="pl"></div><div class="line"></div><div id="pt"></div></div><div id="keys" class="instrument keys"></div><div id="ps" class="status" aria-live="polite">ממתינים לכיוון הצלילים</div></section></div><footer><div class="controls"><button id="start" class="primary" disabled>▶ מנגנים ביחד</button><button id="free" disabled>ניסוי חופשי</button><button id="stop" class="stop" disabled>■ עצירה</button></div><div class="hint" id="hint">ללא מוזיקת רקע כדי למנוע זיהוי שגוי · 3 שניות לפעולה</div></footer></main>
+</style></head><body><main class="app" id="app"><header class="top"><div class="brand">🎵 הביט של הגן · להקה ביחד</div><div class="pills"><span class="pill" id="dReady">🥁 טרם חובר</span><span class="pill" id="pReady">🎹 טרם כויל</span><a href="/stage" class="back" aria-label="חזרה לבמת הלהקה">↩ לבמה</a><button id="settings" class="adult">⚙ לגננת</button></div></header><div class="stage"><section class="zone"><div class="drum-heading"><span id="katzav" hidden role="img" aria-label="קצב מלווה את התופים"></span><h2>🥁 תופים</h2></div><div class="rail" id="dr"><div class="lanes" id="dl"></div><div class="line"></div><div id="dt"></div></div><div id="drums" class="instrument drum-board"></div><div id="ds" class="status" aria-live="polite">ממתינים לחיבור התופים</div></section><section class="zone"><div class="piano-heading"><span id="melody" role="img" aria-label="צלילים מלווה את שטיח הנגינה"></span><h2>🎹 שטיח נגינה</h2></div><div class="rail" id="pr"><div class="lanes" id="pl"></div><div class="line"></div><div id="pt"></div></div><div id="keys" class="instrument keys"></div><div id="ps" class="status" aria-live="polite">ממתינים לכיוון הצלילים</div></section></div><footer><div class="controls"><button id="start" class="primary" disabled>▶ מנגנים ביחד</button><button id="free" disabled>ניסוי חופשי</button><button id="stop" class="stop" disabled>■ עצירה</button></div><div class="hint" id="hint">ללא מוזיקת רקע כדי למנוע זיהוי שגוי · 3 שניות לפעולה</div></footer></main>
 <dialog id="setup" class="modal"><h2>הגדרות לגננת</h2><p>מכינים את שני הכלים לפני פעילות עם ילדים. אין הקלטה, העברה או שמירה של קול. המיקרופון יפעל רק באישור שלך בזמן הכיול או המשחק. סגירת ההגדרות או עצירה מכבות אותו; הכיול יישמר בזיכרון עד לרענון.</p><div class="row"><h3>🥁 תופים</h3><button id="midiConnect">חיבור USB / MIDI</button><button id="midiCal" disabled>כיול 9 הפדים</button><div class="cal" id="dCal">חברי את התופים למחשב.</div><div class="calprogress"><div id="dProg"></div></div></div><div class="row"><h3>🎹 שטיח</h3><label>מספר מקשים <select id="level"><option value="3">3 (6–8)</option><option value="5" selected>5 (5–9)</option><option value="14">14 (1–14)</option></select></label><br><button id="micConnect">הפעלת מיקרופון לכיול</button><button id="pCalBtn" disabled>כיול צלילים</button><button id="micOff">כיבוי מיקרופון</button><div class="cal" id="pCal">בשקט, בלי נגינה של התופים או דיבור. דרכי פעמיים על כל מספר שיופיע.</div><div class="calprogress"><div id="pProg"></div></div></div><div class="row"><label><input type="checkbox" id="adult" /> ליווי גננת: אפשרות להקיש במסך (בנוסף לכלים)</label><p>כשהאפשרות כבויה, המסך רק מציג ומשוב מגיע מהכלים עצמם. כשהיא פעילה, המגע מסומן כליווי גננת.</p></div><div class="row"><label>קצב <select id="pace"><option>5</option><option>4</option><option selected>3</option></select> שניות</label></div><button id="close" class="primary">סיימתי, חזרה לנגינה</button></dialog>
 <script>
 'use strict';
@@ -70,13 +72,23 @@ function pitch(x,rate){let mean=0;for(let v of x)mean+=v;mean/=x.length;let ener
 let midi=null,midiMap=null,mcal=null,pcal=null,matMap={},stream=null,ac=null,analyser=null,micFrame=0,micRequest=0,micPending=false,micWanted=false,starting=false,gameRequest=0,stable=[],armed=true,quiet=0,lastPitch=null,lastEvent=0,lastMidi=0,game=null,raf=0,mode='idle';
 const inputOK=()=>Boolean(midiMap&&midi&&[...midi.inputs.values()].some(i=>i.id===midiMap.inputId&&i.state!=='disconnected'));
 // The visual guide is optional. No speech or backing track in the microphone room.
+// Animation follows the existing musical clock. It never triggers a note or a score.
+let melody=null,melodyClosed=false;
+function pianoGuide(method,...args){
+ if(!melody)return;
+ try{melody[method](...args)}
+ catch{melody=null}
+}
+window.addEventListener('pagehide',e=>{
+ if(!e.persisted){melodyClosed=true;pianoGuide('destroy');melody=null}
+});
 let drumGuide=null;
 function guide(action,...args){
  if(!drumGuide)return;
  try{drumGuide[action](...args)}
  catch{drumGuide=null;$('katzav').hidden=true;$('app').classList.remove('with-katzav')}
 }
-function resetGuide(){guide('reset')}
+function resetGuide(){guide('reset');pianoGuide('reset')}
 function showDrumTarget(){
  const target=mode==='guided'&&game&&!game.done.d&&PAD.find(p=>p.id===game.targets.d);
  if(target)guide('cue',target.color,target.symbol);
@@ -96,7 +108,7 @@ function drumResponse(key){
  const pad=PAD.find(p=>p.id===key);
  if(!pad||!game)return;
  const expected=mode==='guided'&&!game.done.d&&game.targets.d;
- const kind=!expected?'heard':key===expected?'correct':'hint';
+ const kind=!expected?'heard':key===expected?'success':'hint';
  // The mounted guide returns to the current cue after its single reaction.
  guide('react',kind,pad.color,pad.symbol);
 }
@@ -168,6 +180,14 @@ function hit(type,key,source){
  if(type==='p'&&!matKeys().includes(key))return false;
  const e=activeElement(type,key);if(!e)return false;
  if(type==='d'&&source==='תוף')drumResponse(key);
+ if(type==='p'&&source==='שטיח'){
+  // Only the calibrated pitch detector sends this source. Adult taps stay separate.
+  if(mode==='free')pianoGuide('act','strike',460,{alt:key>7});
+  else if(!game.done.p){
+   const onTarget=game.targets.p===key;
+   pianoGuide('act',onTarget?'success':'heard',onTarget?1050:630);
+  }
+ }
  if(mode==='guided'&&(game.targets[type]!==key||game.done[type]))return false;
  const status=$(type+'s'),round=game;
  if(adult){
@@ -193,4 +213,9 @@ $('settings').onclick=()=>{stop(true);$('setup').showModal()};$('close').onclick
 <script type="module">
 import {mountKatzav} from '/katzav.mjs';
 mountDrumGuide(mountKatzav);
+</script>
+<script type="module">
+import('/band-actor.mjs').then(({mountArtist})=>{
+  if(!melodyClosed)melody=mountArtist(document.getElementById('melody'),'M');
+}).catch(()=>{}); // The static guide and all controls remain usable offline.
 </script></body></html>

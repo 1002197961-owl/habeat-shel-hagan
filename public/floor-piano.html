@@ -147,7 +147,28 @@ body{background:radial-gradient(ellipse at 50% 0%,#dfd7ff,#f0f9ff 64%)}
  .band-friends{height:32px}.band-friends img{height:28px}.piano-key{font-size:13px}
  .controls button{min-height:31px}.tile{height:clamp(23px,7.5dvh,48px)}
 }
-:root{color-scheme:only light}.duet{background:#d8f7df;color:#143e26;white-space:nowrap}@media(max-width:560px){.top{gap:4px}.top .small{padding:5px 6px;font-size:11px;min-height:32px}.top .brand{font-size:13px;gap:2px;min-width:0;line-height:1.05}.top .brand span:last-child{max-width:68px}}</style></head><body><main class="app"><header class="top"><div class="brand"><span aria-hidden="true">🎵</span><span><b>הביט</b> של הגן</span></div><a class="small" href="/familiar-songs">🥁 תופים</a><a class="small duet" href="/band-together">🥁🎹 מנגנים ביחד</a><a id="back" class="small" href="/turn-taking">↩ נגינה</a></header><nav class="song-nav" aria-label="בחירת שיר"><button class="arrow" id="prev" aria-label="השיר הקודם">›</button><div class="song-progress"><div class="dots" id="dots" aria-label="חמישה שירים"></div><span class="counter" id="counter"></span></div><button class="arrow" id="next" aria-label="השיר הבא">‹</button></nav><section class="hero"><div><div class="song-head"><span class="icon" id="icon" aria-hidden="true"></span><h1 id="title"></h1></div><div class="chip" id="caption">שטיח נגינה · אישור במסך</div></div><div class="cue-area"><div id="cue" class="cue" role="img" aria-label="הוראת נגינה"><span id="symbol" class="symbol">♪</span></div><p class="cue-text" id="command" aria-live="polite">מוכנים לנגן?</p><p class="sub" id="hint">כשהמספר מגיע לקו הלבן, דורכים על המקש.</p><div class="beat-strip" id="beats" aria-hidden="true"></div><div class="runway" id="runway" aria-label="אריחים צבעוניים נעים אל קו ההקשה"><div class="track" id="track"><div class="lanes" id="lanes"></div><div class="hit-line"></div><div id="tiles"></div><div id="successFlash" role="status" aria-live="polite" hidden>✓ כל הכבוד!</div><div class="countdown" id="countdown" hidden></div></div><div class="targets" id="targets" aria-hidden="true"></div></div><div class="pad-side"><div id="bandFriends" class="band-friends" aria-label="חברי הלהקה"><img src="/assets/characters/front/Front_G_v1.png" alt="נגינה"><img src="/assets/characters/front/Front_R_v1.png" alt="קצב"><img src="/assets/characters/front/Front_M_v1.png" alt="צלילים"></div><p>שטיח הנגינה · משמאל לימין</p><div id="padboard" class="padboard piano" role="group" aria-label="שטיח פסנתר — ארבעה עשר קלידים לבנים ממוספרים משמאל לימין"></div><p class="pad-tip">הילד דורך על המספר; המבוגר מאשר באמצעות נגיעה במקש המתאים במסך.</p></div></div></section><div class="controls"><button id="listen" class="listen">▶ הקשיבו</button><button id="play" class="play">🎹 נגנו יחד</button><button id="stop" class="stop" disabled aria-label="עצירה">■</button></div><div class="foot"><label for="level">רמה</label><select id="level"><option value="1">1 · 3 מקשים סמוכים</option><option value="2" selected>2 · 5 מקשים סמוכים</option><option value="3">3 · כל 14 המקשים</option></select><label for="tempo">קצב</label><select id="tempo"><option value="24">רגוע מאוד · 5 שנ׳ לדריכה</option><option value="30">רגוע · 4 שנ׳</option><option value="40" selected>נינוח · 3 שנ׳</option><option value="48">מהיר יותר · 2.5 שנ׳</option></select><button id="adult" class="small">⚙ לגננת</button></div></main>
+
+#melody{display:block;position:relative;pointer-events:none;user-select:none}
+#melody:empty{background:url('/assets/characters/rig/M.webp') center / contain no-repeat}
+
+#bandFriends{width:clamp(50px,17vw,128px);height:100%;max-height:clamp(50px,17vw,132px);align-items:center}
+#melody{height:100%;width:100%}
+#melody img{max-width:100%;height:100%}
+@media(min-width:780px) and (min-aspect-ratio:5/4){
+ #bandFriends{max-height:145px;height:clamp(54px,16dvh,145px);width:clamp(72px,21dvh,180px);min-height:0;flex:0 1 auto}
+}
+@media(min-width:780px) and (max-height:600px){
+ #padboard.piano{height:min(62%,135px)}
+ .pad-side{gap:3px}
+}
+@media(min-width:780px) and (max-height:365px){
+ .pad-side{flex-direction:row}
+ #padboard.piano{flex:1;height:100%}
+ #bandFriends{width:52px;height:100%;flex:none}
+ .piano-key{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#melody img{transition:none}}
+:root{color-scheme:only light}.duet{background:#d8f7df;color:#143e26;white-space:nowrap}@media(max-width:560px){.top{gap:4px}.top .small{padding:5px 6px;font-size:11px;min-height:32px}.top .brand{font-size:13px;gap:2px;min-width:0;line-height:1.05}.top .brand span:last-child{max-width:68px}}</style></head><body><main class="app"><header class="top"><div class="brand"><span aria-hidden="true">🎵</span><span><b>הביט</b> של הגן</span></div><a class="small" href="/familiar-songs">🥁 תופים</a><a class="small duet" href="/band-together">🥁🎹 מנגנים ביחד</a><a id="back" class="small" href="/turn-taking">↩ נגינה</a></header><nav class="song-nav" aria-label="בחירת שיר"><button class="arrow" id="prev" aria-label="השיר הקודם">›</button><div class="song-progress"><div class="dots" id="dots" aria-label="חמישה שירים"></div><span class="counter" id="counter"></span></div><button class="arrow" id="next" aria-label="השיר הבא">‹</button></nav><section class="hero"><div><div class="song-head"><span class="icon" id="icon" aria-hidden="true"></span><h1 id="title"></h1></div><div class="chip" id="caption">שטיח נגינה · אישור במסך</div></div><div class="cue-area"><div id="cue" class="cue" role="img" aria-label="הוראת נגינה"><span id="symbol" class="symbol">♪</span></div><p class="cue-text" id="command" aria-live="polite">מוכנים לנגן?</p><p class="sub" id="hint">כשהמספר מגיע לקו הלבן, דורכים על המקש.</p><div class="beat-strip" id="beats" aria-hidden="true"></div><div class="runway" id="runway" aria-label="אריחים צבעוניים נעים אל קו ההקשה"><div class="track" id="track"><div class="lanes" id="lanes"></div><div class="hit-line"></div><div id="tiles"></div><div id="successFlash" role="status" aria-live="polite" hidden>✓ כל הכבוד!</div><div class="countdown" id="countdown" hidden></div></div><div class="targets" id="targets" aria-hidden="true"></div></div><div class="pad-side"><div id="bandFriends" class="band-friends"><span id="melody" role="img" aria-label="צלילים מלווה את שטיח הנגינה"></span></div><p>שטיח הנגינה · משמאל לימין</p><div id="padboard" class="padboard piano" role="group" aria-label="שטיח פסנתר — ארבעה עשר קלידים לבנים ממוספרים משמאל לימין"></div><p class="pad-tip">הילד דורך על המספר; המבוגר מאשר באמצעות נגיעה במקש המתאים במסך.</p></div></div></section><div class="controls"><button id="listen" class="listen">▶ הקשיבו</button><button id="play" class="play">🎹 נגנו יחד</button><button id="stop" class="stop" disabled aria-label="עצירה">■</button></div><div class="foot"><label for="level">רמה</label><select id="level"><option value="1">1 · 3 מקשים סמוכים</option><option value="2" selected>2 · 5 מקשים סמוכים</option><option value="3">3 · כל 14 המקשים</option></select><label for="tempo">קצב</label><select id="tempo"><option value="24">רגוע מאוד · 5 שנ׳ לדריכה</option><option value="30">רגוע · 4 שנ׳</option><option value="40" selected>נינוח · 3 שנ׳</option><option value="48">מהיר יותר · 2.5 שנ׳</option></select><button id="adult" class="small">⚙ לגננת</button></div></main>
 <dialog id="adultPanel"><h2>לגננת בלבד</h2><p>ברירת המחדל 5 קלידים סמוכים. האריחים מופיעים כל 3 שניות. נגיעה במסך במקש המבוקש (או אישור מבוגר על דריכה שנצפתה) מדליקה את המקש ומציגה ״כל הכבוד״. אין זיהוי דריכה אוטומטי. התחילי בעוצמה נמוכה. ההשמעה המקומית נוצרה עבור פעילות זו מלחנים ותיקים, ללא הקלטות צד שלישי וללא צורך באינטרנט.</p><p><label><input type="checkbox" id="voiceEnabled" checked> הנחיה קולית וצליל הצלחה</label></p><h3>הכנת שטיח הנגינה</h3><p>מסמנים את 14 הקלידים הלבנים מ־1 עד 14 משמאל לימין, בשוליים העליונים בלי ליצור סיכון להחלקה. הקלידים השחורים מוצגים לזיהוי בלבד. בחרי 3 או 5 מקשים סמוכים להתחלה, ותני לילדים להתקדם בהליכה נינוחה. השטיח מנגן בעצמו, אך לא אומת חיבור נתונים למערכת. לחיצה על המקש במסך היא אישור מבוגר או משחק במגע; התוכנה לא מזהה דריכה פיזית אוטומטית.</p><button id="printLabels" type="button">הדפסת מספרים 1–14</button><p id="ytInfo"></p><a id="yt" target="_blank" rel="noopener noreferrer">פתיחת דוגמת האזנה ב־YouTube (למבוגרים בלבד)</a><p>הקישור פותח את YouTube בלבד, לא נטען אוטומטית. רישיונות ההקלטות של YouTube אינם בהכרח מתירים העתקה או הפצה מחוץ לפלטפורמה.</p><button id="closeAdult" class="close">חזרה לנגינה</button></dialog><section class="print-sheet" aria-hidden="true"><span style="border-color:#ffb454;border-width:5px">1</span><span style="border-color:#f8df59;border-width:5px">2</span><span style="border-color:#5ee8ae;border-width:5px">3</span><span style="border-color:#48c7ff;border-width:5px">4</span><span style="border-color:#fe789e;border-width:5px">5</span><span style="border-color:#ffd75e;border-width:5px">6</span><span style="border-color:#7ce6a8;border-width:5px">7</span><span style="border-color:#72c9ff;border-width:5px">8</span><span style="border-color:#c0a7ff;border-width:5px">9</span><span style="border-color:#ffa46d;border-width:5px">10</span><span style="border-color:#d7ed64;border-width:5px">11</span><span style="border-color:#6cd7d5;border-width:5px">12</span><span style="border-color:#eea5de;border-width:5px">13</span><span style="border-color:#f6c66a;border-width:5px">14</span></section>
 <script>
 'use strict';
@@ -242,6 +263,16 @@ function scheduleIntro(ac,buffer,start){
  const source=ac.createBufferSource(),gain=ac.createGain();source.buffer=buffer;gain.gain.value=.75;source.connect(gain).connect(ac.destination);source.start(start,INTRO_OFFSET,INTRO_LENGTH);return true
 }
 
+// Animation follows the existing musical clock. It never triggers a note or a score.
+let melody=null,melodyClosed=false;
+function pianoGuide(method,...args){
+ if(!melody)return;
+ try{melody[method](...args)}
+ catch{melody=null}
+}
+window.addEventListener('pagehide',e=>{
+ if(!e.persisted){melodyClosed=true;pianoGuide('destroy');melody=null}
+});
 function clearFeedback(){
  feedbackUntil=0;$('successFlash').hidden=true;$('bandFriends').classList.remove('celebrate');
  for(const el of [...$('padboard').children,...$('targets').children])el.classList.remove('correct');
@@ -253,26 +284,43 @@ function acceptHit(id){
  const within=(t-r.melody0)-k*r.cueBeat;
  if(within>=r.cueBeat*.72)return false;
  r.lastHit=k;clearFeedback();
+ // This screen uses explicit on-screen confirmation, never inferred physical input.
+ pianoGuide('act','success',1050);
  for(const el of [...$('padboard').children,...$('targets').children])if(el.dataset.pad===id)el.classList.toggle('correct',true);
  $('successFlash').hidden=false;$('bandFriends').classList.toggle('celebrate',true);feedbackUntil=t+Math.min(1.1,r.cueBeat*.37);
  if($('voiceEnabled').checked){tone(r.a,784,t+.02,.15,.036,'sine');tone(r.a,1046,t+.16,.18,.030,'sine');spokenHits++;if(spokenHits===1||spokenHits%4===0)speakLocal('כל הכבוד!')}
  return true;
 }
 function setControls(playing){$('listen').disabled=playing;$('play').disabled=playing;$('stop').disabled=!playing;$('level').disabled=playing;$('tempo').disabled=playing}
-function stop(reset=true){stopSpeech();clearFeedback();clearTrack();generation++;if(frame){cancelAnimationFrame(frame);frame=0}run=null;if(ctx){const old=ctx;ctx=null;old.close().catch(()=>{})}setControls(false);if(reset)idle()}
+function stop(reset=true){pianoGuide('reset');stopSpeech();clearFeedback();clearTrack();generation++;if(frame){cancelAnimationFrame(frame);frame=0}run=null;if(ctx){const old=ctx;ctx=null;old.close().catch(()=>{})}setControls(false);if(reset)idle()}
 async function begin(mode){stop(false);const token=generation,s=SONGS[index],AC=window.AudioContext||window.webkitAudioContext;try{if(!AC)throw Error('audio unavailable');const a=new AC();ctx=a;await a.resume();if(token!==generation){await a.close().catch(()=>{});return}const intro=mode==='play'?await loadIntro(a):null;if(token!==generation){return}spokenHits=0;let lead=0;if(intro&&scheduleIntro(a,intro,a.currentTime+.04)){lead=INTRO_LENGTH+.12}else if(mode==='play'&&speakLocal('מוכנים? מתחילים!')){lead=1.6}const beat=60/Number($('tempo').value),level=Number($('level').value),t0=a.currentTime+.15+lead,count=4,melody0=t0+count*beat,duration=noteLength(s),cueBeat=CUE_EVERY*beat,cueCount=Math.ceil(duration/CUE_EVERY);let pos=0;setControls(true);$('caption').textContent=mode==='listen'?'מקשיבים למנגינה':'דריכה · אישור מבוגר';
 for(let n=0;n<count;n++)tone(a,n===0?660:480,t0+n*beat,.11,.045,'sine');
-for(const [m,d] of parseNotes(s)){tone(a,freq(m),melody0+pos*beat,d*beat*.92,.065,'triangle');pos+=d}
+const phrases=[];
+for(const [m,d] of parseNotes(s)){
+ if(mode==='listen')phrases.push({start:pos,duration:d,alt:m>=67});
+ tone(a,freq(m),melody0+pos*beat,d*beat*.92,.065,'triangle');pos+=d
+}
 for(let b=0;b<cueCount;b++)tone(a,b%2===0?116:190,melody0+b*cueBeat,.13,.025,'sine');
-run={a,t0,count,melody0,beat,duration,cueBeat,cueCount,mode,level,meter:s.meter,lastHit:-1};setupTrack();tick();
+run={a,t0,count,melody0,beat,duration,cueBeat,cueCount,mode,level,meter:s.meter,lastHit:-1,phrases,note:0};setupTrack();tick();
 }catch(e){if(token!==generation)return;stop();showCue('♪','אין שמע במכשיר','בדקו את עוצמת הקול ונסו שוב.','#eee6ff',false)}}
 function tick(){if(!run)return;const r=run,t=r.a.currentTime;if(feedbackUntil&&t>=feedbackUntil)clearFeedback();drawTrack(r,t);if(t<r.melody0){let left=Math.min(r.count,Math.max(1,r.count-Math.floor((t-r.t0)/r.beat)));showCue(String(left),'סופרים יחד','הקשיבו לספירה','#b851ed',true);[...$('beats').children].forEach((el,i)=>el.classList.toggle('on',i===r.count-left))}
 else{let real=(t-r.melody0)/r.beat,b=Math.floor(real);if(real>=r.duration+.15){stop(false);showCue('✓','כל הכבוד!','אפשר לנגן שוב או לעבור לשיר הבא.','#16833e',true);speakLocal('כל הכבוד, נגנתם נהדר!');return}
+// On slow devices skip past notes, keeping the gesture on the sounding note.
+if(r.mode==='listen'){
+ let note;
+ while(r.note<r.phrases.length&&r.phrases[r.note].start<=real)note=r.phrases[r.note++];
+ if(note&&real<note.start+note.duration)pianoGuide('act','strike',Math.min(460,(note.start+note.duration-real)*r.beat*1000),{alt:note.alt});
+}
 const cueReal=(t-r.melody0)/r.cueBeat, cueIndex=Math.max(0,Math.floor(cueReal)), pad=padAt(cueIndex,r.level,r.meter),on=(cueReal-cueIndex)<.48;if(r.mode==='play'&&on&&r.lastSpoken!==cueIndex){r.lastSpoken=cueIndex;speakLocal('מקש '+pad.name)}[...$('beats').children].forEach((el,i)=>el.classList.toggle('on',i===b%r.meter));if(r.mode==='listen')showCue('♪','מקשיבים למנגינה','אפשר להצטרף אחרי ההדגמה.','#8b5cf6',on);else if(on)showCue(pad.symbol,'דרכו על מקש '+pad.name,'דריכה אחת, בנחת.',pad.color,true,pad);else showCue('♪','מחכים לאריח הבא','יש לכם זמן להתכונן.','#eee6ff',false)}
 frame=requestAnimationFrame(tick)}
 $('level').onchange=()=>{setupTrack();idle()};$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);$('listen').onclick=()=>begin('listen');$('play').onclick=()=>begin('play');$('stop').onclick=()=>stop();$('adult').onclick=()=>{stop();$('adultPanel').showModal()};$('closeAdult').onclick=()=>$('adultPanel').close();$('printLabels').onclick=()=>window.print();window.addEventListener('pagehide',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stop()});
 
 render();
+</script>
+<script type="module">
+import('/band-actor.mjs').then(({mountArtist})=>{
+  if(!melodyClosed)melody=mountArtist(document.getElementById('melody'),'M');
+}).catch(()=>{}); // The static guide and all controls remain usable offline.
 </script></body></html>
 
 

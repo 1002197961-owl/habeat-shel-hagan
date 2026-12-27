@@ -203,7 +203,7 @@ export function mountKatzav(host) {
     react(kind,color,symbol) {
       if (kind==='success') invited=false
       flash=[color,symbol]; display(flash)
-      run(kind,kind==='success'?800:kind==='hint'?620:300)
+      run(kind,kind==='success'?1150:kind==='hint'?620:630)
     },
     speak(level,round,shape) {
       speaking=level; rounded=round; viseme=shape

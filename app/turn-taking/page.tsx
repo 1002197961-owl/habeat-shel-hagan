@@ -495,6 +495,7 @@ export default function TurnTakingPage() {
         </div>
       </div> : <div className="turn-welcome">
         <button className="meet-katzav" onClick={()=>void meet()} aria-pressed={showing}><PilotIcon name={showing?'stop':'play'} />{showing?'עצירת הדגמה':'קצב מדגימה'}</button>
+        <nav className="turn-more"><a href="/stage">לבמה עם הלהקה</a><a href="/stage#moments">סרטוני קצב</a></nav>
         <p>לנגינה עם התופים לחצו על ״התחילו״.</p>
       </div>}
       {ready && <p data-action-progress data-game-response-id={lastGameEventId ?? undefined} aria-live="polite">{actionsInTurn} מתוך {isSequence ? sequenceLevel : targetActions} פעולות בסבב</p>}

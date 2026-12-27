@@ -13,6 +13,7 @@ import { playMusic, stopMusic } from '@/lib/audio'
 import { CATALOG_KEY, CATALOG_URL, DEMO_TRACKS, playableCatalogRow, getApprovedRecording, type LibraryTrack } from '@/lib/catalog'
 
 export default function LibraryPage() {
+  const [sounding,setSounding] = useState(false)
   const [playing,setPlaying] = useState<string|null>(null)
   const [catalog,setCatalog] = useState<LibraryTrack[]>(DEMO_TRACKS)
   const [source,setSource] = useState<'loading'|'live'|'fallback'>('loading')
@@ -24,6 +25,7 @@ export default function LibraryPage() {
   const objectUrl = useRef<string|null>(null)
   const stop = () => {
     requestId.current++; request.current?.abort(); request.current=null
+    setSounding(false)
     stopMusic()
     if (recording.current) { recording.current.pause(); recording.current.removeAttribute('src'); recording.current.load(); recording.current=null }
     if (objectUrl.current) { URL.revokeObjectURL(objectUrl.current); objectUrl.current=null }
@@ -55,7 +57,7 @@ export default function LibraryPage() {
     setPlaying(track.id)
     try {
       if(track.audio.kind==='builtin') {
-        await playMusic(track.audio.id,() => {if(current===requestId.current)setPlaying(null)})
+        await playMusic(track.audio.id,() => {if(current===requestId.current){setPlaying(null);setSounding(false)}})
       } else {
         const controller = new AbortController();request.current=controller
         const url=await getApprovedRecording(track,controller.signal)
@@ -66,6 +68,7 @@ export default function LibraryPage() {
         audio.onerror=() => {if(current===requestId.current){stop();setPlaying(null);setMessage('השמע אינו זמין כרגע. נסו שוב.')}}
         await audio.play()
       }
+      if(current===requestId.current)setSounding(true)
     } catch {
       if(current!==requestId.current)return
       stop();setPlaying(null);setMessage('לא הצלחנו להשמיע. בדקו את החיבור ואת עוצמת הקול ונסו שוב.')
@@ -76,7 +79,7 @@ export default function LibraryPage() {
     <div className="p-4 space-y-4" dir="rtl">
       <Link href="/guide" className="inline-flex min-h-12 items-center rounded-xl px-3 py-2 text-base font-bold text-indigo-800">🎬 צפו בהדרכת הספרייה</Link>
       <a href="/familiar-songs.html" className="block rounded-2xl bg-gradient-to-l from-purple-600 to-pink-500 px-4 py-4 text-center text-lg font-black text-white shadow-sm">🥁 מנגנים שירים מוכרים · 5 שירים</a>
-      <CharacterIntro character="G"><p className="text-sm text-slate-700 font-semibold">בחרו קטע, הקשיבו לצלילים והצטרפו לקצב. אפשר לשמוע שוב כמה שרוצים.</p></CharacterIntro>
+      <CharacterIntro character="G" moment={sounding||narration.state.status==='playing'?'listening':'idle'}><p className="text-sm text-slate-700 font-semibold">בחרו קטע, הקשיבו לצלילים והצטרפו לקצב. אפשר לשמוע שוב כמה שרוצים.</p></CharacterIntro>
       {source==='fallback' && <p className="text-sm text-amber-900 bg-amber-50 rounded-xl p-2">אין כרגע חיבור לקטלוג. שלושת קטעי ההתנסות זמינים במכשיר.</p>}
       {source==='live' && !catalog.length && <p role="status">עדיין אין שירים מאושרים להשמעה.</p>}
       {catalog.map(track => <section key={track.id} className="rounded-2xl bg-white shadow-sm border border-slate-100 p-4" aria-label={track.title}>
