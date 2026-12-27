@@ -52,6 +52,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:4px solid #432
  <footer class="controls">
   <button id="start" class="primary" disabled>▶ מתחילים</button><button id="free" disabled>נגינה חופשית</button><button id="stop" class="stop" disabled>■ עצירה</button>
   <label>כפתורים <select id="level"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select></label>
+  <label>מהירות <select id="speed"><option value="2400">🐢 איטי</option><option value="1400" selected>🚶 רגיל</option><option value="800">🐇 מהיר</option></select></label>
   <label><input type="checkbox" id="voice" checked> הקראה</label>
  </footer>
 </main>
@@ -155,10 +156,10 @@ function press(b,source){
  if(!active().includes(b)||b!==target){
   if(!active().includes(b)&&source==='touch')return
   flash(b,'wrong',700);card(String(target),'זה כפתור '+b+' 🙂','נסו את כפתור '+target+'.','soft',COLORS[target-1]);return}
- stars++;busyUntil=performance.now()+1400;frets[b-1].classList.remove('target');frets[b-1].classList.add('correct')
+ const gap=+$('speed').value;stars++;busyUntil=performance.now()+gap;frets[b-1].classList.remove('target');frets[b-1].classList.add('correct')
  card('✓','כל הכבוד!',source==='touch'?'ליווי גננת':'שמעתי את כפתור '+b+'.','good','#7cffbb');$('stars').textContent='⭐ '+stars
  friend?.act('success',1100);chime([[784,.15,0],[1046,.2,.16]])
- clearTimeout(timer);timer=setTimeout(nextRound,1400)
+ clearTimeout(timer);timer=setTimeout(nextRound,gap)
 }
 function nextRound(){if(mode!=='guided')return;lastTarget=target;target=nextTarget(active(),lastTarget);paintFrets();card(String(target),'לחצו על כפתור '+target,'לחיצה אחת, בנחת.','',COLORS[target-1]);friend?.act('listening',0);speak('כפתור מספר '+WORDS[target-1])}
 async function start(kind){
