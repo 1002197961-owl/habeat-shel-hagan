@@ -16,7 +16,7 @@ export default function HomePage() {
         <a className="flex justify-center items-center min-h-11 text-indigo-950 font-bold" href="/stage#moments">לצפייה בסרטוני הלהקה</a>
       </div>
       <StatsStrip />
-      <div className="px-5 pb-4 grid grid-cols-2 gap-2"><a href="/band-together" className="block rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-950 shadow-md">🥁🎹 תופים ושטיח ביחד</a><Link href="/guide" className="block rounded-2xl bg-white/95 px-4 py-3 text-center font-black text-indigo-950 shadow-md">🎵 איך משחקים?</Link></div>
+      <div className="px-5 pb-4 grid grid-cols-2 gap-2"><a href="/band-together" className="block rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-950 shadow-md">🥁🎹 תופים ושטיח ביחד</a><Link href="/guide" className="block rounded-2xl bg-white/95 px-4 py-3 text-center font-black text-indigo-950 shadow-md">🎵 איך משחקים?</Link><a href="/guitar" className="col-span-2 block rounded-2xl bg-orange-100 px-4 py-3 text-center font-black text-orange-950 shadow-md">🎸 מנגנים בגיטרה</a></div>
       <NavGrid />
     </main>
   )
