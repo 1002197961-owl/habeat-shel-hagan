@@ -75,6 +75,17 @@ try {
    }
  }
  await page.locator('#sync').click()
+ await page.waitForURL(base+'/band-together')
+ await page.locator('#together').waitFor()
+ // Component test only. The public button now opens the song, as asserted
+ // above. Export the internal untimed routine for its existing turn tests.
+ await page.route(base+'/stage.mjs',async route=>{
+   const response=await route.fetch()
+   await route.fulfill({response,body:(await response.text())+'\nexport {playTogether}\n'})
+ },{times:1})
+ await page.goto(base+'/stage')
+ await page.waitForFunction(()=>document.querySelectorAll('[data-rig="3d"]').length===4)
+ await page.evaluate(async()=>{const stage=await import('/stage.mjs');stage.playTogether()})
  await page.waitForFunction(()=>document.querySelectorAll('.artist[data-speaking=true]').length===4)
  assert.equal(await page.locator('body').getAttribute('data-round'),'listen')
  assert.equal(await page.locator('.target,.finger').count(),0)

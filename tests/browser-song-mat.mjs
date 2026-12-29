@@ -1,0 +1,66 @@
+// Use generated sine waves for the calibrated mat. No access to a physical microphone.
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {base} from './turn-browser-fixture.mjs'
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-webgl']})
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:599}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.addInitScript(()=>{
+  const ac=new AudioContext(), osc=ac.createOscillator(), gain=ac.createGain(), out=ac.createMediaStreamDestination()
+  gain.gain.value=0;osc.connect(gain).connect(out);osc.start()
+  window.openCount=0
+  Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{window.openCount++;await ac.resume();return out.stream.clone()}})
+  window.playMat=k=>new Promise(resolve=>{
+    osc.frequency.value=220*2**((k-1)/12)
+    gain.gain.value=.22
+    setTimeout(()=>{gain.gain.value=0;setTimeout(resolve,370)},500)
+  })
+ })
+ await page.goto(base+'/band-together')
+ await page.evaluate(async()=>{
+   const {saveMat}=await import('/calibration.mjs')
+   saveMat(14,Object.fromEntries(Array.from({length:14},(_,i)=>[i+1,220*2**(i/12)])))
+ })
+ await page.selectOption('#level','3')
+ await page.selectOption('#pace','wait')
+ await page.click('#settings')
+ await page.uncheck('#voice')
+ await page.click('[data-pane=devices]')
+ await page.click('#mat')
+ await page.waitForFunction(()=>document.querySelector('#mat').textContent.startsWith('כיבוי'))
+ await page.click('#done')
+ await page.click('#together')
+ const target=page.locator('.M button.target'),result=page.locator('.M .result')
+ const current=async()=>Number((await target.textContent()).match(/\d+/)[0])
+ assert.equal(await current(),8)
+ await page.evaluate(()=>window.playMat(5))
+ assert.equal(await current(),8)
+ await page.evaluate(()=>window.playMat(8))
+ assert.equal(await current(),7)
+ await page.selectOption('#level','5')
+ assert.equal(await current(),7)
+ await page.evaluate(()=>window.playMat(7))
+ assert.match(await result.innerText(),/2\s*\//)
+ await page.selectOption('#level','14')
+ assert.equal(await current(),3)
+ await page.evaluate(()=>window.playMat(3))
+ assert.match(await result.innerText(),/3\s*\//)
+ assert.equal(await page.evaluate(()=>window.openCount),1)
+ await page.click('#stop')
+ await page.selectOption('#pace','3000')
+ await page.click('#together')
+ await target.waitFor()
+ assert.equal(await current(),5)
+ await page.selectOption('#level','3')
+ assert.equal(await current(),8)
+ await page.click('.M button.target')
+ assert.match(await result.innerText(),/1\s*\//)
+ await page.selectOption('#pace','4000')
+ assert.match(await result.innerText(),/1\s*\//)
+ await page.waitForFunction(()=>document.querySelector('.M .target')?.textContent.startsWith('7'))
+ await page.click('#stop')
+ assert.deepEqual(errors,[])
+ console.log('PASS simulated mat: excluded adjacent key, 3→5→14 with one stream and preserved progress, timed cues and tempo change.')
+}finally{await browser.close()}

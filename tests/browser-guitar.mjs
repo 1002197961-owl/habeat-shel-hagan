@@ -30,12 +30,11 @@ try {
   const page = await ctx.newPage(), errors = []
   page.on('pageerror', e => errors.push(e.message))
   await page.goto(base + '/guitar')
-  await page.locator('#voice').uncheck()
+  await page.locator('#setup[open]').waitFor()
   assert.equal(await page.locator('#start').isDisabled(), true)
   assert.equal(await page.evaluate(() => window.__micRequests), 0, 'no microphone before the adult asks')
 
   // Calibration: two presses per button; a mismatched second press restarts the button.
-  await page.locator('#settings').click()
   await page.locator('#calBtn').click()
   await page.waitForFunction(() => document.getElementById('cal').textContent.includes('כפתור 1'))
   await page.evaluate(f => window.toyPress(f), SCALE[0])
@@ -58,6 +57,18 @@ try {
   await page.evaluate(f => window.toyPress(f), SCALE[7])
   await page.waitForFunction(() => document.getElementById('cal').textContent === 'זוהה: כפתור 8')
   await page.locator('#close').click()
+  await page.waitForURL(base + '/band-together')
+  await page.locator('#together').waitFor()
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('habeat.guitar-calibration.v1'))), saved)
+
+  // Component test only. Keep the original fret trainer mounted just for
+  // its local interaction checks. The real dialog exit is exercised above.
+  await page.goto(base + '/guitar')
+  await page.evaluate(() => navigation.addEventListener('navigate', event => {
+    if (new URL(event.destination.url).pathname === '/band-together') event.preventDefault()
+  }, {once: true}))
+  await page.locator('#close').click()
+  await page.locator('#voice').uncheck()
 
   // Guided game: a wrong button gets a gentle retry, the right one a success.
   await page.locator('#start').click()

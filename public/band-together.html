@@ -13,13 +13,36 @@
 <main>
 <section id="band" aria-label="כלי הלהקה"></section>
 <div id="line" role="status">לחצו על דמות להדגמה או נגנו יחד</div>
-<nav><button id="together">▶ מנגנים ביחד</button><button id="game">★ משחק הקצב</button><button id="stop" hidden>■ עצירה</button></nav>
+<nav aria-label="נגינה והתאמות">
+<label id="range" class="adjust" for="level">שטיח
+ <select id="level" aria-label="מספר הקלידים המשתתפים">
+  <option value="3">3 קלידים</option>
+  <option selected value="5">5 קלידים</option>
+  <option value="14">14 קלידים</option>
+ </select>
+</label>
+<div class="actions"><button id="together">▶ מנגנים ביחד</button><button id="game">★ משחק הקצב</button><button id="stop" hidden>■ עצירה</button></div>
+<label class="adjust" for="pace">מהירות
+ <select id="pace" aria-label="מהירות הנגינה">
+  <option value="wait">בלי הגבלת זמן</option>
+  <option value="5000">5 שניות</option>
+  <option value="4000">4 שניות</option>
+  <option value="3000" selected>3 שניות</option>
+  <option value="2500">2.5 שניות</option>
+  <optgroup label="קצבים מהירים">
+   <option value="700">0.7 שניות</option>
+   <option value="480">0.48 שניות</option>
+   <option value="250">קצב השיר</option>
+  </optgroup>
+ </select>
+</label>
+</nav>
 </main>
 <dialog id="setup"><form method="dialog">
 <div class="hb-tabs"><button type="button" aria-pressed="true" data-pane="options">נגינה</button><button type="button" aria-pressed="false" data-pane="devices">חיבור כלים</button><button type="button" aria-pressed="false" data-pane="tune">כיול</button></div>
 <section id="options">
 <label>איך מנגנים? <select id="mode"><option value="band">שלושת הכלים ביחד</option><option value="all">כל ילד בקצב שלו</option><option value="R">תופים בלבד</option><option value="M">שטיח נגינה בלבד</option><option value="G">גיטרה בלבד</option></select></label>
-<label>מהירות <select id="pace"><option value="700">לאט</option><option selected value="480">תרגול</option><option value="250">קצב הפלייבק</option></select></label>
+<p>בתחתית מסך הנגינה בוחרים כמה קלידים משתתפים ובאיזו מהירות מנגנים. ב״בלי הגבלת זמן״ כל ילד מתקדם רק אחרי שהקיש על הסימן שלו.</p>
 <label><input type="checkbox" id="voice" checked> הנחיות וחיזוקים בקול</label>
 <p>בנפרד, כל כלי מתקדם בתווי השיר עם כל הקשה נכונה. בתופים הוספנו צליל מכוון לכל פד. במשחק חוזרים על כל משפט בקצב אחרי ההדגמה.</p>
 </section><section id="devices" hidden><button type="button" id="midi">חיבור MIDI</button>

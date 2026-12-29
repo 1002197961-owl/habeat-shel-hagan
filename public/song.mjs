@@ -1,6 +1,7 @@
 import {mountArtist} from './band-actor.mjs'
 import {bandLines,createBandVoice} from './bandVoice.mjs'
 import {createStageInput} from './stage-input.mjs'
+import {matLayout,matIndex,matMidiIndex} from './song-keys.mjs'
 import {loadMat} from './calibration.mjs'
 import {validMap,STORAGE_KEY,pitch,classify,createOnset} from './guitar-listen.mjs'
 
@@ -13,16 +14,20 @@ calls.join('').split('').forEach((n,t)=>{
  if(n==='-')score.at(-1).len++
  else score.push({t,n:Number(n)-1,len:1,i:score.length})
 })
-const colors={R:['#22c55e','#ef4550','#facc15','#f9a8d4','#a78bfa'],M:['#f58dc8','#ffc859','#77ead1','#65a8ff','#c18bff'],G:['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#77ead1']}
+const colors={R:['#22c55e','#ef4550','#facc15','#f9a8d4','#a78bfa'],G:['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#77ead1']}
 const symbols=['●','◆','★','♥','✚'], drumNames=['ירוק','אדום','צהוב','ורוד','סגול']
 const layout={R:['קצב','תופים','#ffebe2'],M:['צלילים','שטיח נגינה','#d1f8f9'],G:['נגינה','גיטרה','#fff0ba']}
 const cards={},roles=Object.keys(layout)
 let audio,run=null,frame,epoch=0,stream,source,micFrame,micId=0,quiet=0
 const tones=new Set()
-const unit=()=>Number($('pace').value)
+const waiting=()=>$('pace').value==='wait'
+const unit=()=>waiting()?3000:Number($('pace').value)
+let mat=matLayout(5), matMap, micRole=null
+const keyFor=(r,e)=>r==='M'?matIndex(mat.length,e):e.n
+const keyColor=(r,n)=>r==='M'?mat[n].color:colors[r][n]
 const active=()=>roles.filter(r=>!cards[r].el.hidden)
-const label=(r,n)=>r==='R'?symbols[n]:n+(r==='M'?5:1)
-const pos=(r,n)=>r==='R'?[33,67,16,50,84][n]:10+20*n
+const label=(r,n)=>r==='R'?symbols[n]:r==='M'?mat[n].number:n+1
+const pos=(r,n)=>r==='R'?[33,67,16,50,84][n]:(n+.5)*100/(r==='M'?mat.length:5)
 const line=t=>$('line').textContent=t
 const ctx=()=>{
  audio??=new AudioContext()
@@ -51,7 +56,7 @@ function say(r,id){
  void voice.play(r,id,ctx())
 }
 function tone(r,n,len=1,level=1,at=ctx().currentTime){
- const hz=261.625565*2**(offsets[n]/12), duration=Math.min(1.6,unit()*len/1000)
+ const hz=261.625565*2**(((offsets[n%5])+Math.floor(n/5)*12)/12), duration=Math.min(1.6,unit()*len/1000)
  function part(f,end,vol,d,type='sine'){
   const o=audio.createOscillator(),a=audio.createGain()
   o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(end,at+Math.min(.12,d))
@@ -73,7 +78,7 @@ function target(r,n){
 }
 function motion(r,n,ms=320){
  const c=cards[r]
- c.actor.act('strike',ms,{index:n,alt:n<2,symbol:label(r,n),color:colors[r][n]})
+ c.actor.act('strike',ms,{index:n,alt:n<2,symbol:label(r,n),color:keyColor(r,n)})
 }
 function celebrate(r,text){
  const c=cards[r];c.actor.act('success',1650);c.result.textContent=text
@@ -85,13 +90,15 @@ function flash(r,n){
  b.classList.add('hit');clearTimeout(b.timer);b.timer=setTimeout(()=>b.classList.remove('hit'),190)
 }
 function tiles(r,notes,time){
- const c=cards[r],visible=notes.filter(e=>e.t>=time-.49&&e.t<time+3.2)
+ const c=cards[r],visible=notes.filter(e=>e.t>=time-.49&&e.t<time+(unit()>=2500?1.8:3.2))
  while(c.track.children.length>visible.length)c.track.lastChild.remove()
- visible.forEach(({n,t},i)=>{
+ visible.forEach((e,i)=>{
+  const {t}=e,n=keyFor(r,e)
   let dot=c.track.children[i]
   if(!dot){dot=document.createElement('span');dot.className='token';c.track.append(dot)}
   if(dot.dataset.note!==String(n)){
-   dot.dataset.note=n;dot.style.background=colors[r][n];dot.style.left=pos(r,n)+'%';dot.textContent=label(r,n)
+   dot.dataset.note=n;dot.style.background=keyColor(r,n);dot.style.left=pos(r,n)+'%';dot.textContent=label(r,n)
+   if(r==='M')dot.style.setProperty('--narrow',((n%7+.5)*100/7)+'%')
   }
   dot.style.top=81-(t-time)*25+'%'
  })
@@ -103,7 +110,7 @@ function reset(){
  for(const o of tones)try{o.stop()}catch{}
  for(const r of roles){
   const c=cards[r];c.actor.reset();c.track.replaceChildren();c.el.classList.remove('win')
-  target(r,null);c.keys.forEach(b=>b.classList.remove('hit'));c.index=0;c.result.textContent=({R:'הקישו על התופים',M:'לחצו על הקלידים',G:'פרטו על הגיטרה'})[r]
+  target(r,null);c.keys.forEach(b=>b.classList.remove('hit'));c.index=0;c.event=null;c.result.textContent=({R:'הקישו על התופים',M:'לחצו על הקלידים',G:'פרטו על הגיטרה'})[r]
  }
  $('stop').hidden=true;$('together').hidden=$('game').hidden=false
  line('לחצו על דמות להדגמה או נגנו יחד')
@@ -120,24 +127,36 @@ function begin(kind,rs=active(),round=0){
  play(kind==='game'?'listen':kind)
 }
 function guide(r){
- const c=cards[r],e=score[c.index]
- target(r,e?.n);tiles(r,e?score.slice(c.index,c.index+4):[],e?.t||0)
- if(e)c.result.textContent=names[e.n]+' · '+(r==='R'?drumNames[e.n]:label(r,e.n))+'   ׀   '+c.index+' / '+score.length
+ const c=cards[r],e=score[c.index],end=run.phase==='practice'?run.end:score.length
+ if(!e||c.index>=end){target(r,null);c.track.replaceChildren();return}
+ const n=keyFor(r,e)
+ target(r,n)
+ tiles(r,score.slice(c.index,Math.min(end,c.index+(waiting()?1:3))),e.t)
+ const instruction=r==='R'?drumNames[n]:r==='M'?'קליד '+label(r,n):'כפתור '+label(r,n)
+ c.result.textContent=instruction+'   ׀   '+'\u2066'+c.index+' / '+score.length+'\u2069'
 }
 function play(phase){
  const {round,rs}=run,full=phase==='band'
  const start=full?0:round*8,end=full?64:start+8
  const notes=score.filter(e=>e.t>=start&&e.t<end)
- const step=unit(),clock=ctx(),zero=clock.currentTime+Math.max(1.55,3*step/1000)-start*step/1000
+ if(phase==='answer'&&waiting()){
+  run.phase='practice'
+  run.end=notes.at(-1).i+1
+  for(const r of rs){cards[r].index=notes[0].i;guide(r)}
+  line('עכשיו תורכם! נגנו בקצב שלכם');say(rs[0],'turn')
+  return
+ }
+ const step=unit(),clock=ctx(),zero=clock.currentTime+Math.min(3,Math.max(1.55,3*step/1000))-start*step/1000
  Object.assign(run,{phase,notes,step,zero,hits:new Map(rs.map(r=>[r,new Set()]))})
  let drawn=0,sounded=0
  for(const r of rs){
   cards[r].result.textContent=phase==='answer'?'★ 0 / '+notes.length:phase==='band'?'נגנו עם הלהקה':'מקשיבים'
-  target(r,null)
+  target(r,null);cards[r].event=null
  }
  if(phase==='answer')say(rs[0],'turn')
  line(({answer:'עכשיו תורכם!',listen:'מקשיבים ואז מנגנים',demo:'כך מנגנים',band:'נגנו כשהתו מגיע לקו'})[phase]+(run.kind==='game'?' · '+(round+1)+' / 8':''))
  function tick(){
+  const {step,zero}=run
   const t=(clock.currentTime-zero)*1000/step
   while(sounded<notes.length&&notes[sounded].t<=t+100/step){
    const e=notes[sounded++],at=Math.max(clock.currentTime,zero+e.t*step/1000)
@@ -147,8 +166,8 @@ function play(phase){
   while(drawn<notes.length&&notes[drawn].t<=t){
    const e=notes[drawn++]
    for(const r of rs){
-    if(phase!=='answer')motion(r,e.n,Math.min(440,step*.95))
-    target(r,e.n)
+    if(phase!=='answer')motion(r,keyFor(r,e),Math.min(440,step*.95))
+    target(r,keyFor(r,e));cards[r].event=e
    }
   }
   for(const r of rs)tiles(r,notes,t)
@@ -166,7 +185,7 @@ function finish(){
  for(const r of rs){target(r,null);cards[r].track.replaceChildren()}
  if(phase==='demo'){
   run.phase='copy';const r=rs[0];cards[r].actor.act('wait',750)
-  target(r,notes[0].n);tiles(r,[notes[0]],0)
+  target(r,keyFor(r,notes[0]));tiles(r,[notes[0]],0)
   cards[r].result.textContent='נסו את הצליל הראשון';say(r,'turn');return
  }
  if(phase==='listen'){play('answer');return}
@@ -199,19 +218,31 @@ function ready(){
  run=null;$('together').hidden=$('game').hidden=false;$('stop').hidden=true
 }
 function press(r,n){
- if($('setup').open||cards[r].el.hidden||n<0||n>4)return
+ if($('setup').open||cards[r].el.hidden||n<0||n>=cards[r].keys.length)return
  ctx()
- if(!run){tone(r,n);motion(r,n);return}
+ if(!run){tone(r,r==='M'&&mat.length===3?n+1:n);motion(r,n);return}
  const {kind,rs,phase}=run,c=cards[r]
  if(!rs.includes(r)||['rest','listen','demo'].includes(phase))return
- if(kind==='solo'||phase==='copy'){
+ if(kind==='solo'||phase==='copy'||phase==='practice'){
+  if(phase==='practice'&&c.index>=run.end)return
   const e=score[c.index];if(!e)return
-  if(n!==e.n){c.actor.act('hint',580);line('חפשו את העיגול');return}
-  tone(r,n,e.len);motion(r,n);flash(r,n)
+  if(n!==keyFor(r,e)){c.actor.act('hint',580);line('חפשו את העיגול');return}
+  tone(r,e.n,e.len);motion(r,n);flash(r,n)
   if(phase==='copy'){
    target(r,null);c.track.replaceChildren();celebrate(r,'★ הצלחתם!');say(r,'success');ready();return
   }
   c.index++;guide(r)
+  if(phase==='practice'){
+   if(c.index===run.end){
+    celebrate(r,'★ סיימתם קטע!')
+    if(rs.every(k=>cards[k].index===run.end)){
+     run.phase='rest'
+     if(run.round===7){say(r,'full');ready()}
+     else{say(r,'great');later(()=>{run.round++;play('listen')},2850)}
+    }
+   }
+   return
+  }
   if(!score[c.index]||score[c.index].t%8===0){
    const done=c.index===score.length
    celebrate(r,done?'★ ניגנתם את כל השיר!':'★ סיימתם קטע!')
@@ -221,9 +252,10 @@ function press(r,n){
   return
  }
  const t=(audio.currentTime-run.zero)*1000/run.step
- const e=run.notes.find(e=>Math.abs(e.t-t)<=.48)
- if(!e||n!==e.n||run.hits.get(r).has(e.i)){c.actor.act('hint',200);return}
- const hits=run.hits.get(r);hits.add(e.i);tone(r,n,e.len,.84);motion(r,n);flash(r,n)
+ // With slower cues the highlighted key remains valid until the next cue.
+ const e=run.step>=2500?c.event:run.notes.find(e=>Math.abs(e.t-t)<=.48)
+ if(!e||n!==keyFor(r,e)||run.hits.get(r).has(e.i)){c.actor.act('hint',200);return}
+ const hits=run.hits.get(r);hits.add(e.i);tone(r,e.n,e.len,.84);motion(r,n);flash(r,n)
  c.result.textContent='★ '+hits.size+' / '+run.notes.length
  if(phase==='band'&&hits.size%6===0){
   celebrate(r,'★ '+hits.size+' צלילים בקצב')
@@ -235,18 +267,28 @@ for(const [r,[name,title,tint]] of Object.entries(layout)){
  el.innerHTML='<button class="head"><span class="actor"></span><span><b>'+title+'</b><small>▶ '+name+' מדגימה</small></span></button><div class="track" aria-hidden="true"></div><div class="keys"></div><div class="result"></div>'
  $('band').append(el)
  const actor=mountArtist(el.querySelector('.actor'),r)
- const keys=names.map((name,n)=>{
-  const b=document.createElement('button');b.style.setProperty('--c',colors[r][n])
-  b.innerHTML=label(r,n)+'<small>'+name+'</small>'
-  b.setAttribute('aria-label',[title,r==='R'?drumNames[n]:label(r,n),name].join(' '))
+ cards[r]={el,actor,keys:[],track:el.querySelector('.track'),result:el.querySelector('.result')}
+ renderKeys(r)
+ el.querySelector('.head').onclick=()=>begin('demo',[r])
+ voice.warm(r)
+}
+function renderKeys(r){
+ const c=cards[r],host=c.el.querySelector('.keys')
+ c.track.replaceChildren()
+ c.el.dataset.count=r==='M'?mat.length:5
+ c.target=null
+ c.keys=(r==='M'?mat:names).map((_,n)=>{
+  const b=document.createElement('button')
+  const name=r==='M'&&mat.length!==5?'':names[n]
+  b.style.setProperty('--c',keyColor(r,n));b.textContent=label(r,n)
+  if(name){const small=document.createElement('small');small.textContent=name;b.append(small)}
+  b.setAttribute('aria-label',[layout[r][1],r==='R'?drumNames[n]:label(r,n),name].join(' ').trim())
   if(r==='R'){b.style.left=pos(r,n)+'%';b.style.top=(n<2?25:75)+'%'}
   b.onpointerdown=e=>{if(e.button===0)press(r,n)}
   b.onclick=e=>{if(!e.detail)press(r,n)}
-  el.querySelector('.keys').append(b);return b
+  return b
  })
- cards[r]={el,actor,keys,track:el.querySelector('.track'),result:el.querySelector('.result')}
- el.querySelector('.head').onclick=()=>begin('demo',[r])
- voice.warm(r)
+ host.replaceChildren(...c.keys)
 }
 function normalGame(){
  $('game').textContent='★ משחק הקצב'
@@ -256,20 +298,86 @@ function configure(){
  reset()
  const mode=$('mode').value
  for(const r of roles)cards[r].el.hidden=roles.includes(mode)&&mode!==r
- $('together').textContent=mode==='band'?'▶ מנגנים ביחד':mode==='all'?'▶ כל אחד בקצב שלו':'▶ מנגנים לבד'
- $('together').onclick=()=>begin(mode==='band'?'band':'solo')
- try{localStorage.setItem('habeat.song.settings',JSON.stringify([mode,$('pace').value,$('voice').checked]))}catch{}
+ $('range').hidden=cards.M.el.hidden
+ showPace()
+ saveSettings()
+}
+function showPace(){
+ const mode=$('mode').value
+ const timed=mode==='band'&&!waiting()
+ $('together').textContent=timed?'▶ מנגנים ביחד':roles.includes(mode)?'▶ מנגנים לבד':'▶ כל אחד בקצב שלו'
+ $('together').onclick=()=>begin(timed?'band':'solo')
+}
+function saveSettings(){
+ // Teacher preferences never write instrument calibration or request inputs.
+ try{localStorage.setItem('habeat.song.settings',JSON.stringify([$('mode').value,$('pace').value,$('voice').checked,$('level').value]))}catch{}
+}
+function changeLevel(){
+ const count=Number($('level').value)
+ const map=loadMat(count)?.notes
+ if(micRole==='M'&&!map){
+  $('level').value=String(mat.length)
+  line('אין כיול ל־'+count+' קלידים. המיקרופון נשאר פעיל עם '+mat.length+' קלידים.')
+  return
+ }
+ mat=matLayout(count)
+ matMap=map
+ renderKeys('M')
+ saveSettings()
+ if(!run||!run.rs.includes('M'))return
+ if(run.kind==='solo'||run.phase==='practice')guide('M')
+ else if(run.phase==='copy'){
+  target('M',keyFor('M',run.notes[0]))
+  tiles('M',[run.notes[0]],0)
+ }else if(run.phase!=='rest'&&cards.M.event)target('M',keyFor('M',cards.M.event))
+}
+$('level').onchange=changeLevel
+let lastPace
+$('pace').onchange=()=>{
+ const switched=waiting()!==(lastPace==='wait')
+ lastPace=$('pace').value
+ saveSettings()
+ showPace()
+ if(!run)return
+ if(switched&&waiting()&&['band','answer'].includes(run.phase)){
+  // Give each player time on the current cue without replaying earlier notes.
+  cancelAnimationFrame(frame)
+  if(run.phase==='band'){
+   run.kind='solo';run.phase=null;document.body.dataset.playing='solo'
+  }else{
+   run.phase='practice';run.end=run.notes.at(-1).i+1
+  }
+  for(const r of run.rs){
+   const current=cards[r].event||run.notes[0]
+   cards[r].index=Math.min(run.notes.at(-1).i,current.i+Number(run.hits.get(r).has(current.i)))
+   guide(r)
+  }
+  line('עכשיו מנגנים בקצב שלכם')
+ }else if(switched&&run.kind==='solo'&&$('mode').value==='band'){
+  reset()
+  line('לחצו על ״מנגנים ביחד״ כדי להתחיל שוב בקצב משותף')
+ }else if(run.kind==='solo'||run.phase==='practice'){
+  for(const r of run.rs)guide(r)
+ }else if(['listen','demo','band','answer'].includes(run.phase)){
+  // Keep the musical position, scores and next visible cue at the new tempo.
+  const now=audio.currentTime
+  const position=(now-run.zero)*1000/run.step
+  const start=run.notes[0].t
+  // Limit the lead-in even when changing from the fastest speed to the slowest.
+  run.zero=now+Math.min(3,(start-position)*unit()/1000)-start*unit()/1000
+  run.step=unit()
+ }
 }
 const sensors=createStageInput({
  onNote:(r,key)=>{
-  const n=r==='R'?key:offsets.indexOf(key%12)
-  if(cards[r]&&n>=0&&n<5)press(r,n)
+  const n=r==='R'?key:r==='M'?matMidiIndex(mat.length,key):offsets.indexOf(key%12)
+  if(cards[r])press(r,n)
  },
  onStatus:text=>$('notice').textContent=text,
  onChange:({midi})=>$('midi').textContent=midi?'ניתוק MIDI':'חיבור MIDI'
 })
 function off(){
- micId++;cancelAnimationFrame(micFrame);source?.disconnect();source=null
+ micRole=null;micId++;cancelAnimationFrame(micFrame);source?.disconnect();source=null
  stream?.getTracks().forEach(t=>t.stop());stream=null
  $('mat').textContent='מיקרופון לשטיח';$('gtr').textContent='מיקרופון לגיטרה'
 }
@@ -280,8 +388,10 @@ async function mic(r){
  if(was)return status('המיקרופון כבוי')
  const id=micId
  try{
-  const map=r==='M'?loadMat(5)?.notes:validMap(JSON.parse(localStorage.getItem(STORAGE_KEY)))
-  if(!map)return status(r==='M'?'נדרש כיול של חמישה קלידים או יותר.':'נדרש כיול של הגיטרה.')
+  if(r==='M')matMap=loadMat(mat.length)?.notes
+  const map=r==='M'?matMap:validMap(JSON.parse(localStorage.getItem(STORAGE_KEY)))
+  if(!map)return status(r==='M'?'אין כיול ל־'+mat.length+' קלידים. בחרי טווח מכויל בתחתית המסך או כיילי את השטיח.':'נדרש כיול של הגיטרה.')
+  micRole=r
   const ac=ctx(),input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,autoGainControl:false,noiseSuppression:false}})
   if(id!==micId){input.getTracks().forEach(t=>t.stop());return}
   stream=input;source=ac.createMediaStreamSource(stream)
@@ -296,7 +406,10 @@ async function mic(r){
    if($('setup').open||voice.playing||t<quiet||['demo','listen','rest'].includes(run?.phase)){onset.mute();return}
    analyser.getFloatTimeDomainData(buf)
    const f=onset.feed(pitch(buf,ac.sampleRate),t)
-   if(f){const k=classify(f,map);if(k!==null)press(r,k-(r==='M'?5:1))}
+   if(f){
+    const k=classify(f,r==='M'?matMap:map)
+    if(k!==null)press(r,r==='M'?mat.findIndex(key=>key.number===k):k-1)
+   }
   }
   micFrame=requestAnimationFrame(detect)
  }catch{if(id===micId){off();status('אין גישה למיקרופון. אפשר לנגן במגע.')}}
@@ -306,12 +419,18 @@ $('midi').onclick=()=>sensors.toggleMidi()
 $('settings').onclick=()=>{reset();$('setup').showModal()}
 $('setup').onclose=configure
 $('stop').onclick=reset
+// A legacy three-item preference stored 480 ms on every page visit, even
+// without a teacher choice. Start those sessions at the preschool tempo.
+if(loadMat(3)&&!loadMat(5))$('level').value='3'
 try{
- const [mode,pace,v]=JSON.parse(localStorage.getItem('habeat.song.settings'))
+ const [mode,pace,v,level]=JSON.parse(localStorage.getItem('habeat.song.settings'))
  if([...roles,'all','band'].includes(mode))$('mode').value=mode
- if(['250','480','700'].includes(pace))$('pace').value=pace
+ if(['3','5','14'].includes(level)&&!(level==='5'&&loadMat(3)&&!loadMat(5)))$('level').value=level
+ if((level||pace!=='480')&&Array.from($('pace').options).some(o=>o.value===pace))$('pace').value=pace
  $('voice').checked=v!==false
 }catch{}
+lastPace=$('pace').value
+changeLevel()
 configure()
 if(location.hash==='#setup')$('settings').click()
 function leave(){reset();sensors.stop();off();$('notice').textContent='המיקרופון כבוי'}

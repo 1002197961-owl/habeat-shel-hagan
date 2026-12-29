@@ -76,11 +76,18 @@ try {
    const keys=['green','orange','purple','yellow','pink','blue','blue-left-inner','blue-right-inner','blue-right-outer']
    localStorage.setItem('habeat-preview-mapping-v1',JSON.stringify({inputId:window.__fixture.port.id,notes:Object.fromEntries(keys.map((key,i)=>['9:'+(38+i),key]))}))
  })
- await page.goto(base+'/band-together.html')
+ // Component test only. The original ensemble renderer now sits behind
+ // /band-setup. Cancel its one navigation back to the song after closing
+ // the dialog so its independent MIDI/teacher and fallback tests can run.
+ // browser-saved-calibration covers the actual redirect without interception.
+ await page.goto(base+'/band-setup')
+ await page.locator('#setup[open]').waitFor()
  const band3D=await renderer('#katzav')
- await page.locator('#settings').click()
  await page.locator('#midiConnect').click()
  await page.locator('#adult').check()
+ await page.evaluate(()=>navigation.addEventListener('navigate',event=>{
+   if(new URL(event.destination.url).pathname==='/band-together')event.preventDefault()
+ },{once:true}))
  await page.locator('#close').click()
  await page.locator('#free').click()
  await page.locator('#katzav[data-pose=listening]').waitFor()

@@ -24,3 +24,80 @@ header button,header a,nav button{padding:.4em .6em;font-size:14px}.keys button{
 }
 @media(max-height:520px){header button,header a,nav button{min-height:33px;padding:4px 12px}body{font-size:14px}h1{font-size:20px}article{grid-template-rows:30% 1fr 34% auto}.result{font-size:12px}.keys small{display:none}.head{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.win:after{animation:none}}
+
+/* Keep the teacher's two adjustments within reach as pieces start and stop. */
+main{grid-template-rows:minmax(0,1fr) auto auto}
+nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.5vmin}
+.actions,.adjust{display:flex;align-items:center;justify-content:center;gap:8px}
+.actions{grid-column:2;grid-row:1}
+.adjust{margin:0;font-size:clamp(15px,1.4vw,19px);background:#ffffffc7;border-radius:18px;padding:5px 10px;min-width:0;justify-self:center}
+.adjust:last-child{grid-column:3;grid-row:1}
+.adjust select{font-size:inherit;margin:0;background:#f1efff;border:1px solid #aaa4cf;min-width:0;min-height:44px;box-shadow:none;border-radius:13px;padding:5px 8px;font-variant-numeric:tabular-nums}
+.adjust select:focus-visible{outline:3px solid #5930bf;outline-offset:1px}
+nav button{min-width:clamp(140px,17vw,265px);min-height:46px;white-space:nowrap}
+#stop{min-width:clamp(180px,23vw,300px)}
+#band .M[data-count="14"]{flex-grow:1.8;container-type:inline-size}
+.M[data-count="14"] .keys{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:2px}
+.M[data-count="14"] .keys button{font-size:clamp(14px,1.5vw,22px);border-width:1px;border-radius:8px}
+.M[data-count="14"] .token{width:clamp(22px,6.7cqw,43px);font-size:clamp(13px,3.5cqw,20px);border-width:2px}
+@container (max-width:480px){
+ .M[data-count="14"] .keys{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+ .M[data-count="14"] .keys button{padding-bottom:0;align-content:center;background:linear-gradient(white 16%,var(--c) 17%)}
+ .M[data-count="14"] .token{left:var(--narrow)!important}
+ .M[data-count="14"] .target:after{width:14px;height:14px;font-size:12px;line-height:14px}
+}
+@media(max-width:1100px){
+ .adjust{padding:4px 6px;font-size:15px;gap:4px}
+ nav button{padding:6px 10px;min-width:0;font-size:16px}
+ #stop{min-width:150px}
+}
+@media(max-aspect-ratio:9/10){
+ #band:has(article:not([hidden])~article:not([hidden])) article{grid-template-columns:27% minmax(0,1fr);grid-template-rows:minmax(0,1fr) 44% auto;flex:1}
+ #band:has(article:not([hidden])~article:not([hidden])) .M[data-count="14"]{flex-grow:1.24}
+ .head{min-width:0}
+ .head small{font-size:12px}
+ .M .keys button{padding-bottom:4px}
+ .keys small{font-size:11px}
+}
+@media(max-width:835px) and (orientation:portrait){
+ nav{grid-template-columns:1fr 1fr;gap:6px}
+ .actions{grid-column:1/-1;grid-row:1;gap:6px}
+ .actions button{flex:1;font-size:clamp(13px,3.7vw,16px);padding:5px}
+ .adjust,.adjust:last-child{grid-row:2;grid-column:auto;justify-self:stretch;font-size:clamp(12px,3.5vw,15px);padding:3px 4px;gap:3px}
+ .adjust:last-child{grid-column:2}
+ .adjust select{flex:auto;width:0;padding:3px;min-height:40px}
+ .adjust[hidden]~.adjust{grid-column:1/-1;justify-self:center}
+ .adjust[hidden]~.adjust select{width:auto}
+ #line{font-size:14px;line-height:1.18;min-height:1.2em}
+}
+@media(max-height:720px) and (orientation:portrait){
+ .result{font-size:11px}.keys small{display:none}.keys button{font-size:15px}
+ .head small,.head b{font-size:11px}.actions button{min-height:38px}
+}
+@media(max-width:930px) and (orientation:landscape){
+ nav{gap:4px;grid-template-columns:1fr auto 1fr}
+ .adjust{font-size:13px;padding:3px;gap:2px}
+ .adjust select{padding:2px;min-height:36px;max-width:126px}
+ .actions{gap:4px}.actions button{min-width:0;padding:4px 8px;font-size:13px;min-height:38px}
+ .head b{font-size:14px}.head small{font-size:11px}.result{font-size:12px}
+}
+@media(max-width:680px) and (orientation:landscape){
+ .adjust{flex-direction:column;font-size:11px;line-height:1}
+ .adjust select{min-height:28px}
+ .actions button{font-size:12px;padding:3px 5px}
+}
+@media(max-width:380px) and (orientation:portrait){
+ .adjust{flex-direction:column;line-height:1.1}
+ .adjust select{width:100%;min-height:34px}
+}
+.hb-band-together nav .adjust{background:var(--glass);color:var(--ink);border:1px solid #fff;box-shadow:0 3px #a69bcf}
+@media(min-width:836px) and (max-width:1180px){
+ .hb-band-together nav .actions button{font-size:clamp(15px,2vw,21px);padding-inline:.68em}
+}
+@media(max-width:835px) and (orientation:landscape){
+ .hb-band-together nav .actions button{font-size:14px;padding-inline:.5em}
+}
+@media(max-height:720px) and (max-aspect-ratio:9/10){
+ .hb-band-together #band .head small{font-size:10px;white-space:nowrap}
+ .hb-band-together #band .head b{font-size:12px}
+}
