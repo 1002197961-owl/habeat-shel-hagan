@@ -1,21 +1,70 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import { SavedCalibration } from '@/components/home/SavedCalibration'
 import { CharacterCompanions } from '@/components/characters/CharacterCompanions'
-import { LogoHero }   from '@/components/home/LogoHero'
-import { NavGrid }    from '@/components/home/NavGrid'
+import { NAV_SCREENS, WAVE_COLORS } from '@/lib/constants'
+import { Film, Drama } from 'lucide-react'
+import './welcome.css'
 
-export default function HomePage() {
-  return (
-    <main dir="rtl" className="min-h-screen bg-home">
-      <SavedCalibration />
-      <LogoHero />
-      <div className="mx-auto mb-4 w-fit max-w-[calc(100%-2.5rem)] rounded-3xl bg-amber-50 px-3 pt-1 pb-2 shadow-lg">
-        <a className="block text-center text-indigo-950 font-black" href="/stage">
-          <CharacterCompanions height={96}/>
-          <span className="block rounded-2xl py-2.5 bg-amber-300 text-lg">לבמה עם להקת הביט</span>
-        </a>
-        <a className="flex justify-center items-center min-h-11 text-indigo-950 font-bold" href="/stage#moments">לצפייה בסרטוני הלהקה</a>
-      </div>
-      <NavGrid />
-    </main>
-  )
+const group = ['G', 'V', 'R', 'M'] as const
+const icons = [[21,33,348,335],[715,42,340,309],[49,701,283,359],[356,712,344,342]]
+
+function Sticker({index}:{index:number}){
+  const [x,y,w,h]=icons[index], size=Math.max(w,h)
+  return <i aria-hidden="true" style={{
+    backgroundSize: (144800/size)+'% '+(108600/size)+'%',
+    backgroundPosition: ((x-(size-w)/2)*100/(1448-size))+'% '+((y-(size-h)/2)*100/(1086-size))+'%',
+    clipPath:'inset('+((size-h)*50/size)+'% '+((size-w)*50/size)+'%)'
+  }}/>
+}
+
+function WelcomeBand(){
+  const [beat,setBeat]=useState(-1)
+  useEffect(()=>{
+    const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+    let timer:number
+    const update=()=>{
+      window.clearInterval(timer)
+      if(document.hidden||quiet.matches){setBeat(-1);return}
+      setBeat(0)
+      timer=window.setInterval(()=>setBeat(n=>(n+1)%10),1100)
+    }
+    update()
+    quiet.addEventListener('change',update)
+    document.addEventListener('visibilitychange',update)
+    return ()=>{
+      window.clearInterval(timer)
+      quiet.removeEventListener('change',update)
+      document.removeEventListener('visibilitychange',update)
+    }
+  },[])
+  return <div className="welcome-band" dir="ltr" aria-hidden="true">
+    {group.map((role,i)=><div key={role}>
+      <CharacterCompanions height={210} characters={[role]}
+        moment={beat===6?'success':beat===3-i||beat===8?'play':'idle'} />
+    </div>)}
+  </div>
+}
+
+export default function HomePage(){
+  const [play,...other]=NAV_SCREENS
+  return <main dir="rtl" className="welcome">
+    <SavedCalibration/>
+    <div className="welcome-sky" aria-hidden="true">
+      {Array.from({length:18},(_,i)=><i key={i} style={{left:3+(i*29)%94+'%',top:4+(i*17)%58+'%',animationDelay:-i*.43+'s'}}/>)}
+    </div>
+    <header className="welcome-top">
+      <a href="/stage" aria-label="לבמה עם להקת הביט"><Drama aria-hidden="true"/><span>לבמה</span></a>
+      <h1><b>הביט</b> <strong>של הגן</strong>
+        <span aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i} style={{background:WAVE_COLORS[i%6],height:(35+55*Math.sin(i*Math.PI/17))+'%',animationDelay:-.17*i+'s'}}/>)}</span>
+      </h1>
+      <a href="/stage#moments" aria-label="לצפייה בסרטוני הלהקה"><Film aria-hidden="true"/><span>סרטוני הלהקה</span></a>
+    </header>
+    <WelcomeBand/>
+    <a className="welcome-play" href={play.href}><Sticker index={3}/>{play.label}<span aria-hidden="true">▶</span></a>
+    <nav aria-label="פעילויות מוזיקליות" className="welcome-links">
+      {other.map((item,i)=><a key={item.id} href={item.href}><Sticker index={i}/>{item.label}</a>)}
+    </nav>
+  </main>
 }
