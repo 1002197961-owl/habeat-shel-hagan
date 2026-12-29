@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BRAND } from '@/lib/constants'
 import { InputRecorder, MidiTransport, routeInput, type InputEvent, type InputPort, type Mapping, type MidiAccessLike, type Turn } from '@/lib/instrumentInput'
 import { PROFILE_KEY, PAD_CUES, parseProfile, matchProfile, mappingFor, learnPad, type InstrumentProfile, type PadId } from '@/lib/instrumentProfile'
+import { applyDrumPreset, hasIncomingDrums, hasDrumPreset, mountShare, clearIncomingDrums } from '@/public/calibration.mjs'
 import { TurnTone } from '@/lib/turnTone'
 import { createSequenceRound, beginSequenceResponse, receiveSequencePad, pauseSequence, nextSequenceLevel, sequenceDemoSchedule, padForInputSource, type SequenceRound } from '@/lib/sequenceGame'
 import { BeatCore } from '@/components/characters/BeatCore'
@@ -40,6 +41,9 @@ export default function TurnTakingPage() {
   const profileRef = useRef<InstrumentProfile | null>(null)
   const [selectedPad, setSelectedPad] = useState<PadId>('green')
   const [learnSlot, setLearnSlot] = useState<PadId>('green')
+  const shareArea=useRef<HTMLDivElement>(null)
+  const [incoming,setIncoming]=useState(false)
+  const [sessionOnly,setSessionOnly]=useState(false)
   const [profileStatus, setProfileStatus] = useState('')
   const [inputPulse, setInputPulse] = useState(false)
   const [toneActive, setToneActive] = useState(false)
@@ -390,10 +394,33 @@ export default function TurnTakingPage() {
     if (next === 'simulation') applyTargetPad(destinationPad)
   }
   const latestNote = rows.find(r => r.source === 'web-midi' && r.receivedMs >= captureSince && r.kind === 'note-on' && !r.duplicate && ports.some(p => p.id === r.port.id))
+  useEffect(()=>{
+    if(!setupOpen)return
+    setIncoming(hasIncomingDrums()||(!profile&&hasDrumPreset()))
+    if(shareArea.current)mountShare(shareArea.current)
+  },[profile,setupOpen,setupStep,sessionOnly])
+  const bindShared=(port:InputPort)=>{
+    if(!window.confirm('להשתמש בכיול השמור עבור '+port.name+'? אשרו רק אם הדגם וסידור הפדים זהים.'))return
+    try{
+      if(!applyDrumPreset(port))throw Error()
+      const saved=parseProfile(localStorage.getItem(PROFILE_KEY))
+      if(!saved)throw Error()
+      profileRef.current=saved;setProfile(saved);setIncoming(false);setSessionOnly(false)
+      selectPad(saved.pads[0].id);setError('')
+      setProfileStatus('הכיול הותאם לתופים ונשמר בדפדפן הזה.')
+    }catch{setError('ההתאמה לא נשמרה. בדקו שהחיבור פעיל ושהדפדפן מאפשר שמירה.')}
+  }
   const saveProfile = (next: InstrumentProfile) => {
     profileRef.current = next; setProfile(next)
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(next)); setProfileStatus('הכיוון נשמר בדפדפן הזה לפעמים הבאות') }
-    catch { setProfileStatus('הכיוון פעיל אך לא נשמר. הורידו גיבוי לפני הסגירה.') }
+    try {
+      const data=JSON.stringify(next)
+      localStorage.setItem(PROFILE_KEY,data)
+      if(localStorage.getItem(PROFILE_KEY)!==data)throw Error()
+      if(next.pads.length===9)clearIncomingDrums()
+      setSessionOnly(false)
+      setProfileStatus('הכיוון נשמר בדפדפן הזה לפעמים הבאות')
+    }
+    catch { setSessionOnly(true); setProfileStatus('הכיוון פעיל אך לא נשמר. הורידו גיבוי לפני הסגירה.') }
   }
   const selectPad = (id: PadId) => {
     stop('ready'); selectedPadRef.current = id; setSelectedPad(id)
@@ -523,18 +550,20 @@ export default function TurnTakingPage() {
           <button className="turn-primary" disabled={busy} onClick={connect}>{busy ? 'מחפשים את הכלי…' : 'חיבור התופים'}</button>
           <p role="status">{ports.length ? `נמצא: ${ports.map(p => p.name).join(', ')}` : capability}</p>
           <p data-profile-status>{profileStatus}</p>
-          {profile && !matchProfile(profile, ports) && ports.map(p => <button key={p.id} onClick={() => confirmPort(p)}>אישור מבוגר: התאימו פרופיל ל־{p.name}</button>)}
+          {incoming && ports.map(p=><button key={p.id} onClick={()=>bindShared(p)}>שימוש בכיול השמור · {p.name}</button>)}
+          {!incoming && profile && !matchProfile(profile, ports) && ports.map(p => <button key={p.id} onClick={() => confirmPort(p)}>אישור מבוגר: התאימו פרופיל ל־{p.name}</button>)}
           <button disabled={!ports.length && mode !== 'simulation'} onClick={() => setSetupStep(ready && gamePads.length >= sequenceLevel ? 'options' : 'calibrate')}>{ready ? 'הכיוון נשמר — ממשיכים' : 'הבא — כיוון הפדים'}</button>
           <button onClick={() => setSetupStep('backup')}>ייבוא כיוון או הדמיית פיתוח</button>
         </>}
         {setupStep === 'calibrate' && <>
           <p>בחרו כאן את הפד, ואז הקישו עליו פעם אחת בתופים. הכיוון יישמר אוטומטית.</p>
           <p className="turn-caption">לרצף של 3: כוונו למשל תכלת 1, סגול וירוק. המיקומים הם מצד הנגן, לוח הכפתורים למעלה.</p>
-          <div dir="ltr" className="turn-calibration" aria-label="בחירת הפד לכיוון">{PAD_CUES.map(p => <button key={p.id} aria-label={`כיוון ${p.label}`} aria-pressed={armed && learnSlot === p.id} style={{gridRow:p.row,gridColumn:p.column+" / span 2",background:p.color}} disabled={!ports.length || mode !== 'web-midi'} onClick={() => {setLearnSlot(p.id);setCaptureSince(performance.now());setArmed(true);setError('')}}><strong>{p.symbol}</strong><small>{profile?.pads.some(x=>x.id===p.id) ? '✓ שמור' : p.label.split(' — ')[0]}</small></button>)}</div>
-          <p role="status" data-latest-note>{armed ? `הקישו עכשיו על הפד ה${PAD_CUES.find(p => p.id === learnSlot)!.label}` : `${profile?.pads.length || 0} פדים שמורים. בחרו פד נוסף או המשיכו.`}</p>
+          <div dir="ltr" className="turn-calibration" aria-label="בחירת הפד לכיוון">{PAD_CUES.map(p => <button key={p.id} aria-label={`כיוון ${p.label}`} aria-pressed={armed && learnSlot === p.id} style={{gridRow:p.row,gridColumn:p.column+" / span 2",background:p.color}} disabled={!ports.length || mode !== 'web-midi'} onClick={() => {setLearnSlot(p.id);setCaptureSince(performance.now());setArmed(true);setError('')}}><strong>{p.symbol}</strong><small>{profile?.pads.some(x=>x.id===p.id) ? (sessionOnly?'✓ פעיל':'✓ שמור') : p.label.split(' — ')[0]}</small></button>)}</div>
+          <p role="status" data-latest-note>{armed ? `הקישו עכשיו על הפד ה${PAD_CUES.find(p => p.id === learnSlot)!.label}` : sessionOnly ? 'הכיול פעיל עד לסגירת הדף בלבד. השמירה נכשלה.' : `${profile?.pads.length || 0} פדים שמורים. בחרו פד נוסף או המשיכו.`}</p>
           <p className="turn-caption">אין זיהוי אוטומטי של צבע: בדקו שהפד שבחרתם תואם לכלי.</p>
           <button className="turn-primary" disabled={!ready} onClick={() => {setArmed(false);setSetupStep('options')}}>הבא — למשחק</button>
           <button onClick={() => setSetupStep('connect')}>חזרה לחיבור</button>
+          {profile?.pads.length===9&&!sessionOnly&&<div ref={shareArea}/>}
         </>}
         {setupStep === 'options' && <>
           <label>אופן המשחק<select value={gameMode} onChange={e => {stop('ready'); const next=e.target.value as 'sequence'|'turns';gameModeRef.current=next;setGameMode(next);updateRound(null);setSequenceLevel(1);if(next==='turns' && mode==='simulation')applyTargetPad('green')}}><option value="sequence">משחק רצפים עם הלהקה</option><option value="turns">תרגול תורות פשוט</option></select></label>
@@ -558,6 +587,7 @@ export default function TurnTakingPage() {
           <label>מקור קלט<select value={mode} onChange={e=>switchMode(e.target.value as InputEvent['source'])}><option value="web-midi">כלי MIDI — SENOSEN</option><option value="simulation">הדמיית פיתוח בלבד</option></select></label>
           <button onClick={()=>setSetupStep(mode==='simulation'?'options':'connect')}>{mode==='simulation'?'ממשיכים בהדמיה':'חיבור כלי MIDI'}</button>
           <button disabled={!profile} onClick={downloadProfile}>הורידו גיבוי כיוון</button>
+          {!sessionOnly&&<div ref={shareArea}/>}
           <label>ייבוא כיוון מגן אחר<input type="file" accept="application/json,.json" onChange={e=>{void importProfile(e.target.files?.[0]);e.target.value=''}} /></label>
           <p data-profile-status>{profileStatus}</p>
           <p>הכיוון נשמר בדפדפן ובכתובת האלה. בכלי שונה נדרש אישור מבוגר ובדיקת הפדים.</p>

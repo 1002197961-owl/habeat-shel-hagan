@@ -62,19 +62,28 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:4px solid #432
  <div class="row"><h3>לפני הכיול</h3><ul class="tips"><li>מדבקה עם מספר 1 על הכפתור הקרוב לגוף הגיטרה, ועד 8 בקצה.</li><li>מצב צליל בודד, בלי שיר הדגמה. לא להשתמש בידית הפריטה.</li><li>עוצמה בינונית, הגיטרה עד מטר מהטאבלט, בשקט בחדר.</li></ul></div>
  <div class="row"><h3>🎙 כיול 8 הכפתורים</h3>
   <button id="calBtn" class="primary">התחלת כיול</button><button id="testBtn" disabled>בדיקה</button><button id="clearBtn" disabled>מחיקת הכיול</button>
-  <div class="cal" id="cal">לחצי "התחלת כיול" ואשרי את המיקרופון.</div><div class="calprogress"><div id="prog"></div></div><div class="mini" id="mini"></div></div>
+  <div class="cal" id="cal" role="status">לחצי "התחלת כיול" ואשרי את המיקרופון.</div><div class="calprogress"><div id="prog"></div></div><div class="mini" id="mini"></div></div>
  <div class="row"><label><input type="checkbox" id="touch"> ליווי גננת: הקשה על הכפתורים במסך (בנוסף לגיטרה)</label></div>
+ <div id="sendCalibration"></div>
  <button id="close" class="primary">סיימתי, חזרה לנגינה</button>
 </dialog>
 <script type="module">
 import {BUTTONS,STORAGE_KEY,pitch,classify,createOnset,createCalibration,validMap,serialize,nextTarget,levelButtons} from '/guitar-listen.mjs'
+import {mountShare} from '/calibration.mjs'
 const $=id=>document.getElementById(id)
 const COLORS=['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#77ead1','#65a8ff','#c18bff','#f57b7b']
 const WORDS=['אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה']
 let map=null,mode='idle',target=null,lastTarget=null,stars=0,busyUntil=0,cal=null,testing=false,timer=0,friend=null
 let mic=null // {stream,ctx,analyser,frame,onset}
-let muteUntil=0
+let muteUntil=0,micRequest=0
 try{map=validMap(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch{map=null}
+let persisted=!!map
+const refreshShare=mountShare(document.getElementById('sendCalibration'))
+function calibrationStatus(){
+ $('cal').textContent=!map?'לחצי ״התחלת כיול״ ואשרי את המיקרופון. הכיול יישמר אוטומטית בסיום.':
+  persisted?'✓ הכיול השמור נטען. אפשר להתחיל לנגן או ללחוץ על ״בדיקה״.':
+  'הכיול החדש פעיל רק עד לרענון הדף. השמירה בדפדפן נכשלה.'
+}
 
 // ---------- view ----------
 const frets=[],minis=[]
@@ -87,7 +96,7 @@ function paintFrets(){frets.forEach((e,i)=>{e.className='fret'+(active().include
 function card(big,say,sub='',tone='',color=''){ $('big').textContent=big;$('big').style.setProperty('--c',color||'#eee');$('say').textContent=say;$('sub').textContent=sub;$('card').className='card'+(tone?' '+tone:'')}
 function ready(){
  const listening=!!mic,touch=$('touch').checked
- $('ready').textContent=listening?(cal?'🎙 מכיילים':testing?'🎙 בודקים':'🎙 מקשיבים'):map?'🎸 מכויל':touch?'🎸 ליווי גננת':'🎸 טרם כויל'
+ $('ready').textContent=listening?(cal?'🎙 מכיילים':testing?'🎙 בודקים':'🎙 מקשיבים'):map?(persisted?'🎸 מכויל':'🎸 כיול זמני'):touch?'🎸 ליווי גננת':'🎸 טרם כויל'
  $('ready').classList.toggle('ready',!!map)
  const can=(map||touch)&&mode==='idle'&&!cal
  $('start').disabled=!can;$('free').disabled=!can;$('stop').disabled=mode==='idle';$('level').disabled=mode!=='idle'
@@ -109,11 +118,16 @@ const speaking=()=>typeof speechSynthesis!=='undefined'&&speechSynthesis.speakin
 // ---------- microphone ----------
 async function startMic(){
  if(mic)return true
+ const request=++micRequest
  const AC=window.AudioContext||window.webkitAudioContext
  if(!AC||!navigator.mediaDevices?.getUserMedia){$('cal').textContent='המיקרופון אינו זמין בדפדפן הזה. נסי כרום.';return false}
+ let stream,ctx
+ const release=()=>{stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{})}
  try{
-  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false})
-  const ctx=new AC();await ctx.resume()
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false})
+  if(request!==micRequest||document.hidden){release();return false}
+  ctx=new AC();await ctx.resume()
+  if(request!==micRequest||document.hidden){release();return false}
   const analyser=ctx.createAnalyser();analyser.fftSize=4096;ctx.createMediaStreamSource(stream).connect(analyser)
   const session=mic={stream,ctx,analyser,onset:createOnset(),frame:0}
   const buf=new Float32Array(analyser.fftSize);let last=0
@@ -123,9 +137,9 @@ async function startMic(){
   session.frame=requestAnimationFrame(loop)
   stream.getTracks().forEach(tr=>tr.addEventListener('ended',()=>{if(mic===session){stopAll();$('cal').textContent='המיקרופון נותק.';card('🎙','המיקרופון נותק','התחילו שוב.')}}))
   ready();return true
- }catch{stopMic();$('cal').textContent='לא ניתן לפתוח מיקרופון. אשרי הרשאה ובדקי חיבור.';return false}
+ }catch{release();if(request===micRequest){stopMic();$('cal').textContent='לא ניתן לפתוח מיקרופון. אשרי הרשאה ובדקי חיבור.'}return false}
 }
-function stopMic(){const s=mic;mic=null;if(!s){ready();return}cancelAnimationFrame(s.frame);s.stream.getTracks().forEach(t=>t.stop());s.ctx.close().catch(()=>{});ready()}
+function stopMic(){micRequest++;const s=mic;mic=null;if(!s){ready();return}cancelAnimationFrame(s.frame);s.stream.getTracks().forEach(t=>t.stop());s.ctx.close().catch(()=>{});ready()}
 
 // ---------- what was heard ----------
 function heard(f){
@@ -143,7 +157,23 @@ function calFeed(f){
  const r=cal.feed(f)
  if(r.status==='different'){calText('הצליל היה שונה, מתחילים שוב את הכפתור.');return}
  if(r.status==='too-close'){calText('הצליל דומה לכפתור '+r.other+'. ודאי שזה כפתור '+r.button+'.');return}
- if(r.status==='done'){map=r.map;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(serialize(map)))}catch{};cal=null;stopMic();$('cal').textContent='✓ כל 8 הכפתורים כוילו ונשמרו במכשיר. כדאי ללחוץ "בדיקה".';renderMini();idleCard();ready();return}
+ if(r.status==='done'){
+  // Keep the last good profile until all eight buttons validate together.
+  const candidate=validMap(serialize(r.map))
+  cal=null;stopMic()
+  if(candidate){
+   map=candidate
+   const data=JSON.stringify(serialize(map))
+   try{localStorage.setItem(STORAGE_KEY,data);persisted=localStorage.getItem(STORAGE_KEY)===data}
+   catch{persisted=false}
+   $('sendCalibration').hidden=!persisted
+   if(persisted){
+    refreshShare()
+    $('cal').textContent='✓ כל 8 הכפתורים כוילו. הכיול נשמר אוטומטית בדפדפן הזה וייטען בפעם הבאה.'
+   }else calibrationStatus()
+  }else $('cal').textContent='לא ניתן להבחין בין כל הצלילים. נסי שוב. הכיול הקודם לא השתנה.'
+  renderMini();idleCard();ready();return
+ }
  if(r.status==='next')flash(r.button,'correct',500)
  calText();renderMini()
 }
@@ -170,20 +200,28 @@ testing=false
  if(kind==='guided')nextRound();else{paintFrets();card('🎸','נגינה חופשית','כל כפתור שתלחצו יידלק כאן.')}
 }
 function stopGame(){clearTimeout(timer);if(mode!=='idle'){mode='idle';target=null;paintFrets()}if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()}
-function stopAll(){stopGame();cal=null;testing=false;stopMic();renderMini();idleCard();ready()}
+function stopAll(){stopGame();cal=null;testing=false;stopMic();calibrationStatus();renderMini();idleCard();ready()}
 function setupClose(){if($('setup').open)$('setup').close()}
 
 $('start').onclick=()=>start('guided');$('free').onclick=()=>start('free');$('stop').onclick=stopAll
 $('level').onchange=()=>{paintFrets()}
 $('settings').onclick=()=>{stopAll();$('setup').showModal()}
 $('close').onclick=()=>setupClose()
-$('setup').addEventListener('close',()=>{if(mode==='idle'){cal=null;testing=false;stopMic();renderMini()}idleCard();ready()})
+$('setup').addEventListener('close',()=>{if(mode==='idle')stopAll()})
 $('calBtn').onclick=startCal;$('testBtn').onclick=startTest
-$('clearBtn').onclick=()=>{map=null;try{localStorage.removeItem(STORAGE_KEY)}catch{};testing=false;stopMic();$('cal').textContent='הכיול נמחק.';renderMini();idleCard();ready()}
+$('clearBtn').onclick=()=>{
+ testing=false;stopMic()
+ try{
+  localStorage.removeItem(STORAGE_KEY)
+  if(localStorage.getItem(STORAGE_KEY)!==null)throw Error('delete failed')
+ }catch{$('cal').textContent='לא ניתן למחוק את הכיול בדפדפן הזה. הכיול הפעיל נשאר בתוקף.';renderMini();return}
+ map=null;persisted=false;$('sendCalibration').hidden=false;refreshShare()
+ $('cal').textContent='הכיול נמחק מהדפדפן הזה.';renderMini();idleCard();ready()
+}
 $('touch').onchange=()=>{idleCard();ready()}
 window.addEventListener('pagehide',stopAll)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()})
-paintFrets();renderMini();idleCard();ready()
+paintFrets();renderMini();idleCard();ready();calibrationStatus()
 import('/band-actor.mjs').then(({mountArtist})=>{friend=mountArtist($('friend'),'G')}).catch(()=>{})
 window.__guitar={get map(){return map},get mode(){return mode},get target(){return target}}
 </script></body></html>

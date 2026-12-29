@@ -26,9 +26,9 @@
  .top .pills{gap:3px;justify-content:flex-end}.top .pills>*{font-size:clamp(10px,1.65vw,13px);padding:5px 7px}
 }
 </style></head><body><main class="app" id="app"><header class="top"><div class="brand">🎵 הביט של הגן · להקה ביחד</div><div class="pills"><span class="pill" id="dReady">🥁 טרם חובר</span><span class="pill" id="pReady">🎹 טרם כויל</span><a href="/stage" class="back" aria-label="חזרה לבמת הלהקה">↩ לבמה</a><button id="settings" class="adult">⚙ לגננת</button></div></header><div class="stage"><section class="zone"><div class="drum-heading"><span id="katzav" hidden role="img" aria-label="קצב מלווה את התופים"></span><h2>🥁 תופים</h2></div><div class="rail" id="dr"><div class="lanes" id="dl"></div><div class="line"></div><div id="dt"></div></div><div id="drums" class="instrument drum-board"></div><div id="ds" class="status" aria-live="polite">ממתינים לחיבור התופים</div></section><section class="zone"><div class="piano-heading"><span id="melody" role="img" aria-label="צלילים מלווה את שטיח הנגינה"></span><h2>🎹 שטיח נגינה</h2></div><div class="rail" id="pr"><div class="lanes" id="pl"></div><div class="line"></div><div id="pt"></div></div><div id="keys" class="instrument keys"></div><div id="ps" class="status" aria-live="polite">ממתינים לכיוון הצלילים</div></section></div><footer><div class="controls"><button id="start" class="primary" disabled>▶ מנגנים ביחד</button><button id="free" disabled>ניסוי חופשי</button><button id="stop" class="stop" disabled>■ עצירה</button></div><div class="hint" id="hint">להכנת הכלים לוחצים על ״לגננת״</div></footer></main>
-<dialog id="setup" class="modal"><h2>הגדרות לגננת</h2><p>מכינים את שני הכלים לפני פעילות עם ילדים. אין הקלטה, העברה או שמירה של קול. המיקרופון יפעל רק באישור שלך בזמן הכיול או המשחק. סגירת ההגדרות או עצירה מכבות אותו; הכיול יישמר בזיכרון עד לרענון.</p><div class="row"><h3>🥁 תופים</h3><button id="midiConnect">חיבור USB / MIDI</button><button id="midiCal" disabled>כיול 9 הפדים</button><div class="cal" id="dCal">חברי את התופים למחשב.</div><div class="calprogress"><div id="dProg"></div></div></div><div class="row"><h3>🎹 שטיח</h3><label>מספר מקשים <select id="level"><option value="3">3 (6–8)</option><option value="5" selected>5 (5–9)</option><option value="14">14 (1–14)</option></select></label><br><button id="micConnect">הפעלת מיקרופון לכיול</button><button id="pCalBtn" disabled>כיול צלילים</button><button id="micOff">כיבוי מיקרופון</button><div class="cal" id="pCal">בשקט, בלי נגינה של התופים או דיבור. דרכי פעמיים על כל מספר שיופיע.</div><div class="calprogress"><div id="pProg"></div></div></div><div class="row"><label><input type="checkbox" id="adult" /> ליווי גננת: אפשרות להקיש במסך (בנוסף לכלים)</label><p>כשהאפשרות כבויה, המסך רק מציג ומשוב מגיע מהכלים עצמם. כשהיא פעילה, המגע מסומן כליווי גננת.</p></div><div class="row"><label>קצב <select id="pace"><option>5</option><option>4</option><option selected>3</option></select> שניות</label></div><button id="close" class="primary">סיימתי, חזרה לנגינה</button></dialog>
-<script>
-'use strict';
+<dialog id="setup" class="modal"><h2>הגדרות לגננת</h2><p>כיול מלא נשמר אוטומטית בדפדפן הזה. נשמרים רק תדרי המקשים ומיפוי התופים. המיקרופון פועל רק באישורך, בלי הקלטה. סגירת ההגדרות או עצירה מכבות אותו.</p><div class="row"><h3>🥁 תופים</h3><button id="midiConnect">חיבור USB / MIDI</button><button id="midiCal" disabled>כיול 9 הפדים</button><div id="drumPreset"></div><div class="cal" role="status" id="dCal">חברי את התופים למחשב.</div><div class="calprogress"><div id="dProg"></div></div></div><div class="row"><h3>🎹 שטיח</h3><label>מספר מקשים <select id="level"><option value="3">3 (6–8)</option><option value="5" selected>5 (5–9)</option><option value="14">14 (1–14)</option></select></label><br><button id="micConnect">הפעלת מיקרופון לכיול</button><button id="pCalBtn" disabled>כיול צלילים</button><button id="micOff">כיבוי מיקרופון</button><div class="cal" role="status" id="pCal">בשקט, בלי נגינה של התופים או דיבור. דרכי פעמיים על כל מספר שיופיע.</div><div class="calprogress"><div id="pProg"></div></div></div><div class="row"><label><input type="checkbox" id="adult" /> ליווי גננת: אפשרות להקיש במסך (בנוסף לכלים)</label><p>כשהאפשרות כבויה, המסך רק מציג ומשוב מגיע מהכלים עצמם. כשהיא פעילה, המגע מסומן כליווי גננת.</p></div><div class="row"><label>קצב <select id="pace"><option>5</option><option>4</option><option selected>3</option></select> שניות</label></div><div id="sendCalibration"></div><button id="close" class="primary">סיימתי, חזרה לנגינה</button></dialog>
+<script type="module">
+import {loadMat,saveMat,loadDrums,saveDrums,hasDrumPreset,hasIncomingDrums,applyDrumPreset,mountShare} from '/calibration.mjs';
 const $=x=>document.getElementById(x), PAD=[
 {id:'green',name:'ירוק',label:'ירוק — אמצע שמאל',symbol:'●',color:'#22C55E',row:2,column:1},
 {id:'orange',name:'אדום',label:'אדום — אמצע ימין',symbol:'◆',color:'#ef3340',row:2,column:4},
@@ -70,6 +70,15 @@ const cents=(a,b)=>1200*Math.log2(a/b);
 function classify(f,map,tolerance=32){if(!Number.isFinite(f)||f<=0)return null;const a=Object.entries(map).map(([k,v])=>[+k,Math.abs(cents(f,v))]).sort((x,y)=>x[1]-y[1]);return a.length&&a[0][1]<=tolerance&&(a.length===1||a[1][1]-a[0][1]>=28)?a[0][0]:null}
 function pitch(x,rate){let mean=0;for(let v of x)mean+=v;mean/=x.length;let energy=0;for(let i=0;i<x.length;i++){const q=x[i]-mean;energy+=q*q}const rms=Math.sqrt(energy/x.length);if(rms<.009)return {f:null,rms};const lo=Math.max(2,Math.floor(rate/1500)),hi=Math.min(Math.floor(rate/85),Math.floor(x.length/3)),c=new Float32Array(hi+1);for(let lag=lo;lag<=hi;lag++){let v=0,a=0,b=0;for(let i=0;i<x.length-hi;i+=3){let u=x[i]-mean,w=x[i+lag]-mean;v+=u*w;a+=u*u;b+=w*w}c[lag]=v/Math.sqrt(a*b||1)}let best=-1;for(let lag=lo+1;lag<hi;lag++){if(c[lag]>.80&&c[lag]>=c[lag-1]&&c[lag]>=c[lag+1]){best=lag;break}}if(best<0)return{f:null,rms};let den=c[best-1]-2*c[best]+c[best+1],delta=den?0.5*(c[best-1]-c[best+1])/den:0;return {f:rate/(best+Math.max(-.5,Math.min(.5,delta))),rms};}
 let midi=null,midiMap=null,mcal=null,pcal=null,matMap={},stream=null,ac=null,analyser=null,micFrame=0,micRequest=0,micPending=false,micWanted=false,starting=false,gameRequest=0,stable=[],armed=true,quiet=0,lastPitch=null,lastEvent=0,lastMidi=0,game=null,raf=0,mode='idle';
+const refreshShare=mountShare($('sendCalibration'));
+const unsavedMats=new Map();
+let unsavedDrumPort=null;
+function restoreMat(count){
+ const saved=loadMat(count);
+ if(count===undefined&&saved)$('level').value=String(saved.count);
+ matMap=unsavedMats.get(+$('level').value)??saved?.notes??{};
+}
+restoreMat();
 const inputOK=()=>Boolean(midiMap&&midi&&[...midi.inputs.values()].some(i=>i.id===midiMap.inputId&&i.state!=='disconnected'));
 // The visual guide is optional. No speech or backing track in the microphone room.
 // Animation follows the existing musical clock. It never triggers a note or a score.
@@ -115,11 +124,64 @@ function drumResponse(key){
 const calibrated=()=>matKeys().every(k=>Number.isFinite(matMap[k])&&matMap[k]>0);
 const pianoReady=()=>micWanted&&calibrated();
 const pianoOK=()=>Boolean(stream&&analyser&&pianoReady());
-function ready(){const d=inputOK(),p=pianoReady(),manual=$('adult').checked;$('dReady').textContent=d?'🥁 מחובר ומכויל':manual?'🥁 ליווי גננת':'🥁 טרם חובר';$('pReady').textContent=micPending?'🎹 מבקשים הרשאה':stream&&analyser?(calibrated()?'🎹 מקשיב כעת':'🎹 מיקרופון פעיל לכיול'):p?'🎹 מכויל · מיקרופון כבוי':manual?'🎹 ליווי גננת':'🎹 טרם כויל';$('dReady').classList.toggle('ready',d);$('pReady').classList.toggle('ready',p);$('start').disabled=Boolean(game||starting||micPending)||(!(d&&p)&&!manual);$('free').disabled=$('start').disabled;$('stop').disabled=!(game||starting||stream||micPending);$('pCalBtn').disabled=!(stream&&analyser);$('micConnect').disabled=micPending;$('app').classList.toggle('adult-on',manual);
+function ready(){const d=inputOK(),p=pianoReady(),manual=$('adult').checked;$('dReady').textContent=d?'🥁 מחובר ומכויל':manual?'🥁 ליווי גננת':'🥁 טרם חובר';$('pReady').textContent=micPending?'🎹 מבקשים הרשאה':stream&&analyser?(calibrated()?'🎹 מקשיב כעת':'🎹 מיקרופון פעיל לכיול'):calibrated()?'🎹 מכויל · מיקרופון כבוי':manual?'🎹 ליווי גננת':'🎹 טרם כויל';$('dReady').classList.toggle('ready',d);$('pReady').classList.toggle('ready',p);$('start').disabled=Boolean(game||starting||micPending)||(!(d&&p)&&!manual);$('free').disabled=$('start').disabled;$('stop').disabled=!(game||starting||stream||micPending);$('pCalBtn').disabled=!(stream&&analyser);$('micConnect').disabled=micPending||Boolean(stream);
+ $('micConnect').textContent=calibrated()?'הפעלת מיקרופון עם הכיול הקיים':'הפעלת מיקרופון לכיול';$('app').classList.toggle('adult-on',manual);
  $('hint').textContent=game?(mode==='guided'?'מקישים על הצבע המסומן ודורכים על המספר המסומן':'מנגנים בקצב שלכם'):starting?'מכינים את הכלים':$('start').disabled?'להכנת הכלים לוחצים על ״לגננת״':'לוחצים על ״מנגנים ביחד״ ועוקבים אחרי הצבע והמספר'
 }
 function build(){const board=$('drums');board.replaceChildren(...PAD.map(p=>{let el=document.createElement('button');el.type='button';el.className='pad';el.dataset.pad=p.id;el.style.setProperty('--pad',p.color);for(let [i,k] of ['--x','--y','--w','--h'].entries())el.style.setProperty(k,PHYSICAL_LAYOUT[p.id][i]+'%');el.innerHTML=padArt(p);el.setAttribute('aria-label',p.label);el.onclick=()=>{if($('adult').checked)hit('d',p.id,'ליווי גננת')};return el}));const keys=$('keys');keys.replaceChildren(...Array.from({length:14},(_,i)=>{let k=i+1,e=document.createElement('button');e.type='button';e.className='key'+(matKeys().includes(k)?'':' inactive');e.dataset.key=String(k);e.style.setProperty('--h',COLORS[i]);e.textContent=k;e.setAttribute('aria-label','מקש '+k);e.onclick=()=>{if($('adult').checked)hit('p',k,'ליווי גננת')};return e}));for(let i of [1,2,3,5,6,8,9,10,12,13]){let e=document.createElement('i');e.className='black';e.style.left=(i/14*100-2.45)+'%';keys.append(e)}for(let [id,arr,isDrum] of [['dl',DR_ORDER,true],['pl',matKeys(),false]])$(id).replaceChildren(...arr.map(k=>{let e=document.createElement('div');e.className='lane';e.style.setProperty('--h',isDrum?PAD.find(p=>p.id===k).color:COLORS[k-1]);return e}));ready()}
-function renderCalibration(){let mc=mcal;if(mc){let id=DR_ORDER[mc.index];$('dCal').textContent='הקישי על '+PAD.find(p=>p.id===id).label+' ('+(mc.index+1)+'/9)';$('dProg').style.width=(mc.index/9*100)+'%'}else if(inputOK()){$('dCal').textContent='כל תשעת הפדים מזוהים';$('dProg').style.width='100%'}else $('dCal').textContent='חברי את התופים, ואז התחילי כיול.';if(pcal){let k=pcal.keys[pcal.index];$('pCal').textContent='דרכי על מקש '+k+' · '+(pcal.samples.length+1)+'/2 · ואז שחררי';$('pProg').style.width=(pcal.index/pcal.keys.length*100)+'%'}else if(calibrated()){$('pCal').textContent=stream?'כל המקשים שנבחרו מכוילים. כבי צלילי מחשב בזמן השימוש.':'הכיול נשמר. המיקרופון כבוי עד תחילת המשחק.';$('pProg').style.width='100%'}else $('pCal').textContent='הפעילי מיקרופון ואז כיול. דרכי בשקט פעמיים על כל מקש.';ready()}
+function renderCalibration(){
+ $('drumPreset').hidden=!!mcal||(inputOK()&&!hasIncomingDrums());
+ if(mcal){
+  const pad=PAD.find(p=>p.id===DR_ORDER[mcal.index]);
+  $('dCal').textContent='הקישי על '+pad.label+' ('+(mcal.index+1)+'/9)';
+  $('dProg').style.width=(mcal.index/9*100)+'%';
+ }else if(inputOK()){
+  $('dCal').textContent=unsavedDrumPort?'כל 9 הפדים מוכנים, אבל השמירה לא הצליחה. הכיול פעיל עד סגירת הדף.':'✓ הכיול שמור בדפדפן הזה. כל 9 הפדים מוכנים.';
+  $('dProg').style.width='100%';
+ }else{
+  $('dCal').textContent=!midi?'חברי את התופים למחשב ולחצי על חיבור USB / MIDI.':
+   $('drumPreset').childElementCount?'בחרי את מערכת התופים המתאימה כדי להשתמש בכיול השמור.':'חברי את התופים ובחרי כיול של 9 הפדים.';
+  $('dProg').style.width='0';
+ }
+ if(pcal){
+  const k=pcal.keys[pcal.index];
+  $('pCal').textContent='דרכי על מקש '+k+' · '+(pcal.samples.length+1)+'/2 · ואז שחררי';
+  $('pProg').style.width=(pcal.index/pcal.keys.length*100)+'%';
+ }else if(calibrated()){
+  const status=unsavedMats.has(+$('level').value)?'השמירה לא הצליחה. הכיול פעיל עד סגירת הדף.':'✓ הכיול של '+matKeys().length+' מקשים שמור בדפדפן הזה.';
+  $('pCal').textContent=status+(stream?' המיקרופון פעיל.':micWanted?' המיקרופון כבוי עד תחילת המשחק.':' הפעילי את המיקרופון כדי לנגן בשטיח.');
+  $('pProg').style.width='100%';
+ }else{
+  $('pCal').textContent=stream?'לחצי על כיול צלילים. דרכי פעמיים על כל מקש לפי הסדר.':'הפעילי מיקרופון ואז כיול. דרכי בשקט פעמיים על כל מקש.';
+  $('pProg').style.width='0';
+ }
+ ready();
+}
+function offerPreset(inputs){
+ const choices=$('drumPreset');
+ choices.replaceChildren();
+ const incoming=hasIncomingDrums();
+ if((inputOK()&&!incoming)||!hasDrumPreset())return;
+ for(const [i,input] of inputs.entries()){
+  const button=document.createElement('button');
+  const label=input.name||'כניסת MIDI';
+  button.type='button';
+  button.textContent=(incoming?'שימוש בכיול מהקישור · ':'שימוש בכיול השמור · ')+label+(inputs.length>1?' ('+(i+1)+')':'');
+  button.onclick=()=>{
+   if(!midi||midi.inputs.get(input.id)!==input||input.state==='disconnected'||mcal||game||!$('setup').open)return;
+   const source=incoming?'מהקישור':'השמור';
+   const change=inputOK()?'הפעולה תחליף את הכיול המקומי. ':'';
+   if(!window.confirm('להתאים את הכיול '+source+' לתופים המחוברים לכניסה '+label+'? '+change+'אשרי רק אם זה אותו דגם וסידור הפדים זהה.'))return;
+   const loaded=applyDrumPreset(input);
+   if(!loaded){$('dCal').textContent='לא הצלחנו לשמור את ההתאמה. בדקי את החיבור ואת הגדרות השמירה בדפדפן.';return}
+   midiMap=loaded;
+   unsavedDrumPort=null;
+   refreshShare();
+   renderCalibration();
+  };
+  choices.append(button);
+ }
+}
 function bindMidi(){
  if(!midi)return;
  const inputs=[...midi.inputs.values()].filter(i=>i.state!=='disconnected');
@@ -129,8 +191,12 @@ function bindMidi(){
   stop(true);$('ds').textContent='התופים נותקו. חברו אותם והתחילו שוב.';
  }
  $('midiCal').disabled=!inputs.length;
- if(!inputs.length){$('dCal').textContent='לא זוהה כלי MIDI. בדקי את הכבל.';ready();return}
- if(!midiMap){try{let map=JSON.parse(localStorage.getItem('habeat-preview-mapping-v1')||'null');if(map&&Object.keys(map.notes||{}).length===9)midiMap=map}catch{}}
+ if(!inputs.includes(unsavedDrumPort)){
+  unsavedDrumPort=null;
+  midiMap=loadDrums(inputs);
+ }
+ offerPreset(inputs);
+ if(!inputs.length){renderCalibration();$('dCal').textContent='לא זוהה כלי MIDI. בדקי את הכבל.';return}
  if((game||starting)&&inputOK())drumPort=midiMap.inputId;
  renderCalibration()
 }
@@ -142,11 +208,17 @@ function midiEvent(e,input){
  const key=(d[0]&15)+':'+d[1];
  lastMidi=performance.now();
  if(mcal){
+  if(document.hidden||!$('setup').open)return;
   if(mcal.inputId&&mcal.inputId!==input.id)return;
   mcal.inputId=input.id;
   if(mcal.notes[key]){$('dCal').textContent='הפד הזה כבר כויל. '+PAD.find(p=>p.id===DR_ORDER[mcal.index]).label;return}
   mcal.notes[key]=DR_ORDER[mcal.index++];
-  if(mcal.index===9){midiMap={inputId:mcal.inputId,notes:mcal.notes};mcal=null;try{localStorage.setItem('habeat-preview-mapping-v1',JSON.stringify(midiMap))}catch{}}
+  if(mcal.index===9){
+   midiMap={inputId:mcal.inputId,notes:mcal.notes};
+   mcal=null;
+   unsavedDrumPort=saveDrums(input,midiMap.notes)?null:input;
+   refreshShare();
+  }
   renderCalibration();return
  }
  if(!game||midiMap?.inputId!==input.id||!midiMap.notes[key])return;
@@ -162,12 +234,20 @@ function midiEvent(e,input){
 }
 $('midiConnect').onclick=async()=>{try{if(!navigator.requestMIDIAccess)throw Error('not supported');midi=await navigator.requestMIDIAccess({sysex:false});midi.onstatechange=bindMidi;bindMidi()}catch{$('dCal').textContent='חיבור MIDI לא זמין בדפדפן הזה. נסי כרום במחשב.'}};
 $('midiCal').onclick=()=>{stop(false);mcal={index:0,notes:{},inputId:null};renderCalibration()};
-async function startMic(){if(stream&&analyser)return true;if(micPending)return false;let seq=++micRequest;micPending=true;ready();try{if(!navigator.mediaDevices?.getUserMedia)throw Error('unsupported');const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});if(seq!==micRequest){s.getTracks().forEach(t=>t.stop());return false}stream=s;const ctx=new(window.AudioContext||window.webkitAudioContext)();ac=ctx;await ctx.resume();if(seq!==micRequest||stream!==s||ac!==ctx){s.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});return false}const node=ctx.createAnalyser();node.fftSize=4096;ctx.createMediaStreamSource(s).connect(node);analyser=node;s.getTracks().forEach(t=>t.addEventListener('ended',()=>{if(stream!==s)return;if(game&&!$('adult').checked){stop(true);$('ps').textContent='המיקרופון נותק. התחילי שוב מההגדרות.'}else{resetGuide();stopMic()}}));stable=[];armed=true;quiet=0;lastPitch=null;lastEvent=0;const buf=new Float32Array(node.fftSize);let last=0;function loop(t){if(seq!==micRequest||stream!==s||analyser!==node)return;micFrame=requestAnimationFrame(loop);if((!game&&!pcal)||t-last<43)return;last=t;node.getFloatTimeDomainData(buf);const a=pitch(buf,ctx.sampleRate);detect(a,t)}micPending=false;micFrame=requestAnimationFrame(loop);renderCalibration();return true}catch(e){if(seq!==micRequest)return false;stopMic();$('pCal').textContent='לא ניתן לפתוח מיקרופון. אשרי הרשאה ובדקי חיבור.';return false}}
+async function startMic(){if(stream&&analyser)return true;if(micPending)return false;let seq=++micRequest;micPending=true;ready();try{if(!navigator.mediaDevices?.getUserMedia)throw Error('unsupported');const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});if(seq!==micRequest){s.getTracks().forEach(t=>t.stop());return false}stream=s;const ctx=new(window.AudioContext||window.webkitAudioContext)();ac=ctx;await ctx.resume();if(seq!==micRequest||stream!==s||ac!==ctx){s.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});return false}const node=ctx.createAnalyser();node.fftSize=4096;ctx.createMediaStreamSource(s).connect(node);analyser=node;s.getTracks().forEach(t=>t.addEventListener('ended',()=>{if(stream!==s)return;if(game&&!$('adult').checked){stop(true);$('ps').textContent='המיקרופון נותק. התחילי שוב מההגדרות.'}else{resetGuide();stopMic()}}));stable=[];armed=true;quiet=0;lastPitch=null;lastEvent=0;const buf=new Float32Array(node.fftSize);let last=0;function loop(t){if(seq!==micRequest||stream!==s||analyser!==node)return;micFrame=requestAnimationFrame(loop);if((!game&&!pcal)||t-last<43)return;last=t;node.getFloatTimeDomainData(buf);const a=pitch(buf,ctx.sampleRate);detect(a,t)}micPending=false;micFrame=requestAnimationFrame(loop);renderCalibration();return true}catch(e){if(seq!==micRequest)return false;micWanted=false;stopMic();$('pCal').textContent='לא ניתן לפתוח מיקרופון. אשרי הרשאה ובדקי חיבור.';return false}}
 function stopMic(){micRequest++;micPending=false;cancelAnimationFrame(micFrame);micFrame=0;let s=stream;stream=null;if(s)s.getTracks().forEach(t=>t.stop());let ctx=ac;ac=null;analyser=null;if(ctx)ctx.close().catch(()=>{});pcal=null;stable=[];armed=true;quiet=0;ready()}
-function detect(a,t){if(!a.f||a.rms<.009){quiet++;if(quiet>=3){armed=true;stable=[];lastPitch=null}return}quiet=0;if(!armed)return;if(!stable.length||Math.abs(cents(a.f,stable[stable.length-1]))<27)stable.push(a.f);else stable=[a.f];if(stable.length<4)return;let f=stable.slice(-4).sort((a,b)=>a-b)[2];stable=[];armed=false;if(t-lastEvent<230)return;lastEvent=t;if(pcal){const c=pcal,k=c.keys[c.index];if(c.samples.length&&Math.abs(cents(f,c.samples[0]))>35){c.samples=[];$('pCal').textContent='צליל שונה זוהה. דרכי פעמיים מחדש על מקש '+k+'.';return}if(Object.values(c.map).some(v=>Math.abs(cents(v,f))<67)){$('pCal').textContent='הצליל דומה למקש אחר. ודאי מקש '+k+' ונסי שוב.';c.samples=[];return}c.samples.push(f);if(c.samples.length===2){c.map[k]=Math.sqrt(c.samples[0]*c.samples[1]);c.samples=[];c.index++;if(c.index===c.keys.length){matMap={...c.map};pcal=null;stopMic()}}renderCalibration();return}
+function detect(a,t){if(!a.f||a.rms<.009){quiet++;if(quiet>=3){armed=true;stable=[];lastPitch=null}return}quiet=0;if(!armed)return;if(!stable.length||Math.abs(cents(a.f,stable[stable.length-1]))<27)stable.push(a.f);else stable=[a.f];if(stable.length<4)return;let f=stable.slice(-4).sort((a,b)=>a-b)[2];stable=[];armed=false;if(t-lastEvent<230)return;lastEvent=t;if(pcal){const c=pcal,k=c.keys[c.index];if(c.samples.length&&Math.abs(cents(f,c.samples[0]))>35){c.samples=[];$('pCal').textContent='צליל שונה זוהה. דרכי פעמיים מחדש על מקש '+k+'.';return}if(Object.values(c.map).some(v=>Math.abs(cents(v,f))<67)){$('pCal').textContent='הצליל דומה למקש אחר. ודאי מקש '+k+' ונסי שוב.';c.samples=[];return}c.samples.push(f);if(c.samples.length===2){c.map[k]=Math.sqrt(c.samples[0]*c.samples[1]);c.samples=[];c.index++;if(c.index===c.keys.length){
+ const count=c.keys.length;
+ matMap={...c.map};
+ pcal=null;
+ stopMic();
+ if(saveMat(count,matMap))unsavedMats.delete(count);
+ else unsavedMats.set(count,matMap);
+ refreshShare();
+}}renderCalibration();return}
 if(pianoOK()){let k=classify(f,matMap);if(k!==null)hit('p',k,'שטיח')}
 }
-$('micConnect').onclick=()=>{micWanted=true;void startMic()};$('micOff').onclick=()=>{micWanted=false;stop(true);$('pCal').textContent='המיקרופון כבוי.'};$('pCalBtn').onclick=()=>{if(!stream||!analyser)return;stop(false);pcal={index:0,keys:matKeys(),samples:[],map:{}};armed=false;quiet=0;stable=[];renderCalibration()};
+$('micConnect').onclick=()=>{micWanted=true;void startMic()};$('micOff').onclick=()=>{micWanted=false;stop(true);renderCalibration()};$('pCalBtn').onclick=()=>{if(!stream||!analyser)return;stop(false);pcal={index:0,keys:matKeys(),samples:[],map:{}};armed=false;quiet=0;stable=[];renderCalibration()};
 function activeElement(type,key){return type==='d'?[...$('drums').children].find(e=>e.dataset.pad===key):[...$('keys').children].find(e=>+e.dataset.key===key)}
 function label(type,key){return type==='d'?PAD.find(p=>p.id===key).name:String(key)}
 function cue(type,step){let a=type==='d'?DR_ORDER:matKeys();return a[(step+(type==='p'?0:2))%a.length]}
@@ -210,13 +290,8 @@ function drawTiles(type,real){let host=$(type+'t'),rail=$(type+'r'),a=type==='d'
 function tick(t){if(!game)return;let real=(t-game.start)/game.pace;let i=Math.floor(real);if(i!==game.step&&i>=0){game.step=i;game.done={d:false,p:false};clearHighlights();game.targets={d:cue('d',i),p:cue('p',i)};showDrumTarget();for(let type of ['d','p']){const k=game.targets[type];activeElement(type,k)?.classList.add('target');$(type+'s').textContent=type==='d'?'הקישו על '+label(type,k):'דרכו על '+k}}drawTiles('d',real);drawTiles('p',real);raf=requestAnimationFrame(tick)}
 async function start(kind){if($('start').disabled)return;stop(true);const token=++gameRequest;starting=true;drumPort=inputOK()?midiMap.inputId:null;ready();if(pianoReady()){const ok=await startMic();if(token!==gameRequest||!starting)return;if(!ok&&!$('adult').checked){starting=false;$('ps').textContent='המיקרופון לא נפתח. בדקי הרשאה בהגדרות לגננת.';ready();return}}if(token!==gameRequest||!starting)return;starting=false;mode=kind;game={openedAt:performance.now(),seen:new Set(),step:-1,done:{d:false,p:false},targets:{},start:performance.now()+2500,pace:+$('pace').value*1000};$('app').classList.toggle('free',kind==='free');$('ds').textContent='מוכנים?';$('ps').textContent=(!pianoOK()&&$('adult').checked)?'ליווי גננת — אין זיהוי שטיח':'מוכנים?';showDrumTarget();if(kind==='guided')raf=requestAnimationFrame(tick);else{$('ds').textContent='הקישו על התופים';if(pianoOK())$('ps').textContent='דרכו על השטיח'}ready()}
 function stop(mic=true){gameRequest++;drumPort=null;resetGuide();starting=false;if(raf)cancelAnimationFrame(raf);raf=0;game=null;mode='idle';$('app').classList.remove('free');clearHighlights();$('dt').replaceChildren();$('pt').replaceChildren();$('ds').textContent='ממתינים לנגינה';$('ps').textContent='ממתינים לנגינה';if(mic)stopMic();ready()}
-$('settings').onclick=()=>{stop(true);$('setup').showModal()};$('close').onclick=()=>{$('setup').close()};$('setup').addEventListener('close',()=>{mcal=null;stop(true);renderCalibration()});$('setup').addEventListener('cancel',()=>{mcal=null;stop(true)});$('level').onchange=()=>{pcal=null;build();renderCalibration()};$('adult').onchange=ready;$('start').onclick=()=>void start('guided');$('free').onclick=()=>void start('free');$('stop').onclick=()=>stop(true);addEventListener('pagehide',()=>stop(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true)});build();renderCalibration();
-</script>
-<script type="module">
-import {mountKatzav} from '/katzav.mjs';
-mountDrumGuide(mountKatzav);
-</script>
-<script type="module">
+$('settings').onclick=()=>{stop(true);$('setup').showModal()};$('close').onclick=()=>{$('setup').close()};$('setup').addEventListener('close',()=>{mcal=null;stop(true);renderCalibration()});$('setup').addEventListener('cancel',()=>{mcal=null;stop(true)});$('level').onchange=()=>{pcal=null;restoreMat(+$('level').value);build();renderCalibration()};$('adult').onchange=ready;$('start').onclick=()=>void start('guided');$('free').onclick=()=>void start('free');$('stop').onclick=()=>stop(true);addEventListener('pagehide',()=>stop(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true)});build();renderCalibration();
+import('/katzav.mjs').then(({mountKatzav})=>mountDrumGuide(mountKatzav)).catch(()=>{});
 import('/band-actor.mjs').then(({mountArtist})=>{
   if(!melodyClosed)melody=mountArtist(document.getElementById('melody'),'M');
 }).catch(()=>{}); // The static guide and all controls remain usable offline.
