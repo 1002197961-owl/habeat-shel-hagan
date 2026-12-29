@@ -3,24 +3,30 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>יהונתן הקטן • מנגנים עם הלהקה</title>
 <link rel="stylesheet" href="/song.css">
-<body>
-<header><a href="/" aria-label="חזרה לבית">⌂ הבית</a><h1>יהונתן הקטן</h1><button id="settings">⚙ לגננת</button></header>
+<link rel="stylesheet" href="/ensemble.css">
+<body class="hb-static hb-band-together">
+<header>
+<div class="hb-brand"><div class="hb-logo" aria-hidden="true"><b>הביט</b><strong>של הגן</strong><span><i style="height:30%;background:#ff4da6;animation-delay:-0.0s"></i><i style="height:67%;background:#ffa500;animation-delay:-0.16666666666666666s"></i><i style="height:34%;background:#ffd600;animation-delay:-0.3333333333333333s"></i><i style="height:71%;background:#22c55e;animation-delay:-0.5s"></i><i style="height:38%;background:#00b4e6;animation-delay:-0.6666666666666666s"></i><i style="height:75%;background:#8b5cf6;animation-delay:-0.8333333333333334s"></i><i style="height:42%;background:#ff4da6;animation-delay:-1.0s"></i><i style="height:79%;background:#ffa500;animation-delay:-1.1666666666666667s"></i><i style="height:46%;background:#ffd600;animation-delay:-1.3333333333333333s"></i><i style="height:83%;background:#22c55e;animation-delay:-1.5s"></i><i style="height:50%;background:#00b4e6;animation-delay:-1.6666666666666667s"></i><i style="height:87%;background:#8b5cf6;animation-delay:-1.8333333333333333s"></i><i style="height:54%;background:#ff4da6;animation-delay:-2.0s"></i><i style="height:91%;background:#ffa500;animation-delay:-2.1666666666666665s"></i><i style="height:58%;background:#ffd600;animation-delay:-2.3333333333333335s"></i><i style="height:95%;background:#22c55e;animation-delay:-2.5s"></i><i style="height:62%;background:#00b4e6;animation-delay:-2.6666666666666665s"></i><i style="height:99%;background:#8b5cf6;animation-delay:-2.8333333333333335s"></i></span></div>
+<h1>מנגנים עם הלהקה</h1></div>
+<div class="hb-song"><i aria-hidden="true"></i>יהונתן הקטן</div>
+<div class="hb-tools"><button id="settings">⚙ לגננת</button><a href="/" aria-label="חזרה לבית"><img src="/assets/icons/pilot/home_standard_idle.png" alt=""><span>לבית</span></a></div></header>
 <main>
 <section id="band" aria-label="כלי הלהקה"></section>
 <div id="line" role="status">לחצו על דמות להדגמה או נגנו יחד</div>
 <nav><button id="together">▶ מנגנים ביחד</button><button id="game">★ משחק הקצב</button><button id="stop" hidden>■ עצירה</button></nav>
 </main>
 <dialog id="setup"><form method="dialog">
-<h2>מנגנים עם הלהקה</h2>
+<div class="hb-tabs"><button type="button" aria-pressed="true" data-pane="options">נגינה</button><button type="button" aria-pressed="false" data-pane="devices">חיבור כלים</button><button type="button" aria-pressed="false" data-pane="tune">כיול</button></div>
+<section id="options">
 <label>איך מנגנים? <select id="mode"><option value="band">שלושת הכלים ביחד</option><option value="all">כל ילד בקצב שלו</option><option value="R">תופים בלבד</option><option value="M">שטיח נגינה בלבד</option><option value="G">גיטרה בלבד</option></select></label>
 <label>מהירות <select id="pace"><option value="700">לאט</option><option selected value="480">תרגול</option><option value="250">קצב הפלייבק</option></select></label>
 <label><input type="checkbox" id="voice" checked> הנחיות וחיזוקים בקול</label>
 <p>בנפרד, כל כלי מתקדם בתווי השיר עם כל הקשה נכונה. בתופים הוספנו צליל מכוון לכל פד. במשחק חוזרים על כל משפט בקצב אחרי ההדגמה.</p>
-<button type="button" id="midi">חיבור MIDI</button>
+</section><section id="devices" hidden><button type="button" id="midi">חיבור MIDI</button>
 <button type="button" id="mat">מיקרופון לשטיח</button>
 <button type="button" id="gtr">מיקרופון לגיטרה</button>
 <p id="notice" role="status">אפשר לנגן במגע. לזיהוי במיקרופון בוחרים כלי אחד ומשתמשים באוזניות למניעת הד.</p>
-<div><a href="/band-setup">כיול תופים ושטיח</a> · <a href="/guitar">כיול גיטרה</a> · <a href="/stage">כל הדמויות וקול</a></div>
+</section><section id="tune" hidden><a href="/band-setup">כיול תופים ושטיח</a> <a href="/guitar">כיול גיטרה</a> <a href="/stage">כל הדמויות וקול</a></section>
 <button id="done">חזרה לנגינה</button>
 </form></dialog>
 <script type="module" src="/song.mjs"></script>

@@ -97,12 +97,13 @@ function tiles(r,notes,time){
  })
 }
 function reset(){
+ document.body.removeAttribute('data-playing')
  normalGame()
  epoch++;cancelAnimationFrame(frame);run=null;voice.stop()
  for(const o of tones)try{o.stop()}catch{}
  for(const r of roles){
   const c=cards[r];c.actor.reset();c.track.replaceChildren();c.el.classList.remove('win')
-  target(r,null);c.keys.forEach(b=>b.classList.remove('hit'));c.index=0;c.result.textContent='לחצו על הדמות להדגמה'
+  target(r,null);c.keys.forEach(b=>b.classList.remove('hit'));c.index=0;c.result.textContent=({R:'הקישו על התופים',M:'לחצו על הקלידים',G:'פרטו על הגיטרה'})[r]
  }
  $('stop').hidden=true;$('together').hidden=$('game').hidden=false
  line('לחצו על דמות להדגמה או נגנו יחד')
@@ -110,6 +111,7 @@ function reset(){
 function begin(kind,rs=active(),round=0){
  reset();ctx();$('stop').hidden=false;$('together').hidden=$('game').hidden=true
  run={kind,rs,round}
+ document.body.dataset.playing=kind
  if(kind==='solo'){
   for(const r of rs)guide(r)
   line('נגנו את הצליל המסומן בעיגול')
@@ -192,6 +194,7 @@ function finish(){
  later(()=>{run.round++;play('listen')},2850)
 }
 function ready(){
+ document.body.removeAttribute("data-playing")
  normalGame()
  run=null;$('together').hidden=$('game').hidden=false;$('stop').hidden=true
 }
@@ -314,3 +317,19 @@ if(location.hash==='#setup')$('settings').click()
 function leave(){reset();sensors.stop();off();$('notice').textContent='המיקרופון כבוי'}
 window.addEventListener('pagehide',leave)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
+
+const panes=[...document.querySelectorAll('[data-pane]')]
+for(const btn of panes)btn.onclick=()=>{
+ for(const child of panes){
+  $(child.dataset.pane).hidden=child!==btn
+  child.setAttribute('aria-pressed',String(child===btn))
+ }
+}
+// A quiet welcome uses the real rigs only, never audio or game events.
+let greeting=0
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const welcomeTimer=setInterval(()=>{
+ if(document.hidden||run||voice.playing||reduced.matches||$('setup').open)return
+ const list=active(),r=list[greeting++%list.length]
+ if(r&&!cards[r].el.classList.contains('win'))cards[r].actor.act('wave',1120)
+},3700)
