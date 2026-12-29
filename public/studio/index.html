@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<base href="/studio/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171443">
+<title>הביט של הגן • סטודיו הקליפים</title>
+<link rel="preload" href="media/he.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sparkles" aria-hidden="true"></div>
+<main id="studio">
+<header>
+  <div class="identity">
+    <div class="logo"><b>הביט</b><strong>של הגן</strong><span id="wave" aria-hidden="true"></span></div>
+    <h1>סטודיו הקליפים</h1>
+  </div>
+  <div class="guide"><div class="face"><img src="media/V.webp" alt="קול"></div><div id="hint" role="status">בחרו מדבקה וגררו אותה למקום</div></div>
+  <button id="create" class="gold"><i class="tool t2" aria-hidden="true"></i><span>יוצרים קליפ</span></button>
+</header>
+<section id="work">
+  <nav id="nav" aria-label="כלי יצירה"></nav>
+  <aside id="shelf" aria-label="מגירת יצירה"></aside>
+  <section class="monitor" aria-label="תצוגת הקליפ">
+   <div class="stagearea">
+    <div id="stage">
+     <div id="land" class="world"></div>
+     <div id="picture">
+       <video id="video" preload="metadata" playsinline disablepictureinpicture aria-label="הקלטת המקור"></video>
+       <video id="extra" hidden preload="metadata" playsinline disablepictureinpicture aria-label="הקלטה נוספת"></video>
+       <img id="photo" hidden alt="תמונה בקליפ">
+       <div id="team"></div>
+     </div>
+     <div id="frame"></div>
+     <div id="moving" aria-hidden="true"></div>
+     <div id="layers"></div>
+    </div>
+   </div>
+   <div class="controls">
+      <button id="play" aria-label="נגינה" title="נגינה"></button>
+      <span id="time" dir="ltr">0:00 <span>/ 0:24</span></span>
+      <input type="range" id="seek" min="0" max="24" step="0.01" value="0" orient="horizontal" dir="ltr" aria-label="מיקום בקליפ">
+      <button id="volume" aria-label="השתקה" title="השתקה"></button>
+      <div id="editControls">
+        <button id="undo" aria-label="ביטול פעולה" title="ביטול פעולה" disabled></button>
+        <button id="redo" aria-label="החזרת פעולה" title="החזרת פעולה" disabled></button>
+      </div>
+      <div id="chosen" hidden>
+        <button id="smaller" aria-label="הקטנת מדבקה"></button>
+        <button id="larger" aria-label="הגדלת מדבקה"></button>
+        <button id="remove" aria-label="הסרת מדבקה"></button>
+        <button id="done" aria-label="סיום הזזה"></button>
+      </div>
+   </div>
+  </section>
+  <section class="timeline" aria-label="קטעי הקליפ לפי סדר הנגינה">
+    <button id="addPhoto"><i class="tool t1"></i><span>הוספת תמונה</span></button>
+    <div class="track">
+      <div id="strip"></div>
+      <button class="music" id="mix" dir="ltr" aria-label="שילוב קול ווידאו" title="שילוב קול ווידאו"><span id="bars"></span><span id="soundName" dir="rtl">יהונתן הקטן</span></button>
+      <div id="line"></div>
+    </div>
+  </section>
+
+</section>
+  <button id="back" aria-label="חזרה לאולפן ההקלטות" title="חזרה לאולפן ההקלטות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 4 7 6-7 6M21 10H9c-4 0-6 2-6 6v3"/></svg><span>לאולפן</span></button>
+</main>
+<input hidden type="file" accept="image/*" multiple id="files"><input hidden type="file" accept="image/*" capture="environment" id="snapFallback">
+<dialog id="modal" aria-labelledby="dialogTitle"><div id="dialogContent"></div></dialog>
+<div id="msg" role="status"></div>
+<script src="paint.js"></script>
+<script src="studio.js"></script>
+<script src="capture.js"></script>
+<script src="movie.js"></script>
+<script src="session.js"></script>
+</body>
+</html>

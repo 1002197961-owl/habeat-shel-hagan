@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+
 import { motion } from 'framer-motion'
 import { NAV_SCREENS } from '@/lib/constants'
 
@@ -21,7 +21,7 @@ export function NavGrid() {
             transition: { duration: 0.18 },
           }}
         >
-          <Link href={item.href} className="block no-underline">
+          <a href={item.href} className="block no-underline">
             <div
               className="nav-card"
               style={{ background: item.gradient, padding: '22px 16px 20px' }}
@@ -42,7 +42,7 @@ export function NavGrid() {
                 {item.label}
               </div>
             </div>
-          </Link>
+          </a>
         </motion.div>
       ))}
     </nav>

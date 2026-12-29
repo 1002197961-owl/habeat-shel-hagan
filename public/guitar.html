@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>הביט של הגן | גיטרה</title>
+<style>
+:root{color-scheme:only light;font-family:Arial,sans-serif;--ink:#252050;--green:#22c55e}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff4ea;color:var(--ink)}body{overflow:hidden}
+button,select,a{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:.55rem .95rem;background:#fff;font-weight:bold;touch-action:manipulation}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:4px solid #432be2;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:10px;max-width:1500px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.brand{font-size:clamp(18px,3vw,28px);font-weight:900;white-space:nowrap}
+.pills{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{border-radius:99px;background:#fff;padding:7px 12px;font-weight:700;font-size:clamp(11px,1.7vw,15px)}.pill.ready{background:#dcfce7;color:#126b35}
+.back{text-decoration:none;padding:6px 10px;border-radius:14px;background:#fff;font-weight:bold;font-size:13px;white-space:nowrap}.adult{background:#ede9fe}
+.main{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;min-height:0}
+.friend{position:relative;background:radial-gradient(circle at 50% 70%,#ffe0c2,#fff 70%);border-radius:25px;min-height:0;overflow:hidden;box-shadow:0 4px 10px #211a4b14}
+.card{background:#fff;border-radius:25px;display:grid;place-content:center;justify-items:center;text-align:center;gap:clamp(4px,1.4vh,14px);padding:12px;min-height:0;box-shadow:0 4px 10px #211a4b14;transition:background .2s}
+.card.good{background:#dcfce7}.card.soft{background:#fff7d6}
+.big{width:clamp(90px,22vh,200px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;font-size:clamp(48px,13vh,120px);font-weight:900;color:#17172a;background:var(--c,#eee);box-shadow:inset 0 -8px 0 #0002,0 6px 16px #0002;transition:transform .2s}
+.card.good .big{transform:scale(1.08)}
+.say{font-size:clamp(20px,4.2vh,42px);font-weight:900;margin:0}.sub{font-size:clamp(13px,2.2vh,20px);margin:0;color:#4b4670;min-height:1.3em}
+.stars{font-size:clamp(15px,2.6vh,24px);font-weight:900}
+.neck-wrap{display:flex;align-items:stretch;gap:0;direction:ltr;height:clamp(78px,15vh,140px)}
+.body{width:clamp(46px,7vw,90px);background:#e5322d;border-radius:40px 10px 10px 40px;display:grid;place-content:center;color:#fff;font-size:clamp(10px,1.4vw,14px);font-weight:900;text-align:center;line-height:1.1}
+.neck{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(3px,.8vw,10px);background:#1c1b24;border-radius:0 14px 14px 0;padding:clamp(6px,1.2vh,12px) clamp(6px,1vw,14px)}
+.fret{position:relative;border-radius:12px;background:#2a5bd7;display:grid;place-content:center;font-weight:900;font-size:clamp(18px,4vh,38px);color:#fff;border:clamp(4px,.7vh,7px) solid var(--c);padding:0;cursor:default;transition:transform .12s,background .12s}
+.fret.off{opacity:.3}.fret.target{background:var(--c);color:#17172a;animation:pulse 1.1s ease-in-out infinite}
+.fret.correct{background:#7cffbb;color:#0f3d24;border-color:#16a34a;animation:none;transform:scale(1.07)}.fret.heard{background:#fff;color:#17172a;transform:scale(1.05)}
+.fret.wrong{background:#ffd8a8;color:#5a2d00;animation:none}
+.touch .fret{cursor:pointer}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 18px var(--c)}}
+@media(prefers-reduced-motion:reduce){.fret.target{animation:none}}
+.controls{display:flex;justify-content:center;gap:7px;align-items:center;flex-wrap:wrap}.controls label{font-weight:bold;font-size:14px}
+.controls select{border-radius:10px;padding:5px;border:1px solid #ccc;background:#fff}
+.primary{background:var(--green);color:#122c19}.stop{background:#ffe4e6}
+.modal{width:min(600px,94vw);max-height:92dvh;border:0;border-radius:22px;padding:16px 18px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #10103060}
+.modal::backdrop{background:#21203a99}.modal h2{margin:0 0 8px}.modal h3{margin:0 0 6px}.modal p{line-height:1.45;margin:5px 0}
+.modal .row{padding:10px;border:1px solid #ddd;border-radius:14px;margin:8px 0}.modal button{background:#f1edff;margin:3px}.modal .primary{background:var(--green)}
+.cal{font-size:17px;font-weight:bold;min-height:28px}.calprogress{height:9px;border-radius:10px;background:#e8e7ed;overflow:hidden;margin-top:4px}.calprogress div{height:100%;background:#50d38e;width:0;transition:width .2s}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;direction:ltr;margin-top:8px}.mini span{border-radius:8px;text-align:center;font-weight:900;padding:6px 0;background:#eef;border:3px solid var(--c)}
+.mini span.now{background:var(--c)}.mini span.done{background:#c9f7d9}.mini span.hit{outline:3px solid #16a34a}
+.tips{font-size:14px;margin:4px 0 0;padding-inline-start:18px}
+@media(max-width:700px) and (orientation:portrait){.main{grid-template-columns:1fr;grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}.app{gap:6px;padding:6px}.brand{font-size:17px}.body{font-size:9px}.neck-wrap{height:clamp(64px,11vh,100px)}}
+@media(max-height:460px) and (orientation:landscape){.app{gap:4px;padding:4px}.top{min-height:24px}.neck-wrap{height:62px}.controls button{padding:4px 9px}.sub{display:none}}
+</style><link rel="stylesheet" href="/ensemble.css"><script type="module" src="/room-fit.mjs"></script></head><body class="hb-static hb-guitar">
+<main class="app" id="app">
+ <header class="top"><div class="brand">🎸 הביט של הגן · גיטרה</div>
+  <div class="pills"><span class="pill" id="ready">🎸 טרם כויל</span><a href="/stage" class="back" aria-label="חזרה לבמה">↩ לבמה</a><button id="settings" class="adult">⚙ לגננת</button></div></header>
+ <section class="main">
+  <div class="friend" id="friend" aria-hidden="true"></div>
+  <div class="card" id="card" aria-live="polite"><div class="big" id="big">🎸</div><p class="say" id="say">מכינים את הגיטרה</p><p class="sub" id="sub">הגננת מכיילת את 8 הכפתורים פעם אחת.</p><div class="stars" id="stars"></div></div>
+ </section>
+ <div class="neck-wrap"><div class="body">גוף<br>הגיטרה</div><div class="neck" id="neck"></div></div>
+ <footer class="controls">
+  <button id="start" class="primary" disabled>▶ מתחילים</button><button id="free" disabled>נגינה חופשית</button><button id="stop" class="stop" disabled>■ עצירה</button>
+  <label>כפתורים <select id="level"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select></label>
+  <label>מהירות <select id="speed"><option value="2400">🐢 איטי</option><option value="1400" selected>🚶 רגיל</option><option value="800">🐇 מהיר</option></select></label>
+  <label><input type="checkbox" id="voice" checked> הקראה</label>
+ </footer>
+</main>
+<dialog id="setup" class="modal" aria-labelledby="setupTitle">
+ <h2 id="setupTitle">כיול הגיטרה לגננת</h2>
+ <p>כל אחד מ־8 הכפתורים משמיע צליל אחר. בכיול האפליקציה לומדת את הצליל של כל כפתור, ובמשחק היא שומעת איזה כפתור נלחץ. אין הקלטה, שמירה או העברה של קול. המיקרופון פועל רק בכיול, בבדיקה ובמשחק.</p>
+ <div class="row"><h3>לפני הכיול</h3><ul class="tips"><li>מדבקה עם מספר 1 על הכפתור הקרוב לגוף הגיטרה, ועד 8 בקצה.</li><li>מצב צליל בודד, בלי שיר הדגמה. לא להשתמש בידית הפריטה.</li><li>עוצמה בינונית, הגיטרה עד מטר מהטאבלט, בשקט בחדר.</li></ul></div>
+ <div class="row"><h3>🎙 כיול 8 הכפתורים</h3>
+  <button id="calBtn" class="primary">התחלת כיול</button><button id="testBtn" disabled>בדיקה</button><button id="clearBtn" disabled>מחיקת הכיול</button>
+  <div class="cal" id="cal" role="status">לחצי "התחלת כיול" ואשרי את המיקרופון.</div><div class="calprogress"><div id="prog"></div></div><div class="mini" id="mini"></div></div>
+ <div class="row"><label><input type="checkbox" id="touch"> ליווי גננת: הקשה על הכפתורים במסך (בנוסף לגיטרה)</label></div>
+ <div id="sendCalibration"></div>
+ <button id="close" class="primary">סיימתי, חזרה לנגינה</button>
+</dialog>
+<script type="module">
+import {BUTTONS,STORAGE_KEY,pitch,classify,createOnset,createCalibration,validMap,serialize,nextTarget,levelButtons} from '/guitar-listen.mjs'
+import {mountShare} from '/calibration.mjs'
+const $=id=>document.getElementById(id)
+const COLORS=['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#77ead1','#65a8ff','#c18bff','#f57b7b']
+const WORDS=['אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה']
+let map=null,mode='idle',target=null,lastTarget=null,stars=0,busyUntil=0,cal=null,testing=false,timer=0,friend=null
+let mic=null // {stream,ctx,analyser,frame,onset}
+let muteUntil=0,micRequest=0
+try{map=validMap(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch{map=null}
+let persisted=!!map
+const refreshShare=mountShare(document.getElementById('sendCalibration'))
+function calibrationStatus(){
+ $('cal').textContent=!map?'לחצי ״התחלת כיול״ ואשרי את המיקרופון. הכיול יישמר אוטומטית בסיום.':
+  persisted?'✓ הכיול השמור נטען. אפשר להתחיל לנגן או ללחוץ על ״בדיקה״.':
+  'הכיול החדש פעיל רק עד לרענון הדף. השמירה בדפדפן נכשלה.'
+}
+
+// ---------- view ----------
+const frets=[],minis=[]
+for(let b=1;b<=BUTTONS;b++){
+ const e=document.createElement('button');e.type='button';e.className='fret';e.dataset.button=b;e.textContent=b;e.style.setProperty('--c',COLORS[b-1]);e.setAttribute('aria-label','כפתור '+b)
+ e.onclick=()=>{if($('touch').checked)press(b,'touch')};$('neck').append(e);frets.push(e)
+ const m=document.createElement('span');m.textContent=b;m.style.setProperty('--c',COLORS[b-1]);$('mini').append(m);minis.push(m)}
+const active=()=>levelButtons(+$('level').value)
+function paintFrets(){frets.forEach((e,i)=>{e.className='fret'+(active().includes(i+1)?'':' off')+(target===i+1?' target':'')})}
+function card(big,say,sub='',tone='',color=''){ $('big').textContent=big;$('big').style.setProperty('--c',color||'#eee');$('say').textContent=say;$('sub').textContent=sub;$('card').className='card'+(tone?' '+tone:'')}
+function ready(){
+ const listening=!!mic,touch=$('touch').checked
+ $('ready').textContent=listening?(cal?'🎙 מכיילים':testing?'🎙 בודקים':'🎙 מקשיבים'):map?(persisted?'🎸 מכויל':'🎸 כיול זמני'):touch?'🎸 ליווי גננת':'🎸 טרם כויל'
+ $('ready').classList.toggle('ready',!!map)
+ const can=(map||touch)&&mode==='idle'&&!cal
+ $('start').disabled=!can;$('free').disabled=!can;$('stop').disabled=mode==='idle';$('level').disabled=mode!=='idle'
+ $('testBtn').disabled=!map||!!cal||mode!=='idle';$('clearBtn').disabled=!map||!!cal
+ $('app').classList.toggle('touch',touch)
+}
+function renderMini(heard=0){minis.forEach((m,i)=>{const b=i+1;m.className=(cal&&cal.button===b?'now':map&&!cal?'done':cal&&b<cal.button?'done':'')+(heard===b?' hit':'')})
+ $('prog').style.width=(cal?((cal.button-1)/BUTTONS*100):map?100:0)+'%'}
+function idleCard(){if(map)card('🎸','מוכנים לנגן?','לחצו "מתחילים". הגיטרה תאמר על איזה כפתור ללחוץ.');else if($('touch').checked)card('🎸','ליווי גננת','אפשר לנגן בהקשה על המסך. לזיהוי מהגיטרה עצמה צריך כיול.');else card('🎸','מכינים את הגיטרה','הגננת מכיילת את 8 הכפתורים פעם אחת: ⚙ לגננת.')}
+
+// ---------- sound out (the microphone ignores these) ----------
+let outCtx=null
+function chime(notes){try{outCtx??=new(window.AudioContext||window.webkitAudioContext)();const t=outCtx.currentTime+.02;notes.forEach(([f,d,s])=>{const o=outCtx.createOscillator(),g=outCtx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+s);g.gain.exponentialRampToValueAtTime(.05,t+s+.015);g.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(g).connect(outCtx.destination);o.start(t+s);o.stop(t+s+d+.03)});const end=Math.max(...notes.map(([,d,s])=>d+s));mute(end*1000+350)}catch{}}
+function speak(text){if(!$('voice').checked||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return
+ try{const v=speechSynthesis.getVoices().find(x=>/^he(?:-|$)/i.test(x.lang));if(!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang='he-IL';u.rate=.95;u.volume=.7;mute(2500);u.onend=()=>mute(350);speechSynthesis.speak(u)}catch{}}
+function mute(ms){muteUntil=Math.max(muteUntil,performance.now()+ms);mic?.onset.mute()}
+const speaking=()=>typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking
+
+// ---------- microphone ----------
+async function startMic(){
+ if(mic)return true
+ const request=++micRequest
+ const AC=window.AudioContext||window.webkitAudioContext
+ if(!AC||!navigator.mediaDevices?.getUserMedia){$('cal').textContent='המיקרופון אינו זמין בדפדפן הזה. נסי כרום.';return false}
+ let stream,ctx
+ const release=()=>{stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{})}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false})
+  if(request!==micRequest||document.hidden){release();return false}
+  ctx=new AC();await ctx.resume()
+  if(request!==micRequest||document.hidden){release();return false}
+  const analyser=ctx.createAnalyser();analyser.fftSize=4096;ctx.createMediaStreamSource(stream).connect(analyser)
+  const session=mic={stream,ctx,analyser,onset:createOnset(),frame:0}
+  const buf=new Float32Array(analyser.fftSize);let last=0
+  const loop=t=>{if(mic!==session)return;session.frame=requestAnimationFrame(loop);if(t-last<40)return;last=t
+   if(t<muteUntil||speaking()){session.onset.mute();return}
+   analyser.getFloatTimeDomainData(buf);const f=session.onset.feed(pitch(buf,ctx.sampleRate),t);if(f)heard(f)}
+  session.frame=requestAnimationFrame(loop)
+  stream.getTracks().forEach(tr=>tr.addEventListener('ended',()=>{if(mic===session){stopAll();$('cal').textContent='המיקרופון נותק.';card('🎙','המיקרופון נותק','התחילו שוב.')}}))
+  ready();return true
+ }catch{release();if(request===micRequest){stopMic();$('cal').textContent='לא ניתן לפתוח מיקרופון. אשרי הרשאה ובדקי חיבור.'}return false}
+}
+function stopMic(){micRequest++;const s=mic;mic=null;if(!s){ready();return}cancelAnimationFrame(s.frame);s.stream.getTracks().forEach(t=>t.stop());s.ctx.close().catch(()=>{});ready()}
+
+// ---------- what was heard ----------
+function heard(f){
+ if(cal){calFeed(f);return}
+ const b=classify(f,map||{})
+ if(testing){$('cal').textContent=b?'זוהה: כפתור '+b:'לא זוהה כפתור. לחצי שוב, בנחת.';renderMini(b||0);if(b)flash(b,'heard',500);return}
+ if(b)press(b,'guitar')
+}
+function flash(b,cls,ms){const e=frets[b-1];e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)}
+
+// ---------- calibration ----------
+async function startCal(){stopGame();testing=false;if(!await startMic())return;cal=createCalibration();mic.onset.reset();calText();ready();renderMini()}
+function calText(msg=''){$('cal').textContent=(msg?msg+' ':'')+'לחצי על כפתור '+cal.button+' · פעם '+(cal.presses+1)+' מתוך 2'}
+function calFeed(f){
+ const r=cal.feed(f)
+ if(r.status==='different'){calText('הצליל היה שונה, מתחילים שוב את הכפתור.');return}
+ if(r.status==='too-close'){calText('הצליל דומה לכפתור '+r.other+'. ודאי שזה כפתור '+r.button+'.');return}
+ if(r.status==='done'){
+  // Keep the last good profile until all eight buttons validate together.
+  const candidate=validMap(serialize(r.map))
+  cal=null;stopMic()
+  if(candidate){
+   map=candidate
+   const data=JSON.stringify(serialize(map))
+   try{localStorage.setItem(STORAGE_KEY,data);persisted=localStorage.getItem(STORAGE_KEY)===data}
+   catch{persisted=false}
+   $('sendCalibration').hidden=!persisted
+   if(persisted){
+    refreshShare()
+    $('cal').textContent='✓ כל 8 הכפתורים כוילו. הכיול נשמר אוטומטית בדפדפן הזה וייטען בפעם הבאה.'
+   }else calibrationStatus()
+  }else $('cal').textContent='לא ניתן להבחין בין כל הצלילים. נסי שוב. הכיול הקודם לא השתנה.'
+  renderMini();idleCard();ready();return
+ }
+ if(r.status==='next')flash(r.button,'correct',500)
+ calText();renderMini()
+}
+async function startTest(){if(!map)return;stopGame();cal=null;if(!await startMic())return;testing=true;mic.onset.reset();$('cal').textContent='בדיקה: לחצי על כפתורים. יוצג המספר שזוהה.';renderMini();ready()}
+
+// ---------- game ----------
+function press(b,source){
+ if(mode==='idle'||performance.now()<busyUntil)return
+ if(mode==='free'){frets.forEach(e=>e.classList.remove('correct'));flash(b,'correct',600);card(String(b),source==='touch'?'ליווי גננת':'כפתור '+b,'',  'good',COLORS[b-1]);friend?.act('strike',500);return}
+ if(!active().includes(b)||b!==target){
+  if(!active().includes(b)&&source==='touch')return
+  flash(b,'wrong',700);card(String(target),'זה כפתור '+b+' 🙂','נסו את כפתור '+target+'.','soft',COLORS[target-1]);return}
+ const gap=+$('speed').value;stars++;busyUntil=performance.now()+gap;frets[b-1].classList.remove('target');frets[b-1].classList.add('correct')
+ card('✓','כל הכבוד!',source==='touch'?'ליווי גננת':'שמעתי את כפתור '+b+'.','good','#7cffbb');$('stars').textContent='⭐ '+stars
+ friend?.act('success',1100);chime([[784,.15,0],[1046,.2,.16]])
+ clearTimeout(timer);timer=setTimeout(nextRound,gap)
+}
+function nextRound(){if(mode!=='guided')return;lastTarget=target;target=nextTarget(active(),lastTarget);paintFrets();card(String(target),'לחצו על כפתור '+target,'לחיצה אחת, בנחת.','',COLORS[target-1]);friend?.act('listening',0);speak('כפתור מספר '+WORDS[target-1])}
+async function start(kind){
+ if($('start').disabled)return
+testing=false
+ if(map&&!await startMic()){if(!$('touch').checked)return}
+ mode=kind;stars=0;$('stars').textContent='';target=null;busyUntil=0;mic?.onset.reset();ready()
+ if(kind==='guided')nextRound();else{paintFrets();card('🎸','נגינה חופשית','כל כפתור שתלחצו יידלק כאן.')}
+}
+function stopGame(){clearTimeout(timer);if(mode!=='idle'){mode='idle';target=null;paintFrets()}if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()}
+function stopAll(){stopGame();cal=null;testing=false;stopMic();calibrationStatus();renderMini();idleCard();ready()}
+function setupClose(){if($('setup').open)$('setup').close()}
+
+$('start').onclick=()=>start('guided');$('free').onclick=()=>start('free');$('stop').onclick=stopAll
+$('level').onchange=()=>{paintFrets()}
+$('settings').onclick=()=>{stopAll();$('setup').showModal()}
+$('close').onclick=()=>setupClose()
+$('setup').addEventListener('close',()=>{if(mode==='idle')stopAll()})
+$('calBtn').onclick=startCal;$('testBtn').onclick=startTest
+$('clearBtn').onclick=()=>{
+ testing=false;stopMic()
+ try{
+  localStorage.removeItem(STORAGE_KEY)
+  if(localStorage.getItem(STORAGE_KEY)!==null)throw Error('delete failed')
+ }catch{$('cal').textContent='לא ניתן למחוק את הכיול בדפדפן הזה. הכיול הפעיל נשאר בתוקף.';renderMini();return}
+ map=null;persisted=false;$('sendCalibration').hidden=false;refreshShare()
+ $('cal').textContent='הכיול נמחק מהדפדפן הזה.';renderMini();idleCard();ready()
+}
+$('touch').onchange=()=>{idleCard();ready()}
+window.addEventListener('pagehide',stopAll)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()})
+paintFrets();renderMini();idleCard();ready();calibrationStatus()
+import('/band-actor.mjs').then(({mountArtist})=>{friend=mountArtist($('friend'),'G')}).catch(()=>{})
+window.__guitar={get map(){return map},get mode(){return mode},get target(){return target}}
+
+$('setup').addEventListener('close',()=>location.replace('/band-together'))
+$('settings').click()
+</script></body></html>
