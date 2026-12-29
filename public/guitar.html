@@ -224,4 +224,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()})
 paintFrets();renderMini();idleCard();ready();calibrationStatus()
 import('/band-actor.mjs').then(({mountArtist})=>{friend=mountArtist($('friend'),'G')}).catch(()=>{})
 window.__guitar={get map(){return map},get mode(){return mode},get target(){return target}}
+
+$('setup').addEventListener('close',()=>location.replace('/band-together'))
+$('settings').click()
 </script></body></html>

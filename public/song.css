@@ -1,0 +1,26 @@
+@font-face{font-family:Beat;src:url(/fonts/d2e3c073bbb3955e-s.p.woff2)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 46% 0,#fff9e4,transparent 60%),linear-gradient(140deg,#e0f9ff,#e5e6ff);color:#201d50;font:800 clamp(15px,2vw,21px) Beat,Arial,sans-serif;height:100dvh;display:flex;flex-direction:column;padding:1.4vmin 2vmin;gap:1.2vmin}
+header,nav,.head{display:flex;align-items:center;justify-content:space-between;gap:1vw}
+h1{font-size:clamp(19px,3.2vw,34px);margin:0}button,a,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:white;border-radius:18px;padding:.5em .9em;text-decoration:none;box-shadow:0 3px 0 #28235921;min-height:42px}button:active{transform:scale(.96)}button:focus-visible,a:focus-visible{outline:4px solid #5930bf}main{flex:1;min-height:0;display:grid;grid-template-rows:1fr auto auto;gap:1.4vmin}
+#band{display:flex;gap:1.6vmin;min-height:0;justify-content:center}
+article{background:linear-gradient(white 28%,var(--t));border:3px solid white;border-radius:26px;box-shadow:0 6px 16px #30256317;display:grid;grid-template-rows:38% 1fr 29% auto;flex:1;max-width:770px;min-width:0;min-height:0;padding:1vmin;gap:.7vmin;position:relative}
+[hidden]{display:none!important}.head{background:none;box-shadow:none;padding:0;min-height:0;justify-content:center}.actor{height:100%;width:53%;display:block}.head b{display:block;font-size:1.14em}.head small{color:#52478d}
+.track{position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(#201e50,#433982);direction:ltr;min-height:0}
+.track:before{content:'';position:absolute;bottom:19%;width:100%;border-top:3px solid #fff;box-shadow:0 0 10px white}
+.token{position:absolute;width:clamp(27px,5vmin,48px);aspect-ratio:1;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;color:#191637;border:3px solid white;box-shadow:0 0 12px #ffffff59}
+.keys{display:flex;direction:ltr;gap:3px;position:relative;align-items:stretch}
+.keys button{background:var(--c);padding:0;flex:1;min-width:0;min-height:0;border:2px solid white;box-shadow:inset 0 -6px #19144626,0 2px 0 #19144655;border-radius:12px;position:relative;display:grid;place-content:center;line-height:1.15;font-size:clamp(15px,2.2vw,26px)}
+.keys small{font-size:.65em}.R .keys button{position:absolute;width:29%;height:45%;border-radius:50%;transform:translate(-50%,-50%)}.M .keys button{background:linear-gradient(white 42%,var(--c) 43%);align-content:end;padding-bottom:1.3vmin}.G .keys{background:repeating-linear-gradient(transparent 0 13%,#f5bf65 13% 15%);align-items:center}.G .keys button{height:68%;border-radius:30px}
+.keys .target{outline:4px solid #332177;z-index:1}.target:after{content:'●';font-size:18px;color:#352065;background:#fff;border-radius:50%;position:absolute;top:0;left:50%;transform:translate(-50%,-55%);width:23px;height:23px;line-height:23px}
+.keys .hit{outline:5px solid #05ae75;background:#c6ffe3}.result{text-align:center;min-height:1.45em;font-size:.9em}.win{box-shadow:inset 0 0 0 5px #18b677,0 0 28px #ffc725}.win .result{color:#005835}.win:after{content:'★ ✦ ★';color:#ffc400;text-shadow:0 2px #a35406;position:absolute;top:10%;left:5%;font-size:2em;pointer-events:none;animation:cheer 1s both}
+@keyframes cheer{from{opacity:0;transform:translateY(50px) scale(.5)}50%{opacity:1}to{opacity:0;transform:translateY(-10px)}}
+nav{justify-content:center}nav button,#done{min-width:23vw;background:#28245e;color:white}#together,#done{background:#096954}#game{background:#ffcf44;color:#2d2056}#stop{background:#913646}#line{text-align:center;min-height:1.4em}dialog{border:0;border-radius:23px;max-width:min(94vw,570px);color:inherit;font-size:17px}dialog::backdrop{background:#171842ad}dialog a{display:inline-block;color:#4638a5;padding:.45em}dialog button,select{background:#ecedff;margin:4px}label{display:block;margin:8px 0}#notice{font-size:15px}#done{width:100%}
+@media(max-aspect-ratio:9/10){
+#band:has(article:not([hidden])~article:not([hidden])){flex-direction:column}
+#band:has(article:not([hidden])~article:not([hidden])) article{grid-template-columns:29% 1fr;grid-template-rows:1fr 45% auto;gap:4px;border-radius:17px}
+#band:has(article:not([hidden])~article:not([hidden])) .head{grid-row:1/4;flex-direction:column;gap:0;font-size:13px}
+.actor{width:100%;min-height:0}.head b{font-size:15px}.result{font-size:13px;min-height:1.1em}
+header button,header a,nav button{padding:.4em .6em;font-size:14px}.keys button{font-size:16px}.token{width:24px;font-size:13px;border-width:2px}.target:after{font-size:13px;width:16px;height:16px;line-height:16px}
+}
+@media(max-height:520px){header button,header a,nav button{min-height:33px;padding:4px 12px}body{font-size:14px}h1{font-size:20px}article{grid-template-rows:30% 1fr 34% auto}.result{font-size:12px}.keys small{display:none}.head{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.win:after{animation:none}}

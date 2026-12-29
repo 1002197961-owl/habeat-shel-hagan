@@ -1,0 +1,316 @@
+import {mountArtist} from './band-actor.mjs'
+import {bandLines,createBandVoice} from './bandVoice.mjs'
+import {createStageInput} from './stage-input.mjs'
+import {loadMat} from './calibration.mjs'
+import {validMap,STORAGE_KEY,pitch,classify,createOnset} from './guitar-listen.mjs'
+
+const $=id=>document.getElementById(id)
+const names=['דו','רה','מי','פה','סול'], offsets=[0,2,4,5,7]
+// Eight eighth-note units per call. A dash extends the previous note.
+const calls=['533-422-','1234555-','533-422-','13551---','2222234-','3333345-','533-422-','13551---']
+const score=[]
+calls.join('').split('').forEach((n,t)=>{
+ if(n==='-')score.at(-1).len++
+ else score.push({t,n:Number(n)-1,len:1,i:score.length})
+})
+const colors={R:['#22c55e','#ef4550','#facc15','#f9a8d4','#a78bfa'],M:['#f58dc8','#ffc859','#77ead1','#65a8ff','#c18bff'],G:['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#77ead1']}
+const symbols=['●','◆','★','♥','✚'], drumNames=['ירוק','אדום','צהוב','ורוד','סגול']
+const layout={R:['קצב','תופים','#ffebe2'],M:['צלילים','שטיח נגינה','#d1f8f9'],G:['נגינה','גיטרה','#fff0ba']}
+const cards={},roles=Object.keys(layout)
+let audio,run=null,frame,epoch=0,stream,source,micFrame,micId=0,quiet=0
+const tones=new Set()
+const unit=()=>Number($('pace').value)
+const active=()=>roles.filter(r=>!cards[r].el.hidden)
+const label=(r,n)=>r==='R'?symbols[n]:n+(r==='M'?5:1)
+const pos=(r,n)=>r==='R'?[33,67,16,50,84][n]:10+20*n
+const line=t=>$('line').textContent=t
+const ctx=()=>{
+ audio??=new AudioContext()
+ if(audio.state!=='running')void audio.resume()
+ return audio
+}
+const extras=[
+ ['great',0,2.65,'כל הכבוד! הצלחתם!',[0,.37,1.5]],
+ ['beat',2.89,5.49,'איזה יופי! שמרתם על הקצב!',[2.99,3.38,4.06,4.64,4.8]],
+ ['full',5.7,8.43,'ניגנתם את כל השיר! כל הכבוד!',[5.8,6.24,6.39,6.65,7.4,7.71]],
+ ['turn',8.64,9.8,'עכשיו תורכם!',[8.77,9.24]],
+ ['again',11.55,14.05,'ננסה שוב ביחד.',[11.66,12.18,13.02]]
+]
+for(const r of roles)for(const [id,start,end,text,words] of extras)
+ bandLines[r][id]={url:'/reward.mp3',start,end,text,words,gain:1,poses:[]}
+const voice=createBandVoice({
+ onFrame:(r,f)=>cards[r]?.actor.speak(f),
+ onCaption:(text,i)=>{if(text)$('line').replaceChildren(...text.split(' ').map((word,j)=>{
+ const span=document.createElement(j===i?'mark':'span');span.textContent=word+' ';return span
+ }))},
+ onEnd:()=>{quiet=performance.now()+230}
+})
+function say(r,id){
+ if(!$('voice').checked)return
+ line(bandLines[r][id].text)
+ void voice.play(r,id,ctx())
+}
+function tone(r,n,len=1,level=1,at=ctx().currentTime){
+ const hz=261.625565*2**(offsets[n]/12), duration=Math.min(1.6,unit()*len/1000)
+ function part(f,end,vol,d,type='sine'){
+  const o=audio.createOscillator(),a=audio.createGain()
+  o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(end,at+Math.min(.12,d))
+  a.gain.setValueAtTime(.0001,at);a.gain.linearRampToValueAtTime(vol*level,at+.008)
+  a.gain.exponentialRampToValueAtTime(.0001,at+d)
+  o.connect(a).connect(audio.destination);tones.add(o)
+  o.onended=()=>{tones.delete(o);o.disconnect();a.disconnect()}
+  o.start(at);o.stop(at+d+.02)
+ }
+ if(r==='R'){part(170+n*36,62+n*12,.16,.19);part(hz,hz,.15,duration)}
+ if(r==='G'){part(hz/2,hz/2,.12,duration,'triangle');part(hz,hz,.065,.17)}
+ if(r==='M'){part(hz*2,hz*2,.14,duration);part(hz*4,hz*4,.035,.15)}
+}
+function target(r,n){
+ const c=cards[r]
+ if(c.target===n)return
+ c.target=n
+ c.keys.forEach((b,i)=>b.classList.toggle('target',n===i))
+}
+function motion(r,n,ms=320){
+ const c=cards[r]
+ c.actor.act('strike',ms,{index:n,alt:n<2,symbol:label(r,n),color:colors[r][n]})
+}
+function celebrate(r,text){
+ const c=cards[r];c.actor.act('success',1650);c.result.textContent=text
+ c.el.classList.remove('win');void c.el.offsetWidth;c.el.classList.add('win')
+ clearTimeout(c.timeout);c.timeout=setTimeout(()=>c.el.classList.remove('win'),1750)
+}
+function flash(r,n){
+ const b=cards[r].keys[n]
+ b.classList.add('hit');clearTimeout(b.timer);b.timer=setTimeout(()=>b.classList.remove('hit'),190)
+}
+function tiles(r,notes,time){
+ const c=cards[r],visible=notes.filter(e=>e.t>=time-.49&&e.t<time+3.2)
+ while(c.track.children.length>visible.length)c.track.lastChild.remove()
+ visible.forEach(({n,t},i)=>{
+  let dot=c.track.children[i]
+  if(!dot){dot=document.createElement('span');dot.className='token';c.track.append(dot)}
+  if(dot.dataset.note!==String(n)){
+   dot.dataset.note=n;dot.style.background=colors[r][n];dot.style.left=pos(r,n)+'%';dot.textContent=label(r,n)
+  }
+  dot.style.top=81-(t-time)*25+'%'
+ })
+}
+function reset(){
+ normalGame()
+ epoch++;cancelAnimationFrame(frame);run=null;voice.stop()
+ for(const o of tones)try{o.stop()}catch{}
+ for(const r of roles){
+  const c=cards[r];c.actor.reset();c.track.replaceChildren();c.el.classList.remove('win')
+  target(r,null);c.keys.forEach(b=>b.classList.remove('hit'));c.index=0;c.result.textContent='לחצו על הדמות להדגמה'
+ }
+ $('stop').hidden=true;$('together').hidden=$('game').hidden=false
+ line('לחצו על דמות להדגמה או נגנו יחד')
+}
+function begin(kind,rs=active(),round=0){
+ reset();ctx();$('stop').hidden=false;$('together').hidden=$('game').hidden=true
+ run={kind,rs,round}
+ if(kind==='solo'){
+  for(const r of rs)guide(r)
+  line('נגנו את הצליל המסומן בעיגול')
+  return
+ }
+ play(kind==='game'?'listen':kind)
+}
+function guide(r){
+ const c=cards[r],e=score[c.index]
+ target(r,e?.n);tiles(r,e?score.slice(c.index,c.index+4):[],e?.t||0)
+ if(e)c.result.textContent=names[e.n]+' · '+(r==='R'?drumNames[e.n]:label(r,e.n))+'   ׀   '+c.index+' / '+score.length
+}
+function play(phase){
+ const {round,rs}=run,full=phase==='band'
+ const start=full?0:round*8,end=full?64:start+8
+ const notes=score.filter(e=>e.t>=start&&e.t<end)
+ const step=unit(),clock=ctx(),zero=clock.currentTime+Math.max(1.55,3*step/1000)-start*step/1000
+ Object.assign(run,{phase,notes,step,zero,hits:new Map(rs.map(r=>[r,new Set()]))})
+ let drawn=0,sounded=0
+ for(const r of rs){
+  cards[r].result.textContent=phase==='answer'?'★ 0 / '+notes.length:phase==='band'?'נגנו עם הלהקה':'מקשיבים'
+  target(r,null)
+ }
+ if(phase==='answer')say(rs[0],'turn')
+ line(({answer:'עכשיו תורכם!',listen:'מקשיבים ואז מנגנים',demo:'כך מנגנים',band:'נגנו כשהתו מגיע לקו'})[phase]+(run.kind==='game'?' · '+(round+1)+' / 8':''))
+ function tick(){
+  const t=(clock.currentTime-zero)*1000/step
+  while(sounded<notes.length&&notes[sounded].t<=t+100/step){
+   const e=notes[sounded++],at=Math.max(clock.currentTime,zero+e.t*step/1000)
+   if(phase!=='answer')for(const r of rs)tone(r,e.n,e.len,rs.length>1?.69:1,at)
+   else if(e.t%2===0)tone('R',0,1,.16,at)
+  }
+  while(drawn<notes.length&&notes[drawn].t<=t){
+   const e=notes[drawn++]
+   for(const r of rs){
+    if(phase!=='answer')motion(r,e.n,Math.min(440,step*.95))
+    target(r,e.n)
+   }
+  }
+  for(const r of rs)tiles(r,notes,t)
+  if(t>=end){finish();return}
+  frame=requestAnimationFrame(tick)
+ }
+ tick()
+}
+function later(fn,ms){
+ const id=epoch;setTimeout(()=>{if(id===epoch)fn()},ms)
+}
+function finish(){
+ const {phase,rs,hits,notes,round}=run
+ run.phase='rest'
+ for(const r of rs){target(r,null);cards[r].track.replaceChildren()}
+ if(phase==='demo'){
+  run.phase='copy';const r=rs[0];cards[r].actor.act('wait',750)
+  target(r,notes[0].n);tiles(r,[notes[0]],0)
+  cards[r].result.textContent='נסו את הצליל הראשון';say(r,'turn');return
+ }
+ if(phase==='listen'){play('answer');return}
+ const winners=rs.filter(r=>hits.get(r).size>=Math.ceil(notes.length*.7))
+ const touched=rs.filter(r=>hits.get(r).size)
+ for(const r of rs){
+  const n=hits.get(r).size
+  if(winners.includes(r))celebrate(r,'★ '+n+' / '+notes.length+' בקצב!')
+  else cards[r].result.textContent=n?'♪ '+n+' צלילים בקצב':'אפשר לנסות שוב'
+ }
+ if(phase==='band'){
+  line('השיר הסתיים')
+  if(winners.length)say(winners[0],hits.get(winners[0]).size===notes.length?'full':'beat')
+  else if(touched.length){celebrate(touched[0],'★ הצטרפתם לשיר');say(touched[0],'great')}
+  ready();return
+ }
+ if(!winners.length){
+  line('ננסה שוב ביחד');say(rs[0],'again')
+  $('game').hidden=false;$('game').textContent='↻ עוד ניסיון'
+  $('game').onclick=()=>begin('game',rs,round)
+  return
+ }
+ say(winners[0],'beat')
+ if(round===7){ready();return}
+ later(()=>{run.round++;play('listen')},2850)
+}
+function ready(){
+ normalGame()
+ run=null;$('together').hidden=$('game').hidden=false;$('stop').hidden=true
+}
+function press(r,n){
+ if($('setup').open||cards[r].el.hidden||n<0||n>4)return
+ ctx()
+ if(!run){tone(r,n);motion(r,n);return}
+ const {kind,rs,phase}=run,c=cards[r]
+ if(!rs.includes(r)||['rest','listen','demo'].includes(phase))return
+ if(kind==='solo'||phase==='copy'){
+  const e=score[c.index];if(!e)return
+  if(n!==e.n){c.actor.act('hint',580);line('חפשו את העיגול');return}
+  tone(r,n,e.len);motion(r,n);flash(r,n)
+  if(phase==='copy'){
+   target(r,null);c.track.replaceChildren();celebrate(r,'★ הצלחתם!');say(r,'success');ready();return
+  }
+  c.index++;guide(r)
+  if(!score[c.index]||score[c.index].t%8===0){
+   const done=c.index===score.length
+   celebrate(r,done?'★ ניגנתם את כל השיר!':'★ סיימתם קטע!')
+   say(r,done?'full':'great')
+   if(rs.every(k=>cards[k].index===score.length))ready()
+  }
+  return
+ }
+ const t=(audio.currentTime-run.zero)*1000/run.step
+ const e=run.notes.find(e=>Math.abs(e.t-t)<=.48)
+ if(!e||n!==e.n||run.hits.get(r).has(e.i)){c.actor.act('hint',200);return}
+ const hits=run.hits.get(r);hits.add(e.i);tone(r,n,e.len,.84);motion(r,n);flash(r,n)
+ c.result.textContent='★ '+hits.size+' / '+run.notes.length
+ if(phase==='band'&&hits.size%6===0){
+  celebrate(r,'★ '+hits.size+' צלילים בקצב')
+  if(!voice.playing&&!stream)say(r,'great')
+ }
+}
+for(const [r,[name,title,tint]] of Object.entries(layout)){
+ const el=document.createElement('article');el.className=r;el.style.setProperty('--t',tint)
+ el.innerHTML='<button class="head"><span class="actor"></span><span><b>'+title+'</b><small>▶ '+name+' מדגימה</small></span></button><div class="track" aria-hidden="true"></div><div class="keys"></div><div class="result"></div>'
+ $('band').append(el)
+ const actor=mountArtist(el.querySelector('.actor'),r)
+ const keys=names.map((name,n)=>{
+  const b=document.createElement('button');b.style.setProperty('--c',colors[r][n])
+  b.innerHTML=label(r,n)+'<small>'+name+'</small>'
+  b.setAttribute('aria-label',[title,r==='R'?drumNames[n]:label(r,n),name].join(' '))
+  if(r==='R'){b.style.left=pos(r,n)+'%';b.style.top=(n<2?25:75)+'%'}
+  b.onpointerdown=e=>{if(e.button===0)press(r,n)}
+  b.onclick=e=>{if(!e.detail)press(r,n)}
+  el.querySelector('.keys').append(b);return b
+ })
+ cards[r]={el,actor,keys,track:el.querySelector('.track'),result:el.querySelector('.result')}
+ el.querySelector('.head').onclick=()=>begin('demo',[r])
+ voice.warm(r)
+}
+function normalGame(){
+ $('game').textContent='★ משחק הקצב'
+ $('game').onclick=()=>begin('game')
+}
+function configure(){
+ reset()
+ const mode=$('mode').value
+ for(const r of roles)cards[r].el.hidden=roles.includes(mode)&&mode!==r
+ $('together').textContent=mode==='band'?'▶ מנגנים ביחד':mode==='all'?'▶ כל אחד בקצב שלו':'▶ מנגנים לבד'
+ $('together').onclick=()=>begin(mode==='band'?'band':'solo')
+ try{localStorage.setItem('habeat.song.settings',JSON.stringify([mode,$('pace').value,$('voice').checked]))}catch{}
+}
+const sensors=createStageInput({
+ onNote:(r,key)=>{
+  const n=r==='R'?key:offsets.indexOf(key%12)
+  if(cards[r]&&n>=0&&n<5)press(r,n)
+ },
+ onStatus:text=>$('notice').textContent=text,
+ onChange:({midi})=>$('midi').textContent=midi?'ניתוק MIDI':'חיבור MIDI'
+})
+function off(){
+ micId++;cancelAnimationFrame(micFrame);source?.disconnect();source=null
+ stream?.getTracks().forEach(t=>t.stop());stream=null
+ $('mat').textContent='מיקרופון לשטיח';$('gtr').textContent='מיקרופון לגיטרה'
+}
+async function mic(r){
+ const btn=$(r==='M'?'mat':'gtr'),was=!!stream&&btn.textContent.startsWith('כיבוי')
+ off()
+ const status=t=>$('notice').textContent=t
+ if(was)return status('המיקרופון כבוי')
+ const id=micId
+ try{
+  const map=r==='M'?loadMat(5)?.notes:validMap(JSON.parse(localStorage.getItem(STORAGE_KEY)))
+  if(!map)return status(r==='M'?'נדרש כיול של חמישה קלידים או יותר.':'נדרש כיול של הגיטרה.')
+  const ac=ctx(),input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,autoGainControl:false,noiseSuppression:false}})
+  if(id!==micId){input.getTracks().forEach(t=>t.stop());return}
+  stream=input;source=ac.createMediaStreamSource(stream)
+  const analyser=ac.createAnalyser();analyser.fftSize=4096;source.connect(analyser)
+  const buf=new Float32Array(4096),onset=createOnset({frames:3,gapMs:155})
+  btn.textContent='כיבוי מיקרופון '+(r==='M'?'לשטיח':'לגיטרה')
+  status('המיקרופון פעיל. השתמשו באוזניות כדי שהמיקרופון לא יקלוט את השיר.')
+  stream.getAudioTracks()[0].onended=()=>{if(micId===id){off();status('המיקרופון נותק')}}
+  function detect(t){
+   if(id!==micId)return
+   micFrame=requestAnimationFrame(detect)
+   if($('setup').open||voice.playing||t<quiet||['demo','listen','rest'].includes(run?.phase)){onset.mute();return}
+   analyser.getFloatTimeDomainData(buf)
+   const f=onset.feed(pitch(buf,ac.sampleRate),t)
+   if(f){const k=classify(f,map);if(k!==null)press(r,k-(r==='M'?5:1))}
+  }
+  micFrame=requestAnimationFrame(detect)
+ }catch{if(id===micId){off();status('אין גישה למיקרופון. אפשר לנגן במגע.')}}
+}
+$('mat').onclick=()=>mic('M');$('gtr').onclick=()=>mic('G')
+$('midi').onclick=()=>sensors.toggleMidi()
+$('settings').onclick=()=>{reset();$('setup').showModal()}
+$('setup').onclose=configure
+$('stop').onclick=reset
+try{
+ const [mode,pace,v]=JSON.parse(localStorage.getItem('habeat.song.settings'))
+ if([...roles,'all','band'].includes(mode))$('mode').value=mode
+ if(['250','480','700'].includes(pace))$('pace').value=pace
+ $('voice').checked=v!==false
+}catch{}
+configure()
+if(location.hash==='#setup')$('settings').click()
+function leave(){reset();sensors.stop();off();$('notice').textContent='המיקרופון כבוי'}
+window.addEventListener('pagehide',leave)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})

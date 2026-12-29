@@ -247,7 +247,7 @@ function demo(role,kind='hint',film=null,opening=false){
       schedule(()=>m.actor.act('play',680,cue(role,index)),start)
       schedule(()=>{
         ping(role,index)
-        if(role==='R')note(role,index)
+        note(role,role==='R'?index:role==='M'?keys[index]:role==='G'?55:67,true)
         say(role,'signature')
       },start+360)
     }
@@ -449,7 +449,7 @@ const sensors=createStageInput({
 })
 $('#hint').onclick=()=>repeat(true)
 $('#replay').onclick=()=>repeat(false)
-$sync.onclick=playTogether
+$sync.onclick=()=>location.assign('/band-together')
 $('#sound').onclick=e=>{
   muted=!muted
   e.currentTarget.setAttribute('aria-pressed',String(!muted))
