@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Clapperboard, Download, Share2, Trash2 } from 'lucide-react'
-import { CharacterIntro } from '@/components/characters/CharacterCompanions'
+import { CircleHelp, Headphones, ChevronRight, ChevronLeft, X, Clapperboard, Download, Share2, Trash2 } from 'lucide-react'
+import { CharacterCompanions } from '@/components/characters/CharacterCompanions'
 import { AppShell } from '@/components/layout/AppShell'
 import { BackHeader } from '@/components/layout/BackHeader'
 import { BRAND } from '@/lib/constants'
@@ -50,8 +50,6 @@ function makeRecorder(stream: MediaStream, kind: Kind) {
   return new MediaRecorder(stream)
 }
 
-const studioButton = 'inline-flex items-center justify-center gap-2 min-h-12 rounded-2xl border-2 border-yellow-100 bg-gradient-to-b from-yellow-200 to-amber-400 px-4 py-2 font-black text-indigo-950 shadow-[0_3px_0_#c8790a] disabled:opacity-50'
-
 export default function RecordingPage() {
   const [kind, setKind] = useState<Kind>('audio')
   const [phase, setPhase] = useState<Phase>('idle')
@@ -67,6 +65,9 @@ export default function RecordingPage() {
   const editor = useRef<Editor | null>(null)
   const clipsRef = useRef<Clip[]>([])
   const counter = useRef(0)
+  const shelf=useRef<HTMLDialogElement>(null)
+  const help=useRef<HTMLDialogElement>(null)
+  const [selected,setSelected]=useState(0)
   const busy = phase !== 'idle'
   const recording = phase === 'recording'
 
@@ -249,57 +250,75 @@ export default function RecordingPage() {
       className="fixed inset-0 z-[100] h-full w-full border-0" style={{ height: '100dvh', background: BRAND.navy }} />
   )
 
-  return <AppShell bg="#fff8f0">
-    <BackHeader title="אולפן הקלטה 🎤" bg={BRAND.orange} />
-    <div className="p-4 space-y-3" dir="rtl">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <Link href="/guide" className="inline-flex min-h-12 items-center rounded-xl bg-white px-3 py-2 text-base font-bold text-indigo-800 shadow-sm">🎬 איך מקליטים?</Link>
-        <button disabled={busy} className={studioButton} onClick={() => openStudio()}><Clapperboard size={21} aria-hidden/>כניסה לסטודיו</button>
-      </div>
-      <CharacterIntro character="V" moment={recording ? 'listening' : clips.length ? 'success' : 'idle'}>
-        <p className="text-base text-slate-800">
-          {recording ? 'בסיום לחצו על עצירה.' : clips.length ? 'לחצו על ״לסטודיו״ כדי לקשט את ההקלטה ולהכין קליפ.' : 'בחרו קול או וידאו והתחילו להקליט. לפני שמצלמים ילדים, בקשו עזרה מהגננת.'}
+  const clip = clips[Math.min(selected,Math.max(0,clips.length-1))]
+  const move=(delta:number)=>{
+    pauseAll()
+    setSelected((clips.indexOf(clip)+delta+clips.length)%clips.length)
+  }
+  return <AppShell className="hb-rec">
+    <BackHeader title="אולפן הקלטה">
+      <button disabled={busy} className="hb-gold" onClick={()=>openStudio()}>
+        <i className="hb-art movie" aria-hidden/>כניסה לסטודיו
+      </button>
+    </BackHeader>
+    <div className="hb-booth">
+      <section className="hb-panel hb-deck">
+        <h2>מה נקליט?</h2>
+        <div className="hb-choice">
+          <button disabled={busy} aria-pressed={kind==='audio'} onClick={()=>{setKind('audio');setError('')}}><i className="hb-art mic" aria-hidden/>קול</button>
+          <button disabled={busy} aria-pressed={kind==='video'} onClick={()=>{setKind('video');setError('')}}><i className="hb-art camera" aria-hidden/>וידאו</button>
+        </div>
+        <p className="hb-tip" role={error?'alert':'status'}>
+          {error || (phase==='requesting'?'ממתינים לאישור גישה…':phase==='stopping'?'מכינים את ההקלטה…':recording?'בסיום לחצו על עצירה.':kind==='video'?'לפני שמצלמים ילדים, בקשו עזרה מהגננת.':'אפשר לשיר, לדבר או לנגן.')}
         </p>
-      </CharacterIntro>
-      <div className="flex gap-2">
-        <button disabled={busy} aria-pressed={kind === 'audio'} onClick={() => setKind('audio')} className="flex-1 rounded-xl p-3 font-bold" style={{ background: kind === 'audio' ? BRAND.pink : '#e5e7eb', color: BRAND.navy }}>🎙️ קול</button>
-        <button disabled={busy} aria-pressed={kind === 'video'} onClick={() => setKind('video')} className="flex-1 rounded-xl p-3 font-bold" style={{ background: kind === 'video' ? '#5936be' : '#e5e7eb', color: kind === 'video' ? 'white' : BRAND.navy }}>🎬 וידאו</button>
-      </div>
-      {kind === 'video' && <video ref={preview} autoPlay muted playsInline aria-label="תצוגה מקדימה של המצלמה" className="w-full rounded-2xl bg-slate-900 object-contain" hidden={!recording} style={{ maxHeight: '33dvh' }}/>}
-      <div className="rounded-2xl p-4 text-center text-white" style={{ background: BRAND.navy }}>
-        <p className="text-lg font-bold" role="status">
-          {recording ? '🔴 מקליטים · ' + seconds + ' שניות' : phase === 'requesting' ? 'ממתינים לאישור גישה…' : phase === 'stopping' ? 'מכינים את ההקלטה…' : clips.length ? clips[0].name : 'מוכנים ליצור?'}
-        </p>
-        <div className="mt-3 flex flex-wrap justify-center gap-3">
-          {!busy && clips[0] && <button className={studioButton + ' text-xl'} onClick={() => openStudio(clips[0])}><Clapperboard aria-hidden/>לסטודיו</button>}
-          {phase === 'requesting'
-            ? <button className="rounded-xl bg-white px-5 py-3 font-bold text-indigo-950" onClick={() => { request.current++; setPhase('idle') }}>ביטול</button>
-            : <button data-record-action={recording ? 'stop' : 'start'} disabled={phase === 'stopping'} onClick={recording ? stop : start} className="rounded-xl px-5 py-3 font-black" style={{ background: recording ? '#c61e49' : clips.length ? '#fff' : '#50e796', color: recording ? 'white' : BRAND.navy }}>
-              {recording ? '⏹ עצירה' : phase === 'stopping' ? 'מסיימים…' : '⏺ התחילו להקליט'}
-            </button>}
+        {phase==='requesting'
+          ? <button className="hb-gold" onClick={()=>{request.current++;setPhase('idle')}}>ביטול</button>
+          : <button className="hb-gold hb-start" data-record-action={recording?'stop':'start'} disabled={phase==='stopping'} onClick={recording?stop:start}>
+            <i aria-hidden/>{recording?'עצירה':phase==='stopping'?'מסיימים…':'התחילו להקליט'}
+          </button>}
+        <button className="hb-more" onClick={()=>help.current?.showModal()} disabled={busy}><CircleHelp size={21}/>איך מקליטים?</button>
+      </section>
+      <section className="hb-monitor">
+        <div className="hb-scene" data-filming={recording&&kind==='video'}>
+          <CharacterCompanions characters={['V']} height={240} moment={recording?'listening':clips.length?'success':kind==='video'?'play':'idle'}/>
+          {kind==='video'&&<video ref={preview} autoPlay muted playsInline aria-label="תצוגה מקדימה של המצלמה" hidden={!recording}/>}
+          <span className="hb-cue">{recording?'מקליטים · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):busy?'עוד רגע…':clips.length?'ההקלטה מוכנה!':'מוכנים ליצור?'}</span>
         </div>
-      </div>
-      {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-rose-900 text-sm">{error}</p>}
-      <h2 className="font-black text-lg" style={{ color: BRAND.navy }}>היצירות שלי במפגש הזה</h2>
-      <p className="text-sm text-slate-700">היצירות זמינות כאן עד היציאה מהאולפן. הורידו אותן כדי לשמור במכשיר. שתפו בעזרת מבוגר.</p>
-      {clips.map(clip => <article key={clip.id} data-clip-id={clip.id} data-kind={clip.kind} className="rounded-xl bg-white p-3 shadow-sm space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <strong className="break-words min-w-0">{clip.name}</strong>
-          <button className={studioButton + ' shrink-0'} disabled={busy} data-edit-clip={clip.id} aria-label={'לסטודיו עם ' + clip.name} onClick={() => openStudio(clip)}><Clapperboard size={20} aria-hidden/>לסטודיו</button>
+        <div className="hb-shelf">
+          <button disabled={busy} onClick={()=>{setSelected(0);shelf.current?.showModal()}}><Headphones/>היצירות שלי ({clips.length})</button>
+          {clip&&!busy?<button className="hb-gold" onClick={()=>openStudio(clips[0])}><Clapperboard/>לסטודיו</button>:
+            <span aria-hidden className="hb-bars">{Array.from({length:45},(_,i)=><i key={i} style={{height:(20+(i*37)%80)+'%',animationDelay:-.09*i+'s'}}/>)}</span>}
         </div>
-        {clip.kind === 'video'
-          ? <video src={clip.url} controls playsInline preload="metadata" className="w-full max-h-64 rounded-lg bg-slate-900" />
-          : <audio src={clip.url} controls preload="metadata" className="w-full" />}
-        <div className="flex flex-wrap gap-2 font-bold text-sm">
-          <a href={clip.url} download={filename(clip.blob, clip.name)} className="flex min-h-11 items-center gap-1 rounded-lg bg-indigo-700 text-white px-3"><Download size={17} aria-hidden/>הורדה</a>
-          <button className="flex min-h-11 items-center gap-1 rounded-lg bg-indigo-100 text-indigo-950 px-3" onClick={async () => {
-            const result = await shareFile(clip.blob, clip.name)
-            setShareHint(result === 'unsupported' || result === 'failed' ? clip.id : null)
-          }}><Share2 size={17} aria-hidden/>שיתוף</button>
-          <button onClick={() => remove(clip)} className="flex min-h-11 items-center gap-1 rounded-lg bg-slate-100 px-3"><Trash2 size={17} aria-hidden/>מחיקה</button>
-        </div>
-        {shareHint === clip.id && <p role="status" className="text-sm text-indigo-950">השיתוף הישיר לא זמין. הורידו את הקובץ ושתפו אותו מהמכשיר.</p>}
-      </article>)}
+      </section>
     </div>
+    <dialog ref={help} className="hb-pop">
+      <h2>איך מקליטים?</h2>
+      <p>בוחרים קול או וידאו ולוחצים על ״התחילו להקליט״. מבקשים מהגננת לאשר גישה למיקרופון או למצלמה.</p>
+      <p>בסיום לוחצים על ״עצירה״. ב״יצירות שלי״ אפשר להקשיב ולהוריד את הקובץ. לוחצים על ״לסטודיו״ כדי ליצור ממנו קליפ.</p>
+      <button className="hb-gold" onClick={()=>help.current?.close()}>הבנתי</button>
+    </dialog>
+    <dialog ref={shelf} className="hb-pop" onClose={pauseAll} aria-label="היצירות שלי">
+      <div className="hb-row"><h2>היצירות שלי במפגש הזה</h2><button aria-label="סגירה" onClick={()=>shelf.current?.close()}><X/></button></div>
+      {!clip?<p>כאן יופיעו ההקלטות והקליפים שלכם.</p>:
+        <article key={clip.id} data-clip-id={clip.id} data-kind={clip.kind}>
+          <div className="hb-row">
+            {clips.length>1&&<button aria-label="היצירה הקודמת" onClick={()=>move(-1)}><ChevronRight/></button>}
+            <strong>{clip.name}</strong>
+            {clips.length>1&&<button aria-label="היצירה הבאה" onClick={()=>move(1)}><ChevronLeft/></button>}
+          </div>
+          {clip.kind==='video'?<video src={clip.url} controls playsInline preload="metadata"/>:<audio src={clip.url} controls preload="metadata"/>}
+          <button className="hb-gold" data-edit-clip={clip.id} aria-label={'לסטודיו עם '+clip.name} onClick={()=>{shelf.current?.close();openStudio(clip)}}><Clapperboard/>לסטודיו</button>
+          <div className="hb-row">
+            <a href={clip.url} download={filename(clip.blob,clip.name)}><Download size={17}/>הורדה</a>
+            <button onClick={async()=>{
+              const result=await shareFile(clip.blob,clip.name)
+              setShareHint(result==='unsupported'||result==='failed'?clip.id:null)
+            }}><Share2 size={17}/>שיתוף</button>
+            <button onClick={()=>{remove(clip);setSelected(0)}}><Trash2 size={17}/>מחיקה</button>
+          </div>
+          {shareHint===clip.id&&<p role="status">השיתוף הישיר לא זמין. הורידו את הקובץ ושתפו אותו מהמכשיר.</p>}
+        </article>}
+      <p>היצירות זמינות עד היציאה מהאולפן. הורידו אותן כדי לשמור במכשיר. שתפו בעזרת מבוגר.</p>
+    </dialog>
   </AppShell>
 }

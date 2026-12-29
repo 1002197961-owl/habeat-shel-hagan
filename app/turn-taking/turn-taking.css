@@ -132,3 +132,8 @@
 .turn-more a+a{background:#f4e8ff;color:#492869}
 @media(max-height:690px){.turn-welcome{gap:7px}.turn-welcome p{display:none}}
 @media(max-height:500px) and (orientation:landscape){.turn-more a{font-size:.83rem;padding:6px}.turn-stage[data-intro=true] .turn-band{max-height:37dvh}}
+
+.turn-screen .turn-dialog{width:min(96vw,900px);max-height:95dvh;height:auto;border-radius:22px;padding:14px;gap:10px}
+.turn-screen .turn-dialog-page{gap:8px}
+.turn-screen .turn-stage{overflow:visible}
+@media(min-width:720px) and (max-height:740px){.turn-dialog-page{display:grid;grid-template-columns:1fr 1fr;align-items:center}.turn-dialog-page .turn-options-grid,.turn-dialog-page .turn-log{grid-column:1/-1}}

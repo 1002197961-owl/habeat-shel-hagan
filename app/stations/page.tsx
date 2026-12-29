@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { RoomPages } from '@/components/layout/RoomPages'
 import { AppShell }      from '@/components/layout/AppShell'
 import { BackHeader }    from '@/components/layout/BackHeader'
 import { Card }          from '@/components/ui/Card'
@@ -25,7 +26,7 @@ export default function StationsPage() {
   return (
     <AppShell bg="#fff0f8">
       <BackHeader title="תחנות כלי נגינה 🎸" bg={BRAND.pink} />
-      <div className="p-4 space-y-3">
+      <RoomPages>
         <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">גרסת הדגמה: נתוני הילדים והתחנות במסך זה להמחשה בלבד.</p>
 
         <motion.div className="flex gap-3"
@@ -105,7 +106,7 @@ export default function StationsPage() {
           </motion.div>
         ))}
 
-      </div>
+      </RoomPages>
     </AppShell>
   )
 }

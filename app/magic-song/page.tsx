@@ -130,10 +130,10 @@ export default function MagicSongPage() {
 
   if (flowStep === 'generating') {
     return (
-      <AppShell bg="#fffbeb">
+      <AppShell className="hb-magic">
         <BackHeader title="שיר הקסם ⭐" bg={BRAND.orange} onBack={() => { clearTransition(); narration.reset(); stopSpeech() }} />
       <div className="px-4 pt-3"><Link href="/guide" className="inline-flex min-h-12 items-center rounded-xl bg-white px-3 py-2 text-base font-bold text-indigo-800 shadow-sm">🎬 איך יוצרים שיר?</Link></div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh', gap: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50dvh', gap: 20 }} className="hb-panel">
           <CharacterCompanions characters={['M']} height={104} moment="play" />
           <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }} style={{ fontSize: 64 }}>✨</motion.div>
           <div className="font-black" style={{ fontSize: 22, color: BRAND.navy }}>מרכיב מילים מהבחירות שלכם...</div>
@@ -146,9 +146,9 @@ export default function MagicSongPage() {
 
   if (flowStep === 'result') {
     return (
-      <AppShell bg="#fffbeb">
+      <AppShell className="hb-magic">
         <BackHeader title="המילים לשיר שלכם 🎵" bg={BRAND.orange} onBack={() => { clearTransition(); narration.reset(); stopSpeech() }} />
-        <div className="p-4 space-y-3">
+        <div className="hb-result p-4 space-y-3">
           <div className="rounded-2xl bg-white p-3"><CharacterCompanions /></div>
           <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200 }}>
             <Card style={{ background: `linear-gradient(135deg,${BRAND.navy},#312e81)` }}>
@@ -192,10 +192,10 @@ export default function MagicSongPage() {
   }
 
   return (
-    <AppShell bg="#fffbeb">
+    <AppShell className="hb-magic">
       <BackHeader title="שיר הקסם ⭐" bg={BRAND.orange} onBack={() => { clearTransition(); narration.reset(); stopSpeech() }} />
-      <div className="p-3 space-y-3" data-magic-questions>
-        <div className="rounded-2xl bg-white p-1"><CharacterCompanions characters={[qIdx===6?'R':qIdx===9?'V':qIdx===5||answers[5]==='גיטרה'?'G':answers[5]==='תופים'?'R':'M']} height={56} moment={narration.state.status==='playing'?'listening':'idle'} /></div>
+      <div className="hb-questions" data-magic-questions>
+        <div className="hb-scene"><CharacterCompanions characters={[qIdx===6?'R':qIdx===9?'V':qIdx===5||answers[5]==='גיטרה'?'G':answers[5]==='תופים'?'R':'M']} height={56} moment={narration.state.status==='playing'?'listening':'idle'} /></div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.05 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#9ca3af' }}>שאלה {qIdx + 1} מתוך {totalQ}</span>
@@ -208,7 +208,7 @@ export default function MagicSongPage() {
         </motion.div>
 
         <AnimatePresence mode="wait">
-          <motion.div key={qIdx} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }}
+          <motion.div className="hb-question" key={qIdx} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.25 }}>
             <Card style={{ textAlign: 'center', padding: '12px', background: `linear-gradient(135deg,${BRAND.yellow}33,${BRAND.orange}18)` }}>
               <div className="flex items-center justify-center gap-3">
@@ -224,7 +224,7 @@ export default function MagicSongPage() {
         </AnimatePresence>
 
         <AnimatePresence mode="wait">
-          <motion.div key={qIdx + '-opts'} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+          <motion.div className="hb-options" key={qIdx + '-opts'} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }} transition={{ duration: 0.25, delay: 0.05 }}>
             {q.freeText ? (
               <Card>

@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import './turn-taking.css'
+import '../../public/ensemble.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BRAND } from '@/lib/constants'
 import { InputRecorder, MidiTransport, routeInput, type InputEvent, type InputPort, type Mapping, type MidiAccessLike, type Turn } from '@/lib/instrumentInput'

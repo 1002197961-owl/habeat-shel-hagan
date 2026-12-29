@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
+import { RoomPages } from '@/components/layout/RoomPages'
 import { AppShell }      from '@/components/layout/AppShell'
 import { BackHeader }    from '@/components/layout/BackHeader'
 import { Card }          from '@/components/ui/Card'
@@ -31,7 +32,7 @@ export default function BehindScenesPage() {
   return (
     <AppShell bg="#f5f3ff">
       <BackHeader title="מאחורי הקלעים 🎬" bg={BRAND.purple} />
-      <div className="p-4 space-y-3">
+      <RoomPages>
 
         {/* Step indicator */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }}>
@@ -174,7 +175,7 @@ export default function BehindScenesPage() {
           <Link href="/recording" className="inline-block mt-3 rounded-xl px-5 py-3 font-bold text-white" style={{background: BRAND.purple}}>🎬 מעבר לצילום</Link>
         </div>
 
-      </div>
+      </RoomPages>
     </AppShell>
   )
 }

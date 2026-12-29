@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { RoomPages } from '@/components/layout/RoomPages'
 import { AppShell }        from '@/components/layout/AppShell'
 import { BackHeader }      from '@/components/layout/BackHeader'
 import { Card }            from '@/components/ui/Card'
@@ -65,7 +66,7 @@ export default function BeatManagerPage() {
     <AppShell bg="#f0f9ff">
       <BackHeader title="בחירת שיר 🎵" bg={BRAND.cyan} backHref="#" />
       <div className="px-4 pt-3"><Link href="/guide?audience=teachers" className="inline-block rounded-xl bg-white px-3 py-2 text-sm font-bold text-indigo-800 shadow-sm">🎬 איך מנחים פעילות?</Link></div>
-      <div className="p-4 space-y-3">
+      <RoomPages>
         <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">גרסת הדגמה: נתוני הילדים והתחנות במסך זה להמחשה בלבד.</p>
         <div style={{fontSize:13,color:'#6b7280',fontWeight:600}}>בחרי שיר לפעילות היום:</div>
         {MOCK_SONGS.map((song,i) => (
@@ -87,14 +88,14 @@ export default function BeatManagerPage() {
           </motion.div>
         ))}
         <Btn bg="#e5e7eb" full onClick={()=>setStep('practice')} style={{color:'#6b7280',padding:'13px',fontSize:15}}>← חזרה</Btn>
-      </div>
+      </RoomPages>
     </AppShell>
   )
 
   if (step === 'rhythm-practice') return (
     <AppShell bg="#f0f9ff">
       <BackHeader title="תרגול קצב 🎶" bg={BRAND.cyan} backHref="#" />
-      <div className="p-4 space-y-3">
+      <RoomPages>
         <Card style={{background:activeSong.color+'12',border:'2px solid '+activeSong.color+'33'}}>
           <div style={{display:'flex',alignItems:'center',gap:12}}>
             <span style={{fontSize:30}}>{activeSong.emoji}</span>
@@ -110,7 +111,7 @@ export default function BeatManagerPage() {
           <SectionHeader title="תרגול קצב" emoji="🥁" subtitle="עקבי אחרי הצבעים"/>
           <RhythmPractice song={activeSong} onContinue={()=>setStep('instrument-select')}/>
         </Card>
-      </div>
+      </RoomPages>
     </AppShell>
   )
 
@@ -119,7 +120,7 @@ export default function BeatManagerPage() {
     return (
       <AppShell bg="#f0f9ff">
         <BackHeader title="בחירת כלים 🎸" bg={BRAND.cyan} backHref="#"/>
-        <div className="p-4 space-y-3">
+        <RoomPages>
           <Card style={{background:activeSong.color+'14',border:'2px solid '+activeSong.color+'33',display:'flex',alignItems:'center',gap:10}}>
             <span style={{fontSize:28}}>{activeSong.emoji}</span>
             <div style={{flex:1}}>
@@ -151,7 +152,7 @@ export default function BeatManagerPage() {
               setStep('practice')
             }} style={{padding:'15px',fontSize:17,borderRadius:16}}>▶ התחל פעילות!</Btn>
           <Btn bg="#e5e7eb" full onClick={()=>setStep('rhythm-practice')} style={{color:'#6b7280',padding:'11px',fontSize:14}}>← חזרה לתרגול קצב</Btn>
-        </div>
+        </RoomPages>
       </AppShell>
     )
   }
@@ -159,7 +160,7 @@ export default function BeatManagerPage() {
   return (
     <AppShell bg="#f0f9ff">
       <BackHeader title="מנהל הביט 🎛️" bg={BRAND.cyan}/>
-      <div className="p-4 space-y-3">
+      <RoomPages>
         <motion.div className="flex gap-3" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:0.04}}>
           <StatBadge value={24} label="ילדים" emoji="👧" color={BRAND.pink}/>
           <StatBadge value={songsCount} label="שירים" emoji="🎵" color={BRAND.yellow}/>
@@ -228,7 +229,7 @@ export default function BeatManagerPage() {
             </AnimatePresence>
           </Card>
         </motion.div>
-      </div>
+      </RoomPages>
     </AppShell>
   )
 }

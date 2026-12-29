@@ -3,7 +3,8 @@ import { CharacterCompanions } from '@/components/characters/CharacterCompanions
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { BRAND } from '@/lib/constants'
+import { AppShell } from '@/components/layout/AppShell'
+import { BackHeader } from '@/components/layout/BackHeader'
 
 const lessons = {
   children: [
@@ -14,17 +15,28 @@ const lessons = {
 }
 
 export default function GuidePage() {
-  const [audience] = useState<'children'>('children')
-  return <main dir="rtl" className="min-h-screen p-5 bg-indigo-50" style={{ color: BRAND.navy }}>
-    <Link href="/" className="inline-flex min-h-12 items-center rounded-xl px-3 py-2 font-bold text-indigo-800">→ חזרה לבית</Link>
-    <h1 className="text-2xl font-black mt-5">איך משתמשים בביט של הגן?</h1>
-    <p className="text-sm mt-2">הדרכות קצרות לילדים.</p>
-    <div className="mt-4 w-fit max-w-full rounded-2xl bg-white p-3"><a className="block text-center font-black" href="/stage"><CharacterCompanions />לבמה עם הלהקה</a>
-      <a className="block text-center font-bold pt-3 pb-1" href="/stage#moments">סרטוני הלהקה לצפייה ולשיתוף</a></div>
-    <div className="space-y-4 mt-5">{lessons[audience].map((lesson, index) => <section key={lesson.title} className="rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="font-black text-lg">{index + 1}. {lesson.emoji} {lesson.title}</h2>
-      <p className="text-sm mt-2 leading-relaxed">{lesson.text}</p>
-      <Link href={lesson.href} className="inline-flex min-h-12 items-center mt-3 rounded-xl bg-indigo-800 text-white px-4 py-2 font-bold text-base">נסו עכשיו ←</Link>
-    </section>)}</div>
-  </main>
+  const [index,setIndex]=useState(0)
+  const items=lessons.children,lesson=items[index]
+  return <AppShell className="hb-guide">
+    <BackHeader title="איך משתמשים בביט של הגן?"/>
+    <div className="hb-spread">
+      <aside className="hb-monitor">
+        <div className="hb-scene">
+          <CharacterCompanions characters={[index===0?'R':index===1?'G':'V']} height={220} moment="play"/>
+        </div>
+        <div className="hb-row"><a href="/stage" className="hb-pill">לבמה עם הלהקה</a><a href="/stage#moments" className="hb-pill">סרטוני הלהקה</a></div>
+      </aside>
+      <div className="hb-panel hb-book">
+        <div className="hb-switch">
+          <button aria-label="ההדרכה הקודמת" onClick={()=>setIndex((index+items.length-1)%items.length)}>›</button>
+          <strong>הדרכה {index+1} מתוך {items.length}</strong>
+          <button aria-label="ההדרכה הבאה" onClick={()=>setIndex((index+1)%items.length)}>‹</button>
+        </div>
+        <section key={index}><h2>{lesson.emoji} {lesson.title}</h2>
+          <p>{lesson.text}</p>
+          <Link href={lesson.href} className="hb-gold">נסו עכשיו ←</Link>
+        </section>
+      </div>
+    </div>
+  </AppShell>
 }
