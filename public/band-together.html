@@ -14,6 +14,8 @@
 <section id="band" aria-label="כלי הלהקה"></section>
 <div id="line" role="status">לחצו על דמות להדגמה או נגנו יחד</div>
 <nav aria-label="נגינה והתאמות">
+<label class="adjust" id="drumRange" for="drumCount">תופים
+<select id="drumCount" aria-label="מספר הפדים המשתתפים"><option value="3">3 פדים</option><option selected value="5">5 פדים</option><option value="9">9 פדים</option></select></label>
 <label id="range" class="adjust" for="level">שטיח
  <select id="level" aria-label="מספר הקלידים המשתתפים">
   <option value="3">3 קלידים</option>
@@ -21,6 +23,8 @@
   <option value="14">14 קלידים</option>
  </select>
 </label>
+<label class="adjust" id="guitarRange" for="guitarCount">גיטרה
+<select id="guitarCount" aria-label="מספר הכפתורים המשתתפים בגיטרה"><option value="3">3 כפתורים</option><option selected value="5">5 כפתורים</option><option value="8">8 כפתורים</option></select></label>
 <div class="actions"><button id="together">▶ מנגנים ביחד</button><button id="game">★ משחק הקצב</button><button id="stop" hidden>■ עצירה</button></div>
 <label class="adjust" for="pace">מהירות
  <select id="pace" aria-label="מהירות הנגינה">
@@ -42,7 +46,7 @@
 <div class="hb-tabs"><button type="button" aria-pressed="true" data-pane="options">נגינה</button><button type="button" aria-pressed="false" data-pane="devices">חיבור כלים</button><button type="button" aria-pressed="false" data-pane="tune">כיול</button></div>
 <section id="options">
 <label>איך מנגנים? <select id="mode"><option value="band">שלושת הכלים ביחד</option><option value="all">כל ילד בקצב שלו</option><option value="R">תופים בלבד</option><option value="M">שטיח נגינה בלבד</option><option value="G">גיטרה בלבד</option></select></label>
-<p>בתחתית מסך הנגינה בוחרים כמה קלידים משתתפים ובאיזו מהירות מנגנים. ב״בלי הגבלת זמן״ כל ילד מתקדם רק אחרי שהקיש על הסימן שלו.</p>
+<p>בתחתית מסך הנגינה בוחרים כמה פדים, קלידים וכפתורים משתתפים ובאיזו מהירות מנגנים. ב״בלי הגבלת זמן״ כל ילד מתקדם רק אחרי שהקיש על הסימן שלו.</p>
 <label><input type="checkbox" id="voice" checked> הנחיות וחיזוקים בקול</label>
 <p>בנפרד, כל כלי מתקדם בתווי השיר עם כל הקשה נכונה. בתופים הוספנו צליל מכוון לכל פד. במשחק חוזרים על כל משפט בקצב אחרי ההדגמה.</p>
 </section><section id="devices" hidden><button type="button" id="midi">חיבור MIDI</button>

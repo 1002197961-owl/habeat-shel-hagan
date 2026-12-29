@@ -101,3 +101,29 @@ nav button{min-width:clamp(140px,17vw,265px);min-height:46px;white-space:nowrap}
  .hb-band-together #band .head small{font-size:10px;white-space:nowrap}
  .hb-band-together #band .head b{font-size:12px}
 }
+.hb-band-together nav{display:flex;gap:clamp(5px,1vw,20px);justify-content:center;align-items:stretch}
+.hb-band-together nav .adjust{display:flex;flex-direction:column;gap:1px;font-size:clamp(13px,1.15vw,19px);line-height:1.15;padding:3px 5px;min-width:0}
+.hb-band-together nav .adjust[hidden]{display:none}
+.hb-band-together nav .adjust select{width:100%;padding:2px 5px;min-height:36px;max-width:none}
+.hb-band-together nav .actions button{min-width:0;padding:.45em .95em;font-size:clamp(16px,min(1.95vw,3.2dvh),34px)}
+.R:is([data-count="9"],[data-count="3"]) .keys button{width:22%}
+.R[data-count="9"] .keys button{height:28%;font-size:clamp(12px,2.8dvh,26px);border-width:1px}
+.R[data-count="9"] .keys .target:after{display:none}
+.R[data-count="9"] .keys .target{outline:3px solid #29106c;z-index:3;filter:brightness(1.18)}
+.G[data-count="8"] .keys button{font-size:clamp(13px,1.7vw,22px)}
+@media(max-width:920px) and (orientation:portrait){
+ .hb-band-together nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.3fr;gap:6px 3px}
+ .hb-band-together nav .actions{grid-column:1/-1;grid-row:1}
+ .hb-band-together nav .adjust{grid-row:2;grid-column:auto;padding:2px;width:100%;font-size:clamp(11px,3.1vw,15px)}
+ .hb-band-together nav .adjust:last-child{grid-column:4}
+ .hb-band-together nav .adjust select{padding:1px;min-height:34px}
+ .hb-band-together nav:has(.adjust[hidden]){grid-template-columns:1fr 1fr}
+ .hb-band-together nav:has(.adjust[hidden]) .adjust:last-child{grid-column:2}
+ .hb-band-together nav .actions button{font-size:clamp(13px,3.8vw,18px);padding:4px}
+}
+@media(max-width:920px) and (orientation:landscape){
+ .hb-band-together nav{gap:4px}
+ .hb-band-together nav .adjust{font-size:12px;padding:2px}
+ .hb-band-together nav .adjust select{min-height:28px;padding:1px}
+ .hb-band-together nav .actions button{padding:4px 6px;font-size:13px}
+}

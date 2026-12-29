@@ -21,3 +21,13 @@ test('The song cues use all and only the displayed mat keys',()=>{
   assert.deepEqual(used,new Set(matLayout(count).keys()))
  }
 })
+import {instrumentIndex} from '../public/song-keys.mjs'
+test('Each drum and guitar range uses every active target and no inactive targets',()=>{
+ for(const [role,max] of [['R',9],['G',8]])for(const count of [3,5,max]){
+  const used=new Set()
+  Array.from('533-422-1234555-533-422-13551---2222234-3333345-533-422-13551---').forEach((n,t)=>{
+   if(n!=='-')used.add(instrumentIndex(role,count,{n:Number(n)-1,t}))
+  })
+  assert.deepEqual([...used].sort(),Array.from({length:count},(_,i)=>i))
+ }
+})

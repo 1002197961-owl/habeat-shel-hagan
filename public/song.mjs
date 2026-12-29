@@ -1,7 +1,7 @@
 import {mountArtist} from './band-actor.mjs'
 import {bandLines,createBandVoice} from './bandVoice.mjs'
 import {createStageInput} from './stage-input.mjs'
-import {matLayout,matIndex,matMidiIndex} from './song-keys.mjs'
+import {matLayout,instrumentIndex,matMidiIndex} from './song-keys.mjs'
 import {loadMat} from './calibration.mjs'
 import {validMap,STORAGE_KEY,pitch,classify,createOnset} from './guitar-listen.mjs'
 
@@ -14,8 +14,8 @@ calls.join('').split('').forEach((n,t)=>{
  if(n==='-')score.at(-1).len++
  else score.push({t,n:Number(n)-1,len:1,i:score.length})
 })
-const colors={R:['#22c55e','#ef4550','#facc15','#f9a8d4','#a78bfa'],G:['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#77ead1']}
-const symbols=['●','◆','★','♥','✚'], drumNames=['ירוק','אדום','צהוב','ורוד','סגול']
+const colors={R:['#22c55e','#ef4550','#facc15','#f9a8d4','#a78bfa',...Array(4).fill('#38bdf8')],G:['#ff5c9b','#fb9b55','#ffd84d','#8ade79','#77ead1','#65a8ff','#c18bff','#f57b7b']}
+const symbols=['●','◆','★','♥','✚','1','2','3','4'], drumNames=['ירוק','אדום','צהוב','ורוד','סגול','תכלת 1','תכלת 2','תכלת 3','תכלת 4']
 const layout={R:['קצב','תופים','#ffebe2'],M:['צלילים','שטיח נגינה','#d1f8f9'],G:['נגינה','גיטרה','#fff0ba']}
 const cards={},roles=Object.keys(layout)
 let audio,run=null,frame,epoch=0,stream,source,micFrame,micId=0,quiet=0
@@ -23,11 +23,14 @@ const tones=new Set()
 const waiting=()=>$('pace').value==='wait'
 const unit=()=>waiting()?3000:Number($('pace').value)
 let mat=matLayout(5), matMap, micRole=null
-const keyFor=(r,e)=>r==='M'?matIndex(mat.length,e):e.n
+const rangeIds={R:'drumCount',G:'guitarCount'}
+const size=r=>r==='M'?mat.length:Number($(rangeIds[r]).value)
+const keyFor=(r,e)=>instrumentIndex(r,size(r),e)
+const drumXY=()=>size('R')===9?[[38,43],[62,43],[25,78],[52,78],[79,78],[13,43],[27,15],[73,15],[87,43]]:size('R')===3?[[38,25],[62,25],[25,75]]:[[33,25],[67,25],[16,75],[50,75],[84,75]]
 const keyColor=(r,n)=>r==='M'?mat[n].color:colors[r][n]
 const active=()=>roles.filter(r=>!cards[r].el.hidden)
 const label=(r,n)=>r==='R'?symbols[n]:r==='M'?mat[n].number:n+1
-const pos=(r,n)=>r==='R'?[33,67,16,50,84][n]:(n+.5)*100/(r==='M'?mat.length:5)
+const pos=(r,n)=>r==='R'?drumXY()[n][0]:(n+.5)*100/size(r)
 const line=t=>$('line').textContent=t
 const ctx=()=>{
  audio??=new AudioContext()
@@ -275,15 +278,15 @@ for(const [r,[name,title,tint]] of Object.entries(layout)){
 function renderKeys(r){
  const c=cards[r],host=c.el.querySelector('.keys')
  c.track.replaceChildren()
- c.el.dataset.count=r==='M'?mat.length:5
+ c.el.dataset.count=size(r)
  c.target=null
- c.keys=(r==='M'?mat:names).map((_,n)=>{
+ c.keys=Array.from({length:size(r)}).map((_,n)=>{
   const b=document.createElement('button')
-  const name=r==='M'&&mat.length!==5?'':names[n]
+  const name=size(r)!==5?'':names[n]
   b.style.setProperty('--c',keyColor(r,n));b.textContent=label(r,n)
   if(name){const small=document.createElement('small');small.textContent=name;b.append(small)}
   b.setAttribute('aria-label',[layout[r][1],r==='R'?drumNames[n]:label(r,n),name].join(' ').trim())
-  if(r==='R'){b.style.left=pos(r,n)+'%';b.style.top=(n<2?25:75)+'%'}
+  if(r==='R'){b.style.left=pos(r,n)+'%';b.style.top=drumXY()[n][1]+'%'}
   b.onpointerdown=e=>{if(e.button===0)press(r,n)}
   b.onclick=e=>{if(!e.detail)press(r,n)}
   return b
@@ -299,6 +302,8 @@ function configure(){
  const mode=$('mode').value
  for(const r of roles)cards[r].el.hidden=roles.includes(mode)&&mode!==r
  $('range').hidden=cards.M.el.hidden
+ $('drumRange').hidden=cards.R.el.hidden
+ $('guitarRange').hidden=cards.G.el.hidden
  showPace()
  saveSettings()
 }
@@ -310,7 +315,7 @@ function showPace(){
 }
 function saveSettings(){
  // Teacher preferences never write instrument calibration or request inputs.
- try{localStorage.setItem('habeat.song.settings',JSON.stringify([$('mode').value,$('pace').value,$('voice').checked,$('level').value]))}catch{}
+ try{localStorage.setItem('habeat.song.settings',JSON.stringify([$('mode').value,$('pace').value,$('voice').checked,$('level').value,$('drumCount').value,$('guitarCount').value]))}catch{}
 }
 function changeLevel(){
  const count=Number($('level').value)
@@ -322,15 +327,19 @@ function changeLevel(){
  }
  mat=matLayout(count)
  matMap=map
- renderKeys('M')
- saveSettings()
- if(!run||!run.rs.includes('M'))return
- if(run.kind==='solo'||run.phase==='practice')guide('M')
- else if(run.phase==='copy'){
-  target('M',keyFor('M',run.notes[0]))
-  tiles('M',[run.notes[0]],0)
- }else if(run.phase!=='rest'&&cards.M.event)target('M',keyFor('M',cards.M.event))
+ refreshRange('M')
 }
+function refreshRange(r){
+ renderKeys(r)
+ saveSettings()
+ if(!run||!run.rs.includes(r))return
+ if(run.kind==='solo'||run.phase==='practice')guide(r)
+ else if(run.phase==='copy'){
+  target(r,keyFor(r,run.notes[0]))
+  tiles(r,[run.notes[0]],0)
+ }else if(run.phase!=='rest'&&cards[r].event)target(r,keyFor(r,cards[r].event))
+}
+for(const r of ['R','G'])$(rangeIds[r]).onchange=()=>refreshRange(r)
 $('level').onchange=changeLevel
 let lastPace
 $('pace').onchange=()=>{
@@ -370,7 +379,7 @@ $('pace').onchange=()=>{
 }
 const sensors=createStageInput({
  onNote:(r,key)=>{
-  const n=r==='R'?key:r==='M'?matMidiIndex(mat.length,key):offsets.indexOf(key%12)
+  const n=r==='R'?key:r==='M'?matMidiIndex(mat.length,key):size('G')===8?matMidiIndex(14,key):offsets.indexOf(key%12)
   if(cards[r])press(r,n)
  },
  onStatus:text=>$('notice').textContent=text,
@@ -423,13 +432,16 @@ $('stop').onclick=reset
 // without a teacher choice. Start those sessions at the preschool tempo.
 if(loadMat(3)&&!loadMat(5))$('level').value='3'
 try{
- const [mode,pace,v,level]=JSON.parse(localStorage.getItem('habeat.song.settings'))
+ const [mode,pace,v,level,d,g]=JSON.parse(localStorage.getItem('habeat.song.settings'))
+ if(['3','5','9'].includes(d))$('drumCount').value=d
+ if(['3','5','8'].includes(g))$('guitarCount').value=g
  if([...roles,'all','band'].includes(mode))$('mode').value=mode
  if(['3','5','14'].includes(level)&&!(level==='5'&&loadMat(3)&&!loadMat(5)))$('level').value=level
  if((level||pace!=='480')&&Array.from($('pace').options).some(o=>o.value===pace))$('pace').value=pace
  $('voice').checked=v!==false
 }catch{}
 lastPace=$('pace').value
+renderKeys('R');renderKeys('G')
 changeLevel()
 configure()
 if(location.hash==='#setup')$('settings').click()

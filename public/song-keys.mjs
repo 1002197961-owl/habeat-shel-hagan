@@ -20,3 +20,12 @@ export function matMidiIndex(count,midi){
  if(count===14)return (Math.floor(midi/12)-5)*7+degree
  return degree-(count===3?1:0)
 }
+
+// Physical targets change by phrase. The score still supplies the pitch and duration.
+export function instrumentIndex(role,count,note){
+ if(role==='M')return matIndex(count,note)
+ if(count===3)return [0,0,1,2,2][note.n]
+ if(count===5)return note.n
+ if(count!==(role==='R'?9:8))throw new RangeError('Unknown instrument layout')
+ return note.n+(note.t>=16&&note.t<48?count-5:0)
+}
