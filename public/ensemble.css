@@ -23,7 +23,7 @@ body>div:has(>.hb-room),body>div:has(>.turn-screen){max-width:none;box-shadow:no
  display:inline-flex;align-items:center;justify-content:center;gap:.43em;padding:.45em .98em;min-height:44px;font-weight:900;color:var(--ink);background:var(--glass);box-shadow:0 4px #beb4e2,0 6px 12px #17103e26;border-radius:80px;text-decoration:none
 }
 .hb-room .hb-back{font-size:clamp(16px,2.4dvh,26px);padding:.35em .72em}
-.hb-room .hb-gold,.hb-room .hb-shelf .hb-gold,.hb-static :is(#sync,#game,#play,#start,#done,#close):not(:disabled),.turn-screen .turn-primary:not(:disabled){
+.hb-room .hb-gold.hb-gold,.hb-room .hb-shelf .hb-gold,.hb-static :is(#sync,#game,#play,#start,#done,#close):not(:disabled),.turn-screen .turn-primary:not(:disabled){
  color:#241d51;background:linear-gradient(#fff698,#ffda36 54%,#ffc018);border:2px solid #fff4a9;box-shadow:0 5px 0 #c5720a,0 9px 17px #1f12452b,inset 0 -2px 3px #ffb435;font-weight:900
 }
 .hb-header .hb-gold{font-size:clamp(16px,min(2.05vw,3.5dvh),36px);padding-block:.24em}
@@ -283,3 +283,6 @@ body>div:has(>.hb-room),body>div:has(>.turn-screen){max-width:none;box-shadow:no
 .hb-room .hb-options [data-question-option]:focus-visible{outline:4px solid #5938d4}
 @media(max-width:480px){.hb-library .hb-header .hb-gold{white-space:normal;max-width:42vw}}
 .hb-stack>[data-page-off]{display:none!important}
+body>div:has(.hb-room,.turn-screen){max-width:none!important;width:100%;height:100dvh;min-height:0;box-shadow:none}
+.hb-room .hb-deck{overflow:visible;min-width:0}
+.hb-room .hb-monitor{min-width:0}
